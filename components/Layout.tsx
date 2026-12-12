@@ -54,7 +54,7 @@ const Layout: React.FC = () => {
 
       {/* Navigation */}
       <header role="banner" className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <div className="flex-shrink-0">
@@ -67,13 +67,13 @@ const Layout: React.FC = () => {
             </div>
 
             {/* Desktop Nav */}
-            <nav aria-label="Main navigation" className="hidden md:flex items-center gap-4">
-              <div className="ml-10 flex items-baseline space-x-4">
-                <Link to="/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</Link>
+            <nav aria-label="Main navigation" className="hidden md:flex items-center gap-2 lg:gap-3">
+              <div className="ml-2 lg:ml-6 flex items-center space-x-0.5 lg:space-x-1.5 whitespace-nowrap">
+                <Link to="/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap">Home</Link>
 
                 {/* Tools 4-Column Discipline Mega-Menu */}
                 <div className="relative group">
-                  <button className="flex items-center hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors focus:outline-none">
+                  <button className="flex items-center hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors focus:outline-none whitespace-nowrap">
                     Tools <ChevronDown className="ml-1 h-3 w-3" />
                   </button>
                   <div className="absolute left-0 mt-2 w-[720px] max-w-[90vw] rounded-xl shadow-2xl bg-white dark:bg-slate-900 ring-1 ring-slate-200 dark:ring-slate-700 border border-slate-200 dark:border-slate-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-left z-50 overflow-hidden">
@@ -183,7 +183,7 @@ const Layout: React.FC = () => {
 
                 {/* Solutions Dropdown (Topic Clusters) */}
                 <div className="relative group">
-                  <button className="flex items-center hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors focus:outline-none">
+                  <button className="flex items-center hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors focus:outline-none whitespace-nowrap">
                     Solutions <ChevronDown className="ml-1 h-3 w-3" />
                   </button>
                   <div className="absolute left-0 mt-2 w-72 rounded-md shadow-lg bg-white dark:bg-slate-800 ring-1 ring-black ring-opacity-5 border border-slate-200 dark:border-slate-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right z-50 overflow-hidden">
@@ -211,22 +211,22 @@ const Layout: React.FC = () => {
                   </div>
                 </div>
 
-                <Link to="/knowledge-hub/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Knowledge Hub</Link>
-                <Link to="/downloads/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Templates</Link>
-                <Link to="/play/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1"><span className="text-xs">🎮</span> Play Hub</Link>
-                <Link to="/interactive-hub/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Simulators</Link>
-                <Link to="/learning/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Articles</Link>
-                <Link to="/about/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">About</Link>
+                <Link to="/knowledge-hub/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap">Knowledge Hub</Link>
+                <Link to="/downloads/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap">Templates</Link>
+                <Link to="/play/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1 whitespace-nowrap"><span className="text-xs">🎮</span> Play Hub</Link>
+                <Link to="/interactive-hub/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap">Simulators</Link>
+                <Link to="/learning/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap">Articles</Link>
+                <Link to="/about/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap">About</Link>
               </div>
 
               {/* Search Toggle */}
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-cyan-500/50 text-slate-600 dark:text-slate-300 transition-colors focus:outline-none flex items-center gap-2 text-xs font-medium"
+                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-cyan-500/50 text-slate-600 dark:text-slate-300 transition-colors focus:outline-none flex items-center gap-2 text-xs font-medium whitespace-nowrap shrink-0"
                 aria-label="Open Search"
               >
-                <Search className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                <span className="hidden lg:inline">Search Tools</span>
+                <Search className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                <span className="hidden xl:inline">Search Tools</span>
                 <kbd className="hidden lg:inline-block text-[10px] font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400">Ctrl+K</kbd>
               </button>
 
@@ -304,11 +304,11 @@ const Layout: React.FC = () => {
       {/* Main Content */}
       <main id="main-content" role="main" className="flex-grow transition-colors duration-300">
         {location.pathname !== '/' && location.pathname !== '/interactive-hub' && (
-          <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 pt-2">
+          <div className="max-w-[1480px] mx-auto px-4 md:px-6 lg:px-8 pt-2">
             <Breadcrumbs />
           </div>
         )}
-        <div className={`max-w-7xl mx-auto px-3 md:px-6 lg:px-8 ${location.pathname !== '/' ? 'py-4 md:py-6' : 'py-8 md:py-12'}`}>
+        <div className={location.pathname === '/' ? 'w-full' : 'max-w-[1480px] mx-auto px-3 md:px-6 lg:px-8 py-3 md:py-5'}>
           <ErrorBoundary>
             <Outlet />
           </ErrorBoundary>
@@ -323,7 +323,7 @@ const Layout: React.FC = () => {
 
       {/* Footer */}
       <footer role="contentinfo" className="bg-slate-900 dark:bg-slate-950 border-t border-slate-800 dark:border-slate-900 pt-16 pb-12 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 md:gap-8 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-6">

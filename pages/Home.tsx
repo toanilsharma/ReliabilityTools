@@ -224,14 +224,14 @@ const Home: React.FC = () => {
       />
 
       {/* Hero Section — Precision Split Workbench */}
-      <section className="relative pt-12 pb-16 lg:pt-16 lg:pb-20 overflow-hidden border-b border-slate-200 dark:border-slate-800">
+      <section className="relative pt-5 pb-12 lg:pt-7 lg:pb-14 overflow-hidden border-b border-slate-200 dark:border-slate-800">
         {/* Subtle Engineering Blueprint Grid */}
         <div className="absolute inset-0 -z-10">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)] bg-[size:28px_28px]"></div>
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-50/40 to-slate-50 dark:via-slate-900/40 dark:to-slate-900"></div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Column: Authoritative Value Prop + Command Search */}
             <div className="lg:col-span-7 text-left">
@@ -267,30 +267,30 @@ const Home: React.FC = () => {
               </button>
 
               {/* Clean Dual Primary CTAs */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-8">
+              <div className="flex flex-wrap items-center gap-3 mb-7">
                 <button
                   onClick={() => {
                     document.getElementById('quick-start-wizard')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold shadow-lg shadow-cyan-900/20 transition-all flex items-center justify-center gap-2 text-sm sm:text-base"
+                  className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold shadow-lg shadow-cyan-900/20 transition-all flex items-center justify-center gap-2 text-sm whitespace-nowrap"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
                   <span>Quick Start Wizard</span>
                 </button>
                 <Link
                   to="/tools/"
                   id="show-all-tools-btn"
-                  className="px-6 py-3.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold border border-slate-800 dark:border-slate-200 transition-all flex items-center justify-center gap-2 text-sm sm:text-base group"
+                  className="px-5 py-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold border border-slate-800 dark:border-slate-200 transition-all flex items-center justify-center gap-2 text-sm whitespace-nowrap group"
                 >
-                  <Calculator className="w-4 h-4" />
+                  <Calculator className="w-4 h-4 shrink-0" />
                   <span>Browse All {TOOLS.length} Tools</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1" />
                 </Link>
                 <Link
                   to="/skill-test/"
-                  className="px-5 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2 text-sm"
+                  className="px-5 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2 text-sm whitespace-nowrap"
                 >
-                  <Award className="w-4 h-4 text-amber-500" />
+                  <Award className="w-4 h-4 text-amber-500 shrink-0" />
                   <span>Skill Assessment</span>
                 </Link>
               </div>
@@ -446,7 +446,7 @@ const Home: React.FC = () => {
 
       {/* What You'll Achieve - Persona-Specific Value Propositions */}
       <section className="bg-slate-50 dark:bg-slate-900/50 py-20 border-y border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4">
               <Target className="w-3 h-3" /> What You'll Achieve
@@ -521,7 +521,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Why Engineers Choose This Platform */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-4">
             <Star className="w-3 h-3" /> Why Engineers Choose Us
@@ -594,7 +594,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Engineering Micro-Tools & Widgets */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider mb-4">
             <Zap className="w-3 h-3" /> Live Interactive Previews
@@ -717,7 +717,7 @@ const Home: React.FC = () => {
       {/* SEO Content: What is MTBF & Weibull Analysis */}
       <section className="relative py-24 overflow-hidden bg-white dark:bg-slate-950">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#0ea5e90a,transparent_70%)] dark:bg-[radial-gradient(circle_at_top_right,#0ea5e905,transparent_70%)]"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid md:grid-cols-2 gap-8">
             {/* MTBF Insight Card */}
             <div className="group relative p-px rounded-3xl bg-gradient-to-br from-slate-200 to-slate-100 dark:from-slate-800 dark:to-slate-950 overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500">
@@ -814,7 +814,7 @@ const Home: React.FC = () => {
 
       {/* Templates & Downloads Teaser */}
       <section className="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Free Engineering Templates</h2>
@@ -874,7 +874,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Tools Grid */}
-      <section id="all-tools" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 scroll-mt-20">
+      <section id="all-tools" className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-24 scroll-mt-20">
         <RecentTools />
         
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 mt-12">
@@ -958,7 +958,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Learning Hub Preview */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-200 dark:border-slate-800">
+      <section className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Latest from Learning Hub</h2>
           <Link to="/learning/" className="text-cyan-600 dark:text-cyan-400 hover:underline text-sm font-semibold">View all articles</Link>
@@ -981,7 +981,7 @@ const Home: React.FC = () => {
 
       {/* Use Cases (Replaced Testimonials) */}
       <section className="bg-slate-900 dark:bg-slate-950 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-white text-center mb-4">Real-World Use Cases</h2>
           <p className="text-slate-400 text-center mb-12 max-w-2xl mx-auto">See how reliability engineering principles apply to actual industrial challenges.</p>
 
@@ -1070,7 +1070,7 @@ const Home: React.FC = () => {
 
       {/* Community & Industrial Data Surfaces Showcase */}
       <section className="py-20 bg-slate-800/40 dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-4 border border-cyan-500/30">
               <Sparkles className="w-4 h-4" /> Open Engineering Ecosystem
