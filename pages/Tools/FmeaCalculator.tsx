@@ -27,6 +27,32 @@ interface FmeaRow {
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
+/**
+ * AIAG & VDA FMEA Handbook (2019) Action Priority (AP) Matrix
+ */
+function getActionPriority(s: number, o: number, d: number): { level: 'H' | 'M' | 'L'; label: string; color: string; bg: string } {
+  if (
+    (s >= 9 && o >= 2) ||
+    (s >= 7 && o >= 6) ||
+    (s >= 7 && o >= 4 && d >= 5) ||
+    (s >= 5 && o >= 8) ||
+    (s >= 5 && o >= 6 && d >= 7) ||
+    (o >= 8 && d >= 5 && s >= 2)
+  ) {
+    return { level: 'H', label: 'AP: High', color: 'text-red-700 dark:text-red-300', bg: 'bg-red-100 dark:bg-red-900/40' };
+  }
+  if (
+    (s >= 9 && o === 1 && d >= 2) ||
+    (s >= 7 && o >= 2) ||
+    (s >= 5 && o >= 4) ||
+    (s >= 2 && o >= 6 && d >= 2) ||
+    (s >= 2 && o >= 4 && d >= 7)
+  ) {
+    return { level: 'M', label: 'AP: Medium', color: 'text-amber-700 dark:text-amber-300', bg: 'bg-amber-100 dark:bg-amber-900/40' };
+  }
+  return { level: 'L', label: 'AP: Low', color: 'text-emerald-700 dark:text-emerald-300', bg: 'bg-emerald-100 dark:bg-emerald-900/40' };
+}
+
 const FmeaCalculator: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'calculator' | 'worksheet'>('worksheet');
 
@@ -43,7 +69,7 @@ const FmeaCalculator: React.FC = () => {
   const currentRows = historyStack[historyStep] || [];
   const { theme } = useTheme();
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/fmea/';
 
 
   const chartColors = {
@@ -95,6 +121,7 @@ const FmeaCalculator: React.FC = () => {
   }, [historyStep, historyStack.length]);
 
   const rpn = calculateRPN(severity, occurrence, detection);
+  const ap = getActionPriority(severity, occurrence, detection);
   const risk = rpn >= 100
     ? { label: 'Critical Action', color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20', border: 'border-red-300 dark:border-red-800' }
     : rpn >= 40
@@ -162,12 +189,14 @@ const FmeaCalculator: React.FC = () => {
                   <th className="p-3 border-r border-b border-slate-200 dark:border-slate-700 w-16 text-center text-orange-600 dark:text-orange-400 bg-slate-100 dark:bg-slate-800">O</th>
                   <th className="p-3 border-r border-b border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">Current Controls</th>
                   <th className="p-3 border-r border-b border-slate-200 dark:border-slate-700 w-16 text-center text-blue-600 dark:text-blue-400 bg-slate-100 dark:bg-slate-800">D</th>
+                  <th className="p-3 border-r border-b border-slate-200 dark:border-slate-700 w-24 text-center bg-slate-100 dark:bg-slate-800" title="AIAG & VDA (2019) Action Priority">AP</th>
                   <th className="p-3 border-b border-slate-200 dark:border-slate-700 w-24 text-center sticky right-0 bg-slate-100 dark:bg-slate-800 shadow-[-10px_0_15px_-3px_rgba(0,0,0,0.1)]">RPN</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
                 {currentRows.map(row => {
                   const rpnVal = row.s * row.o * row.d;
+                  const rowAp = getActionPriority(row.s, row.o, row.d);
                   return (
                     <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 group">
                       <td className="p-1 border-r border-slate-100 dark:border-slate-800/50 min-w-[150px]"><input type="text" value={row.item} onChange={e => updateRow(row.id, 'item', e.target.value)} className="w-full p-2 bg-transparent outline-none focus:ring-1 focus:ring-cyan-500 rounded text-slate-800 dark:text-slate-200" placeholder="Item name..." /></td>
@@ -178,6 +207,9 @@ const FmeaCalculator: React.FC = () => {
                       <td className="p-1 border-r border-slate-100 dark:border-slate-800/50"><input type="number" min="1" max="10" value={row.o} onChange={e => updateRow(row.id, 'o', parseInt(e.target.value) || 1)} className="w-full p-2 bg-transparent outline-none focus:ring-1 focus:ring-orange-500 rounded text-center text-orange-600 dark:text-orange-400 font-bold" /></td>
                       <td className="p-1 border-r border-slate-100 dark:border-slate-800/50 min-w-[200px]"><input type="text" value={row.control} onChange={e => updateRow(row.id, 'control', e.target.value)} className="w-full p-2 bg-transparent outline-none focus:ring-1 focus:ring-cyan-500 rounded text-slate-800 dark:text-slate-200" placeholder="How we catch it..." /></td>
                       <td className="p-1 border-r border-slate-100 dark:border-slate-800/50"><input type="number" min="1" max="10" value={row.d} onChange={e => updateRow(row.id, 'd', parseInt(e.target.value) || 1)} className="w-full p-2 bg-transparent outline-none focus:ring-1 focus:ring-blue-500 rounded text-center text-blue-600 dark:text-blue-400 font-bold" /></td>
+                      <td className="p-2 border-r border-slate-100 dark:border-slate-800/50 text-center">
+                        <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-black ${rowAp.bg} ${rowAp.color}`}>{rowAp.level}</span>
+                      </td>
                       <td className={`p-3 font-black text-center sticky right-0 shadow-[inset_1px_0_0_rgba(0,0,0,0.05)] ${rpnVal >= 100 ? 'bg-red-50 text-red-600 dark:bg-red-900/30' : rpnVal >= 40 ? 'bg-orange-50 text-orange-500 dark:bg-orange-900/30' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30'}`}>{rpnVal}</td>
                     </tr>
                   );
@@ -272,7 +304,10 @@ const FmeaCalculator: React.FC = () => {
               <div className={`relative p-8 rounded-2xl border ${risk.border} ${risk.bg} dark:bg-opacity-10 flex flex-col items-center justify-center h-full text-center shadow-lg bg-slate-50 dark:bg-slate-900`}>
                 <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-4">Risk Priority Number (RPN)</div>
                 <div className={`text-8xl font-black ${risk.color} mb-4 drop-shadow-sm font-mono`}>{rpn}</div>
-                <div className={`px-4 py-1.5 rounded-full text-xs font-extrabold bg-white/90 dark:bg-slate-800 ${risk.color} border border-current shadow-sm`}>{risk.label}</div>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <div className={`px-4 py-1.5 rounded-full text-xs font-extrabold bg-white/90 dark:bg-slate-800 ${risk.color} border border-current shadow-sm`}>{risk.label}</div>
+                  <div className={`px-4 py-1.5 rounded-full text-xs font-extrabold ${ap.bg} ${ap.color} border border-current/30 shadow-sm`} title="AIAG & VDA FMEA (2019) Action Priority">{ap.label}</div>
+                </div>
               </div>
             </div>
           </div>

@@ -64,7 +64,7 @@ export function classifyDuvalTriangle1(pctCH4: number, pctC2H4: number, pctC2H2:
     };
   }
 
-  if (pctC2H2 >= 29 || (pctC2H2 >= 13 && pctC2H4 >= 23 && pctCH4 < 40)) {
+  if (pctC2H2 >= 29 || (pctC2H2 >= 13 && pctC2H4 >= 23 && pctC2H4 < 40)) {
     return {
       code: 'D2',
       name: 'Discharge of High Energy (Arcing)',
@@ -74,7 +74,7 @@ export function classifyDuvalTriangle1(pctCH4: number, pctC2H4: number, pctC2H2:
     };
   }
 
-  if (pctC2H2 >= 4 && pctC2H2 < 13 && pctC2H4 >= 50) {
+  if ((pctC2H2 >= 4 && pctC2H2 < 13 && pctC2H4 >= 50) || (pctC2H2 >= 13 && pctC2H2 < 29 && pctC2H4 >= 40)) {
     return {
       code: 'DT',
       name: 'Mixture of Thermal & Electrical Faults',

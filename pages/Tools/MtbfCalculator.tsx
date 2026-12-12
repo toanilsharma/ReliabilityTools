@@ -705,6 +705,15 @@ const MtbfCalculator: React.FC = () => {
                     </span>
                   </div>
                 </div>
+                <div className="pt-2">
+                  <Link
+                    to={`/tools/availability/?mtbf=${Math.round(effectiveMtbf)}&mttr=${mttrHours}`}
+                    className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-cyan-600/10 hover:bg-cyan-600/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-bold transition-colors"
+                  >
+                    <span>Send {Math.round(effectiveMtbf).toLocaleString()}h MTBF &amp; {mttrHours}h MTTR to Availability Calculator</span>
+                    <span>&rarr;</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

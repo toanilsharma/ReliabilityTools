@@ -32,7 +32,7 @@ const CATEGORIES = ['Strategy', 'Data', 'Analysis', 'Execution', 'Culture'];
 
 const MaturityAssessment: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/assessment/';
   const [scores, setScores] = useState<Record<number, number>>({});
 
   const [showResult, setShowResult] = useState(false);

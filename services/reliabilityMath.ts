@@ -53,7 +53,14 @@ export const calculateWeibull = (dataInput: { time: number; suspended?: boolean 
   }
 
   // Calculate Slope (Beta) and Intercept using Least Squares method
-  const beta = (count * sumXY - sumX * sumY) / (count * sumXX - sumX * sumX);
+  const sxxDenom = count * sumXX - sumX * sumX;
+  if (sxxDenom === 0 || !Number.isFinite(sxxDenom)) {
+    return { beta: 0, eta: 0, rSquared: 0, points, linePoints: [], b10: 0 };
+  }
+  const beta = (count * sumXY - sumX * sumY) / sxxDenom;
+  if (beta === 0 || !Number.isFinite(beta)) {
+    return { beta: 0, eta: 0, rSquared: 0, points, linePoints: [], b10: 0 };
+  }
   const intercept = (sumY - beta * sumX) / count;
   
   // Calculate Eta (Scale)
@@ -277,11 +284,36 @@ export const calculateSpareParts = (
   
   const leadTimeYears = leadTimeDays / 365;
   const leadTimeDemand = annualDemand * leadTimeYears;
+
+  // Map Z-score to target service level probability for exact Poisson CDF
+  let targetSL = 0.95;
+  if (serviceLevelZ <= 1.35) targetSL = 0.90;
+  else if (serviceLevelZ <= 1.75) targetSL = 0.95;
+  else if (serviceLevelZ <= 2.15) targetSL = 0.98;
+  else if (serviceLevelZ <= 2.5) targetSL = 0.99;
+  else targetSL = 0.999;
+
+  // Use exact cumulative Poisson sum for low/moderate demand (mu < 50), Normal approx for high demand
+  if (leadTimeDemand > 0 && leadTimeDemand < 50) {
+    let pmf = Math.exp(-leadTimeDemand);
+    let cdf = pmf;
+    let s = 0;
+    while (cdf < targetSL && s < 500) {
+      s++;
+      pmf = (pmf * leadTimeDemand) / s;
+      cdf += pmf;
+    }
+    const safetyStock = Math.max(0, s - Math.round(leadTimeDemand));
+    return {
+      annualDemand,
+      leadTimeDemand,
+      safetyStock,
+      reorderPoint: s
+    };
+  }
   
-  // Safety Stock formula for variable demand with constant lead time (Poisson approximation)
-  // SS = Z * sqrt(Lead Time Demand)
+  // Normal approximation for high demand (mu >= 50)
   const safetyStock = serviceLevelZ * Math.sqrt(leadTimeDemand);
-  
   const reorderPoint = leadTimeDemand + safetyStock;
   
   return {
@@ -398,43 +430,59 @@ export const calculateRPN = (severity: number, occurrence: number, detection: nu
   return severity * occurrence * detection;
 };
 
-// 3. SIL PFDavg (Simplified IEC 61508 formulas for low demand)
+// 3. SIL PFDavg (IEC 61508-6 Annex B equations for low demand)
 // LambdaDU should be in Failures Per Hour
 // Test Interval (TI) in Hours
-export const calculateSIL = (lambdaDU: number, testIntervalHours: number, architecture: '1oo1' | '1oo2' | '2oo2' | '2oo3') => {
+export const calculateSIL = (
+  lambdaDU: number,
+  testIntervalHours: number,
+  architecture: '1oo1' | '1oo2' | '2oo2' | '2oo3',
+  options?: { betaCcf?: number; ptc?: number; lambdaDD?: number; mttrHours?: number }
+) => {
   const t = testIntervalHours;
   const l = lambdaDU;
+  const beta = Math.min(1, Math.max(0, options?.betaCcf ?? 0));
+  const ptc = Math.min(1, Math.max(0, options?.ptc ?? 1));
+  const ldd = Math.max(0, options?.lambdaDD ?? 0);
+  const mttr = Math.max(0, options?.mttrHours ?? 8);
+
+  const lInd = l * (1 - beta);
+  const lCcf = l * beta;
+  const ccfTerm = (architecture === '1oo2' || architecture === '2oo3') ? (lCcf * t) / 2 : 0;
+  const diagTerm = ldd * mttr;
+  const imperfectTestTerm = (1 - ptc) * l * (t / 2);
+
   let pfd = 0;
 
-  switch(architecture) {
+  switch (architecture) {
     case '1oo1':
-      pfd = (l * t) / 2;
+      pfd = (l * t) / 2 + diagTerm + imperfectTestTerm;
       break;
     case '1oo2':
-      // Simplified: ((l*t)^2)/3
-      pfd = (Math.pow(l * t, 2)) / 3;
+      pfd = Math.pow(lInd * t, 2) / 3 + ccfTerm + diagTerm + imperfectTestTerm;
       break;
     case '2oo2':
-      // Simplified: l*t
-      pfd = l * t;
+      pfd = l * t + diagTerm + imperfectTestTerm;
       break;
     case '2oo3':
-      // Simplified: (l*t)^2
-      pfd = Math.pow(l * t, 2);
+      pfd = Math.pow(lInd * t, 2) + ccfTerm + diagTerm + imperfectTestTerm;
       break;
   }
-  
+
+  pfd = Math.min(1, Math.max(0, pfd));
+  const approximationWarning = l * t > 0.1;
+
   // Inverse Risk Reduction Factor
   const rrf = pfd > 0 ? 1 / pfd : 0;
-  
-  // Determine SIL Level based on PFDavg (Low Demand)
+
+  // Determine SIL Level based on PFDavg (Low Demand IEC 61508 Table 2)
   let silLevel = 0;
-  if (pfd >= 1e-5 && pfd < 1e-4) silLevel = 4;
+  if (pfd > 0 && pfd < 1e-4) silLevel = 4;
   else if (pfd >= 1e-4 && pfd < 1e-3) silLevel = 3;
   else if (pfd >= 1e-3 && pfd < 1e-2) silLevel = 2;
   else if (pfd >= 1e-2 && pfd < 1e-1) silLevel = 1;
 
-  return { pfd, rrf, silLevel };
+  return { pfd, rrf, silLevel, approximationWarning };
 };
 
 // 4. Optimal Replacement Age (Weibull based)
@@ -549,9 +597,10 @@ function normInv(p: number): number {
  */
 function chi2Inv(p: number, df: number): number {
   if (df < 1) return 0;
+  if (df === 2) return -2 * Math.log(Math.max(1e-12, 1 - p));
   const zp = normInv(p);
   const term = 1 - (2 / (9 * df)) + (zp * Math.sqrt(2 / (9 * df)));
-  return df * Math.pow(term, 3);
+  return df * Math.pow(Math.max(0, term), 3);
 }
 
 /**
@@ -597,18 +646,27 @@ export const calculateMTBFConfidence = (totalTime: number, failures: number, con
 };
 
 /**
+ * Compute 1-sided lower confidence bound on MTBF for zero-failure tests (IEC 60605-4)
+ */
+export const calculateZeroFailureLowerMTBF = (totalTime: number, confidenceLevel: number) => {
+  const alpha = 1 - (confidenceLevel / 100);
+  const chi2 = -2 * Math.log(Math.max(1e-12, alpha));
+  return (2 * totalTime) / chi2;
+};
+
+/**
  * K-out-of-N System Reliability
  * R_sys = Sum(i=k to n) of [ nCi * R^i * (1-R)^(n-i) ]
  */
-function factorial(n: number): number {
-  let res = 1;
-  for (let i = 2; i <= n; i++) res *= i;
-  return res;
-}
-
 function combinations(n: number, k: number): number {
   if (k < 0 || k > n) return 0;
-  return factorial(n) / (factorial(k) * factorial(n - k));
+  if (k === 0 || k === n) return 1;
+  const m = Math.min(k, n - k);
+  let res = 1;
+  for (let i = 1; i <= m; i++) {
+    res = (res * (n - m + i)) / i;
+  }
+  return res;
 }
 
 export const calculateKOutOfN = (n: number, k: number, reliability: number) => {

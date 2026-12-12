@@ -26,8 +26,20 @@ interface GameRecommendation {
   buttonGradient: string;
 }
 
-export const getGameForRoute = (pathname: string): GameRecommendation => {
+export const getGameForRoute = (pathname: string): GameRecommendation | null => {
   const clean = pathname.toLowerCase();
+
+  // Suppress playful game cards on safety-critical, regulatory compliance, and audit pages
+  if (
+    clean.includes('/sil') ||
+    clean.includes('/lopa') ||
+    clean.includes('/api-570') ||
+    clean.includes('/duval-triangle') ||
+    clean.includes('/npsh-cavitation') ||
+    clean.includes('/assessment')
+  ) {
+    return null;
+  }
 
   // 1. Weibull & Distributions
   if (
@@ -135,6 +147,8 @@ const LearnByPlayingCard: React.FC<LearnByPlayingCardProps> = ({ toolPath }) => 
   const location = useLocation();
   const currentPath = toolPath || location.pathname;
   const game = getGameForRoute(currentPath);
+
+  if (!game) return null;
 
   const handleClick = () => {
     trackResultShared('play_cta_click', game.gameTitle);

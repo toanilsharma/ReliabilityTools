@@ -6,10 +6,8 @@ import SEO from './SEO';
 import { getSeoMetadata } from '../utils/seoConfig';
 import { 
     createToolSchema, 
-    createFaqSchema, 
-    createBreadcrumbSchema, 
-    createHowToSchema, 
-    BASE_URL 
+    createFaqSchema,
+    createHowToSchema
 } from '../utils/schemaGenerator';
 
 import ToolToArticleBanner from './ToolToArticleBanner';
@@ -73,14 +71,10 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
         : null;
     const canonicalUrl = cleanCustomCanonical || defaultSeo.canonical;
 
-    // Structured JSON-LD Schemas: WebApplication, FAQPage, BreadcrumbList, and HowTo
+    // Structured JSON-LD Schemas: WebApplication, FAQPage, and HowTo
+    // (BreadcrumbList is owned globally by JsonLd.tsx from routes-registry.ts)
     const toolWebAppSchema = createToolSchema(title, description, canonicalUrl, customSchema);
     const faqSchema = createFaqSchema(faqs || []);
-    const breadcrumbSchema = createBreadcrumbSchema([
-        { name: 'Home', url: `${BASE_URL}/` },
-        { name: 'Reliability Calculators', url: `${BASE_URL}/tools/mtbf/` },
-        { name: title, url: canonicalUrl }
-    ]);
     const howToSchema = createHowToSchema(title, canonicalUrl);
 
     return (
@@ -88,7 +82,7 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
             <SEO 
                 canonicalUrl={canonicalUrl} 
                 keywords={keywords} 
-                schema={[toolWebAppSchema, faqSchema, breadcrumbSchema, howToSchema].filter(Boolean)} 
+                schema={[toolWebAppSchema, faqSchema, howToSchema].filter(Boolean)} 
             />
 
             <div className="mb-10 text-center max-w-4xl mx-auto projector-hide">

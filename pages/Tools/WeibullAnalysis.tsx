@@ -396,6 +396,16 @@ const WeibullAnalysis: React.FC = () => {
       name: "Infant Mortality (β ~ 0.6)",
       desc: "Early defects / burn-in",
       data: "15\n42\n95\n180\n350\n620\n1400+\n2500+"
+    },
+    {
+      name: "Abernethy Bearing Rig (Textbook)",
+      desc: "New Weibull Handbook benchmark",
+      data: "17.88\n28.92\n33.00\n41.52\n42.12\n45.60\n48.48\n51.84\n51.96\n54.12\n55.56\n67.80\n68.64\n68.64\n68.88\n84.12\n93.12\n98.64\n105.12\n105.84\n127.92\n128.04\n173.40"
+    },
+    {
+      name: "OREDA Offshore Pump Seals",
+      desc: "API 610 field-censored data",
+      data: "1100\n2450\n3200\n4150\n5800\n6900\n8760+\n8760+\n10500+\n12400+"
     }
   ];
 

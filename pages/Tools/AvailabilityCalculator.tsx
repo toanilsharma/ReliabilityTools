@@ -16,7 +16,7 @@ import { BlockMath, InlineMath } from 'react-katex';
 import { trackToolCalculation } from '../../utils/analytics';
 import { useToast } from '../../context/ToastContext';
 
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 type AvailabilityScenario = {
   label: 'Design A' | 'Design B';
@@ -60,14 +60,21 @@ const DonutChart = ({ percentage }: { percentage: number }) => {
 
 const AvailabilityCalculator: React.FC = () => {
   const { showToast } = useToast();
-  const [draftMtbf, setDraftMtbf] = useState(1000);
-  const [draftMttr, setDraftMttr] = useState(10);
+  const location = useLocation();
+  const initialParams = React.useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const urlMtbf = parseFloat(initialParams.get('mtbf') || '');
+  const urlMttr = parseFloat(initialParams.get('mttr') || '');
+  const initMtbf = !isNaN(urlMtbf) && urlMtbf > 0 ? urlMtbf : 1000;
+  const initMttr = !isNaN(urlMttr) && urlMttr > 0 ? urlMttr : 10;
+
+  const [draftMtbf, setDraftMtbf] = useState(initMtbf);
+  const [draftMttr, setDraftMttr] = useState(initMttr);
   const [draftHourlyRevenue, setDraftHourlyRevenue] = useState(5000);
   const [draftOperationMode, setDraftOperationMode] = useState<'24/7' | 'Business'>('24/7');
   const [targetAvailability, setTargetAvailability] = useState('99.5');
 
-  const [mtbf, setMtbf] = useState(1000);
-  const [mttr, setMttr] = useState(10);
+  const [mtbf, setMtbf] = useState(initMtbf);
+  const [mttr, setMttr] = useState(initMttr);
   const [hourlyRevenue, setHourlyRevenue] = useState(5000);
   const [operationMode, setOperationMode] = useState<'24/7' | 'Business'>('24/7');
   const [isCalculating, setIsCalculating] = useState(false);

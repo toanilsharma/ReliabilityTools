@@ -345,6 +345,11 @@ const SilVerification: React.FC = () => {
                     <div className="text-lg font-mono font-bold text-slate-800 dark:text-slate-200">{Math.round(result.rrf).toLocaleString()}</div>
                   </div>
                 </div>
+                {result.approximationWarning && (
+                  <div className="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 text-left text-xs text-amber-800 dark:text-amber-300">
+                    <strong>IEC 61508 Regime Warning:</strong> <InlineMath math="\lambda_{DU} \cdot T_I > 0.1" />. Simplified linear PFD approximations lose accuracy at high failure-rate-interval products; shorten proof test interval <InlineMath math="T_I" /> or use Markov modeling.
+                  </div>
+                )}
               </div>
             </div>
           </div>

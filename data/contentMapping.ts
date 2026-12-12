@@ -292,6 +292,78 @@ export const CONTENT_MAPPINGS: ContentPair[] = [
     articlePath: '/learning/cpm-turnaround-scheduling-guide/',
     articleTitle: 'Critical Path Method (CPM) Guide for Plant Overhauls & Turnarounds',
     articleSummary: 'Optimize shutdown network logic, total float, and critical path activities for industrial maintenance turnarounds per ISO 21500.'
+  },
+  {
+    toolSlug: 'confidence-interval',
+    toolPath: '/tools/confidence-interval/',
+    toolName: 'MTBF Confidence Interval',
+    articleId: 'mtbf-guide',
+    articlePath: '/learning/mtbf-guide/',
+    articleTitle: 'What is MTBF? Complete Guide with Examples and Calculator',
+    articleSummary: 'Understand Chi-Square statistical confidence bounds and time-terminated vs. failure-terminated MTBF testing.'
+  },
+  {
+    toolSlug: 'k-out-of-n',
+    toolPath: '/tools/k-out-of-n/',
+    toolName: 'K-out-of-N Redundancy',
+    articleId: 'rcm-complete-guide',
+    articlePath: '/learning/rcm-complete-guide/',
+    articleTitle: 'Reliability Centered Maintenance (RCM): The Complete Guide',
+    articleSummary: 'Model voting redundancy (1oo2, 2oo3) and fault-tolerant engineering architectures.'
+  },
+  {
+    toolSlug: 'validator',
+    toolPath: '/tools/validator/',
+    toolName: 'System Reliability Validator',
+    articleId: 'rcm-complete-guide',
+    articlePath: '/learning/rcm-complete-guide/',
+    articleTitle: 'Reliability Centered Maintenance (RCM): The Complete Guide',
+    articleSummary: 'Validate series and parallel system reliability targets across multi-component assemblies.'
+  },
+  {
+    toolSlug: 'fta',
+    toolPath: '/tools/fta/',
+    toolName: 'Fault Tree Analysis (FTA)',
+    articleId: 'lopa-sil-determination-guide',
+    articlePath: '/learning/lopa-sil-determination-guide/',
+    articleTitle: 'Layer of Protection Analysis (LOPA) & Fault Tree Risk Guide',
+    articleSummary: 'Analyze top-event failure probabilities using AND/OR Boolean logic gates and minimal cut sets.'
+  },
+  {
+    toolSlug: 'eoq',
+    toolPath: '/tools/eoq/',
+    toolName: 'EOQ Inventory Calculator',
+    articleId: 'spare-parts-optimization-guide',
+    articlePath: '/learning/spare-parts-optimization-guide/',
+    articleTitle: 'Spare Parts Inventory Optimization: A Complete Guide',
+    articleSummary: 'Balance ordering setup costs against warehouse holding costs using the Economic Order Quantity model.'
+  },
+  {
+    toolSlug: 'growth',
+    toolPath: '/tools/growth/',
+    toolName: 'Reliability Growth (Crow-AMSAA)',
+    articleId: 'weibull-analysis-explained',
+    articlePath: '/learning/weibull-analysis-explained/',
+    articleTitle: 'Weibull & Life Data Analysis Explained',
+    articleSummary: 'Track test-fix-test reliability growth and Duane/Crow-AMSAA improvement slopes.'
+  },
+  {
+    toolSlug: 'gearbox',
+    toolPath: '/tools/gearbox/',
+    toolName: 'Gearbox Reliability (AGMA)',
+    articleId: 'preventive-vs-predictive-maintenance',
+    articlePath: '/learning/preventive-vs-predictive-maintenance/',
+    articleTitle: 'Preventive vs Predictive Maintenance: Which Strategy Is Right?',
+    articleSummary: 'Apply condition monitoring and tribology strategies to protect industrial gearboxes from pitting and fatigue.'
+  },
+  {
+    toolSlug: 'lubricant-life',
+    toolPath: '/tools/lubricant-life/',
+    toolName: 'Lubricant Life Optimizer',
+    articleId: 'preventive-vs-predictive-maintenance',
+    articlePath: '/learning/preventive-vs-predictive-maintenance/',
+    articleTitle: 'Preventive vs Predictive Maintenance: Which Strategy Is Right?',
+    articleSummary: 'Optimize relubrication intervals and oil analysis frequencies to prevent bearing wear.'
   }
 ];
 
@@ -300,7 +372,7 @@ export const CONTENT_MAPPINGS: ContentPair[] = [
  */
 export function getArticleForTool(toolPathOrSlug: string): ContentPair | null {
   const normalized = toolPathOrSlug.replace(/^\/tools\//, '').replace(/\/$/, '').trim();
-  return CONTENT_MAPPINGS.find(m => m.toolSlug === normalized || m.toolPath.includes(normalized)) || CONTENT_MAPPINGS[0];
+  return CONTENT_MAPPINGS.find(m => m.toolSlug === normalized || m.toolPath === `/tools/${normalized}/`) || null;
 }
 
 /**

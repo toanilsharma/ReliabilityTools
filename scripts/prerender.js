@@ -346,10 +346,94 @@ function generateStaticHtml(route, templateHtml) {
       ]
     },
     'spares': {
-      formula: 'Poisson: P(X≥1) = 1 - e^(-λt) for spare demand probability',
+      formula: 'Poisson: P(X≤s) = Σ (λL)^k e^(-λL) / k! ≥ Service Level',
       standards: ['ISO 14224 (Spare parts taxonomy)', 'API 689 (Collection of reliability data in refineries)'],
       faqs: [
         { q: 'How do I determine the right spare parts stock level?', a: 'Use a Poisson distribution model: calculate expected demand (failures/year × lead time), then determine stock level to achieve target service level (e.g., 95% availability).' },
+      ]
+    },
+    'api-570-remaining-life': {
+      formula: 'Remaining Life = (t_actual - t_min) / Governing Corrosion Rate',
+      standards: ['API 570 (Piping Inspection Code)', 'ASME B31.3 (Process Piping)'],
+      faqs: [
+        { q: 'How does the API 570 half-life inspection interval work?', a: 'Per API 570 Section 6, the maximum UT thickness inspection interval is the lesser of half the calculated remaining life or the piping class maximum (5 years for Class 1, 10 years for Class 2/3).' }
+      ]
+    },
+    'duval-triangle': {
+      formula: '%CH4 = CH4 / Total, %C2H4 = C2H4 / Total, %C2H2 = C2H2 / Total',
+      standards: ['IEC 60599 (Mineral oil-filled electrical equipment)', 'IEEE C57.104 (Guide for Interpretation of Gases in Oil-Immersed Transformers)'],
+      faqs: [
+        { q: 'What faults does Duval Triangle 1 detect?', a: 'Duval Triangle 1 classifies Partial Discharge (PD), Low/High Energy Arcing (D1/D2), Thermal Faults (T1 <300°C, T2 300-700°C, T3 >700°C), and mixed Thermal-Electrical faults (DT).' }
+      ]
+    },
+    'lopa': {
+      formula: 'TMEL ≥ IEF × Π PFD_IPL',
+      standards: ['IEC 61511 (Functional Safety - Process Sector)', 'CCPS Guidelines for Layer of Protection Analysis'],
+      faqs: [
+        { q: 'When is a Safety Instrumented Function (SIF) required in LOPA?', a: 'When the Mitigated Event Frequency (MEF) after non-SIS Independent Protection Layers still exceeds the Target Mitigated Event Likelihood (TMEL), the gap determines the required SIL.' }
+      ]
+    },
+    'npsh-cavitation': {
+      formula: 'NPSHa = (P_surface - P_vapor)/(ρg) + Z_fluid - h_friction',
+      standards: ['ANSI/HI 9.6.1 (Rotodynamic Pumps NPSH Margin)', 'API 610 (Centrifugal Pumps for Petroleum)'],
+      faqs: [
+        { q: 'What is a safe NPSHa to NPSHr margin?', a: 'ANSI/HI 9.6.1 recommends an NPSHa/NPSHr margin ratio of 1.1 to 1.3 or greater depending on pump energy and fluid type to prevent impeller cavitation.' }
+      ]
+    },
+    'bearing-life': {
+      formula: 'L10 = (C / P)^p × 10^6 rev | L10h = (10^6 / 60n) × L10',
+      standards: ['ISO 281:2007 (Rolling bearings — Dynamic load ratings and rating life)'],
+      faqs: [
+        { q: 'What is the difference between p=3 and p=10/3 in ISO 281?', a: 'Ball bearings (point contact) use exponent p = 3, whereas roller bearings (line contact) use p = 10/3 (3.33).' }
+      ]
+    },
+    'confidence-interval': {
+      formula: 'θ_L = 2T / χ²(α/2, 2r+2) ≤ MTBF ≤ 2T / χ²(1-α/2, 2r) = θ_U',
+      standards: ['IEC 60605-4 (Equipment reliability testing)', 'MIL-HDBK-338B'],
+      faqs: [
+        { q: 'Can you compute an MTBF confidence bound with zero failures?', a: 'Yes. With 0 failures, the two-sided upper bound is infinite, and IEC 60605-4 defines a 1-sided lower confidence bound θ_L = 2T / χ²(1-α, 2).' }
+      ]
+    },
+    'k-out-of-n': {
+      formula: 'R_k/n = Σ (i=k to n) C(n, i) × R^i × (1 - R)^(n - i)',
+      standards: ['IEC 61078 (Reliability Block Diagrams)', 'IEEE 352'],
+      faqs: [
+        { q: 'Why is 2oo3 voting used in safety systems?', a: '2oo3 voting tolerates one spurious sensor trip without shutting down production while still guaranteeing a trip if one sensor fails dangerously.' }
+      ]
+    },
+    'fta': {
+      formula: 'P(AND) = Π P_i | P(OR) = 1 - Π (1 - P_i)',
+      standards: ['IEC 61025 (Fault Tree Analysis)', 'NUREG-0492'],
+      faqs: [
+        { q: 'What is a Minimal Cut Set in Fault Tree Analysis?', a: 'A minimal cut set is the smallest combination of basic component failures that, if they all occur simultaneously, will cause the top hazardous event.' }
+      ]
+    },
+    'error-budget': {
+      formula: 'Error Budget = (1 - SLO) × Window Minutes',
+      standards: ['ISO/IEC 25010 (System Quality)', 'Google SRE Workbook'],
+      faqs: [
+        { q: 'What is a 99.9% monthly error budget?', a: 'Over a 30-day month (43,200 minutes), 99.9% availability allows 43.2 minutes of total unscheduled downtime.' }
+      ]
+    },
+    'cpm-turnaround': {
+      formula: 'Total Float = LS - ES = LF - EF (Critical Path: Float = 0)',
+      standards: ['ISO 21500 (Project Management)', 'PMI PMBOK Critical Path Method'],
+      faqs: [
+        { q: 'What defines the Critical Path in a plant turnaround?', a: 'The sequence of dependent maintenance activities with zero total float; any delay on these tasks directly delays plant startup.' }
+      ]
+    },
+    'pf-interval-optimizer': {
+      formula: 'Inspection Interval ≤ (P-F Interval) / 2',
+      standards: ['SAE JA1011 / JA1012 (RCM)', 'ISO 13374 (Condition Monitoring)'],
+      faqs: [
+        { q: 'Why should inspection frequency be at most half the P-F interval?', a: 'Inspecting at ≤ 1/2 of the P-F interval ensures at least two opportunities to detect an incipient failure before functional breakdown.' }
+      ]
+    },
+    'assessment': {
+      formula: 'Maturity Score (%) = Σ Category Scores / Max Possible Score × 100',
+      standards: ['ISO 55000 (Asset Management)', 'EN 16646 (Maintenance within Physical Asset Management)', 'SMRP Best Practices'],
+      faqs: [
+        { q: 'What defines World-Class maintenance maturity?', a: 'Organizations scoring ≥ 90% across Strategy, CMMS Data, RCA/Analysis, Execution, and Reliability Culture per ISO 55000 & SMRP benchmarks.' }
       ]
     },
   };
@@ -578,10 +662,10 @@ function generateStaticHtml(route, templateHtml) {
           Engineering Tool Overview & Calculation Engine
         </h2>
         <p style="color: #334155; line-height: 1.6; margin-bottom: 1rem;">
-          This industrial reliability resource enables reliability engineers, maintenance managers, and plant analysts to model component lifespan, calculate failure probability, and optimize preventive maintenance intervals.
+          This industrial reliability resource enables reliability engineers, maintenance managers, and plant analysts to model component lifespan, calculate failure probability, and optimize maintenance decisions.
         </p>
         <p style="color: #64748b; font-size: 0.875rem; margin: 0;">
-          Compliant with international standards: <strong>ISO 14224</strong> (Taxonomy & Failure Collection), <strong>IEC 61508</strong> (Functional Safety), and <strong>AIAG &amp; VDA FMEA</strong>.
+          Part of the <strong>ReliabilityTools.co.in</strong> open-access industrial engineering &amp; asset management suite.
         </p>
       </div>`;
   }

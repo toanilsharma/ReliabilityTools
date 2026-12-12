@@ -3,9 +3,28 @@ import { useLocation, Navigate, Link } from 'react-router-dom';
 import { Download, Linkedin, Home, RefreshCw, Award, BadgeCheck, Twitter, Facebook, Share2, ShieldCheck, Mail } from 'lucide-react';
 import SEO from '../../components/SEO';
 
+const SKILL_RESULT_KEY = 'rt_skill_test_result_v1';
+
 const Results: React.FC = () => {
   const location = useLocation();
-  const { name, score, total } = location.state || {};
+  const stateFromNav = location.state as { name?: string; score?: number; total?: number } | null;
+
+  const savedResult = React.useMemo(() => {
+    if (stateFromNav?.name && stateFromNav?.score !== undefined) {
+      try {
+        sessionStorage.setItem(SKILL_RESULT_KEY, JSON.stringify(stateFromNav));
+      } catch {}
+      return stateFromNav;
+    }
+    try {
+      const raw = sessionStorage.getItem(SKILL_RESULT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }, [stateFromNav]);
+
+  const { name, score, total } = savedResult || {};
   const certificateRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -14,12 +33,21 @@ const Results: React.FC = () => {
   }
 
   const percentage = (score / total) * 100;
+
+  // Deterministic Credential ID for verification
+  const credSource = `${name}|${score}|${total}|${new Date().toISOString().slice(0, 10)}`;
+  let credHash = 0x811c9dc5;
+  for (let i = 0; i < credSource.length; i++) {
+    credHash ^= credSource.charCodeAt(i);
+    credHash = Math.imul(credHash, 0x01000193);
+  }
+  const credentialId = `RT-SKILL-${new Date().getFullYear()}-${(credHash >>> 0).toString(16).toUpperCase().padStart(8, '0')}`;
   
   let performanceComment = '';
   let colorClass = '';
   
   if (percentage >= 90) {
-    performanceComment = 'Master Certified Reliability Engineer (CRE)';
+    performanceComment = 'Master Reliability Engineering Specialist (Distinction)';
     colorClass = 'text-emerald-600 dark:text-emerald-400';
   } else if (percentage >= 75) {
     performanceComment = 'Senior Reliability Specialist';
@@ -277,6 +305,7 @@ const Results: React.FC = () => {
                            <ShieldCheck style={{ width: '44px', height: '44px', color: '#b45309' }} />
                         </div>
                         <div style={{ marginTop: '8px', fontWeight: 900, color: '#1e293b', letterSpacing: '0.2em', fontSize: '9px' }}>RELIABILITYTOOLS.CO.IN</div>
+                        <div style={{ marginTop: '3px', fontFamily: 'monospace', color: '#64748b', fontSize: '9px' }}>ID: {credentialId}</div>
                       </div>
                       
                       <div style={{ textAlign: 'center' }}>

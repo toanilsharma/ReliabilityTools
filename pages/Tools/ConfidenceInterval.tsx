@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Target, BarChart2, AlertTriangle, Calculator } from 'lucide-react';
-import { calculateMTBFConfidence } from '../../services/reliabilityMath';
+import { calculateMTBFConfidence, calculateZeroFailureLowerMTBF } from '../../services/reliabilityMath';
 import HelpTooltip from '../../components/HelpTooltip';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
@@ -15,7 +15,7 @@ import { ConfidenceIntervalVisual } from '../../components/TheoryVisuals';
 
 const ConfidenceInterval: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/confidence-interval/';
   const [hours, setHours] = useState('10000');
 
   const [failures, setFailures] = useState('5');
@@ -201,6 +201,21 @@ const ConfidenceInterval: React.FC = () => {
             </div>
           </div>
         </div>
+        ) : parseFloat(failures) === 0 && parseFloat(hours) > 0 ? (
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-emerald-500/30 shadow-xl text-center space-y-4">
+            <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">
+              Zero-Failure Demonstration (IEC 60605-4)
+            </div>
+            <div className="text-sm text-slate-600 dark:text-slate-300">
+              With <strong>0 failures</strong> in <strong>{parseFloat(hours).toLocaleString()}</strong> hours, the two-sided upper bound is ∞. The conservative 1-sided {confidence}% lower confidence bound is:
+            </div>
+            <div className="p-5 bg-emerald-50 dark:bg-emerald-950/30 rounded-xl border border-emerald-200 dark:border-emerald-800/60">
+              <div className="text-xs font-bold text-slate-500 uppercase mb-1">Lower MTBF Bound (&theta;<sub>L</sub>)</div>
+              <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400">
+                &ge; {Math.round(calculateZeroFailureLowerMTBF(parseFloat(hours), parseFloat(confidence) || 90)).toLocaleString()} <span className="text-base font-medium">Hours</span>
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="h-full flex flex-col items-center justify-center bg-slate-50/50 dark:bg-slate-900/50 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl text-slate-400 p-8 text-center">
             <BarChart2 className="w-16 h-16 mb-4 opacity-20" />
