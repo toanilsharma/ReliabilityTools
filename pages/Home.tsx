@@ -42,7 +42,8 @@ import {
   Calendar,
   ClipboardList,
   Droplets,
-  Sparkles
+  Sparkles,
+  Search
 } from 'lucide-react';
 import { TOOLS, ARTICLES } from '../constants';
 import { calculateMTBF } from '../services/reliabilityMath';
@@ -79,10 +80,12 @@ const AccordionItem: React.FC<{ title: string, children: React.ReactNode }> = ({
         )}
       </button>
       <div
-        className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? 'max-h-96 opacity-100 pb-4' : 'max-h-0 opacity-0'}`}
+        className={`accordion-grid ${isOpen ? 'is-open' : ''}`}
       >
-        <div className="text-slate-600 dark:text-slate-400 leading-relaxed text-sm">
-          {children}
+        <div>
+          <div className="text-slate-600 dark:text-slate-400 leading-relaxed text-sm pb-4">
+            {children}
+          </div>
         </div>
       </div>
     </div>
@@ -116,6 +119,44 @@ const Home: React.FC = () => {
   const [demoHours, setDemoHours] = useState('8760');
   const [demoFailures, setDemoFailures] = useState('4');
   const [demoResult, setDemoResult] = useState<number>(2190);
+  const [heroBeta, setHeroBeta] = useState<number>(2.1);
+  const [activeDiscipline, setActiveDiscipline] = useState<'flagship' | 'lifedata' | 'maintenance' | 'safety' | 'quality'>('flagship');
+
+  const DISCIPLINE_TOOL_IDS: Record<'flagship' | 'lifedata' | 'maintenance' | 'safety' | 'quality', string[]> = {
+    flagship: ['weibull', 'mtbf', 'availability', 'sil-verification', 'fmea-calculator', 'oee', 'spares', 'api-570-remaining-life'],
+    lifedata: ['weibull', 'confidence-interval', 'hazard-rate', 'rbd', 'markov', 'growth', 'test-planner', 'k-out-of-n', 'reliability-allocation'],
+    maintenance: ['mtbf', 'availability', 'mttr', 'spares', 'optimal-replacement', 'pm', 'lcc', 'rcm-decision', 'pf-interval-optimizer', 'eoq'],
+    safety: ['sil-verification', 'lopa', 'fta', 'api-570-remaining-life', 'duval-triangle', 'npsh-cavitation', 'bearing-life', 'vibration-severity', 'gearbox-agma'],
+    quality: ['fmea-calculator', 'oee', 'pareto', 'spc', '5-why', 'fishbone', 'downtime-cost', 'assessment', 'converter'],
+  };
+
+  const displayedTools = React.useMemo(() => {
+    const ids = DISCIPLINE_TOOL_IDS[activeDiscipline];
+    return TOOLS.filter((t) => ids.includes(t.id));
+  }, [activeDiscipline]);
+  const heroEta = 10000;
+
+  const heroCurvePoints = React.useMemo(() => {
+    const pts: string[] = [];
+    const maxT = 18000;
+    for (let i = 0; i <= 36; i++) {
+      const t = (i / 36) * maxT;
+      const r = Math.exp(-Math.pow(t / heroEta, heroBeta));
+      const x = 24 + (i / 36) * 332;
+      const y = 16 + (1 - r) * 124;
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    return pts.join(' ');
+  }, [heroBeta]);
+
+  const heroB10 = Math.round(heroEta * Math.pow(-Math.log(0.9), 1 / heroBeta));
+  const heroR5000 = (Math.exp(-Math.pow(5000 / heroEta, heroBeta)) * 100).toFixed(1);
+  const heroRegime =
+    heroBeta < 0.95
+      ? { label: 'Infant Mortality (DFR)', badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30' }
+      : heroBeta <= 1.1
+        ? { label: 'Random Failures (CFR)', badge: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30' }
+        : { label: 'Wear-Out Regime (IFR)', badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' };
 
   const handleDemoCalc = () => {
     const h = parseFloat(demoHours);
@@ -182,114 +223,219 @@ const Home: React.FC = () => {
         schema={[webAppSchema, faqSchema]}
       />
 
-      {/* Hero Section */}
-      <section className="relative pt-20 pb-32 overflow-hidden">
-        {/* Animated Background */}
+      {/* Hero Section — Precision Split Workbench */}
+      <section className="relative pt-12 pb-16 lg:pt-16 lg:pb-20 overflow-hidden border-b border-slate-200 dark:border-slate-800">
+        {/* Subtle Engineering Blueprint Grid */}
         <div className="absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] dark:bg-[size:24px_24px]"></div>
-          <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-cyan-500 opacity-20 blur-[100px] dark:opacity-10 animate-pulse"></div>
-          <div className="absolute right-10 bottom-0 -z-10 h-[300px] w-[300px] rounded-full bg-blue-600 opacity-20 blur-[100px] dark:opacity-10 animate-pulse delay-700"></div>
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)] bg-[size:28px_28px]"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-50/40 to-slate-50 dark:via-slate-900/40 dark:to-slate-900"></div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          {/* Hero Trust Badge Metric Proof */}
-          <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-cyan-100/90 dark:bg-cyan-950/80 text-cyan-800 dark:text-cyan-200 text-sm font-semibold mb-6 border border-cyan-300/80 dark:border-cyan-700/60 shadow-sm backdrop-blur-sm">
-            <div className="flex -space-x-1.5 overflow-hidden">
-              <span className="inline-block w-5 h-5 rounded-full bg-cyan-600 text-white text-[10px] font-bold flex items-center justify-center border border-white dark:border-slate-900">10k</span>
-              <span className="inline-block w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center border border-white dark:border-slate-900">50+</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Column: Authoritative Value Prop + Command Search */}
+            <div className="lg:col-span-7 text-left">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/5 text-slate-700 dark:text-slate-300 text-xs font-semibold mb-5 border border-slate-300/70 dark:border-slate-700">
+                <ShieldCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                <span className="font-mono tracking-tight">{TOOLS.length} Verified Solvers &middot; IEC 61508 &middot; ISO 14224 &middot; AIAG-VDA</span>
+              </div>
+
+              <h1 className="font-extrabold text-slate-900 dark:text-white tracking-tight mb-5 leading-[1.12]" style={{ fontSize: 'clamp(2.15rem, 3.6vw + 0.75rem, 3.45rem)' }}>
+                Analyze Failures, Quantify Risk, and Engineer Uptime{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-500">
+                  with Precision
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mb-6 leading-relaxed">
+                A browser-native reliability engineering workbench built for plant audits, safety integrity verification, and university coursework. Master MTBF, Weibull, SIL, FMEA, and OEE with transparent formulas and zero black boxes.
+              </p>
+
+              {/* Inline Command Palette Trigger */}
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
+                className="w-full max-w-xl mb-6 flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 hover:border-cyan-500/70 shadow-sm hover:shadow-md transition-all text-left group"
+              >
+                <span className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
+                  <Search className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                  <span>Search MTBF, Weibull, SIL 1oo2, API 570, FMEA...</span>
+                </span>
+                <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded">
+                  Ctrl+K
+                </kbd>
+              </button>
+
+              {/* Clean Dual Primary CTAs */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-8">
+                <button
+                  onClick={() => {
+                    document.getElementById('quick-start-wizard')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold shadow-lg shadow-cyan-900/20 transition-all flex items-center justify-center gap-2 text-sm sm:text-base"
+                >
+                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <span>Quick Start Wizard</span>
+                </button>
+                <Link
+                  to="/tools/"
+                  id="show-all-tools-btn"
+                  className="px-6 py-3.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold border border-slate-800 dark:border-slate-200 transition-all flex items-center justify-center gap-2 text-sm sm:text-base group"
+                >
+                  <Calculator className="w-4 h-4" />
+                  <span>Browse All {TOOLS.length} Tools</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+                <Link
+                  to="/skill-test/"
+                  className="px-5 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2 text-sm"
+                >
+                  <Award className="w-4 h-4 text-amber-500" />
+                  <span>Skill Assessment</span>
+                </Link>
+              </div>
+
+              {/* Compact Precision Metrics */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-6 border-t border-slate-200 dark:border-slate-800" ref={observeElt}>
+                <div>
+                  <div className="font-mono font-bold text-xl text-slate-900 dark:text-white tabular-nums">{TOOLS.length}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Verified Solvers</div>
+                </div>
+                <div>
+                  <div className="font-mono font-bold text-xl text-slate-900 dark:text-white">IEC / ISO</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Standards Aligned</div>
+                </div>
+                <div>
+                  <div className="font-mono font-bold text-xl text-slate-900 dark:text-white">100%</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Client-Side Privacy</div>
+                </div>
+                <div>
+                  <div className="font-mono font-bold text-xl text-slate-900 dark:text-white">₹0</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">No Signup Required</div>
+                </div>
+              </div>
             </div>
-            <span className="font-extrabold tracking-wide">10,000+ engineers from 50+ countries trust these tools</span>
-            <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+
+            {/* Right Column: Live Interactive Weibull Reliability Preview */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+                <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                      Live Weibull R(t) Explorer
+                    </span>
+                  </div>
+                  <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${heroRegime.badge}`}>
+                    {heroRegime.label}
+                  </span>
+                </div>
+
+                <div className="p-5">
+                  <svg viewBox="0 0 380 165" className="w-full h-44 overflow-visible" role="img" aria-label="Interactive Weibull Reliability Curve">
+                    {/* Gridlines */}
+                    <line x1="24" y1="16" x2="356" y2="16" stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeDasharray="3 3" />
+                    <line x1="24" y1="78" x2="356" y2="78" stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeDasharray="3 3" />
+                    <line x1="24" y1="140" x2="356" y2="140" stroke="currentColor" className="text-slate-300 dark:text-slate-700" />
+                    <line x1="24" y1="16" x2="24" y2="140" stroke="currentColor" className="text-slate-300 dark:text-slate-700" />
+                    <text x="4" y="20" className="fill-slate-400 text-[9px] font-mono">1.0</text>
+                    <text x="4" y="81" className="fill-slate-400 text-[9px] font-mono">0.5</text>
+                    <text x="4" y="143" className="fill-slate-400 text-[9px] font-mono">0.0</text>
+                    <text x="24" y="156" className="fill-slate-400 text-[9px] font-mono">0h</text>
+                    <text x="190" y="156" className="fill-slate-400 text-[9px] font-mono">η = 10,000h</text>
+                    <text x="328" y="156" className="fill-slate-400 text-[9px] font-mono">18,000h</text>
+
+                    {/* Live Reliability Curve */}
+                    <polyline
+                      fill="none"
+                      stroke="#0891b2"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      points={heroCurvePoints}
+                    />
+                  </svg>
+
+                  {/* Interactive Shape Parameter Slider */}
+                  <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center justify-between text-xs mb-1.5">
+                      <label htmlFor="hero-beta-slider" className="font-semibold text-slate-700 dark:text-slate-300">
+                        Shape Parameter (&beta;)
+                      </label>
+                      <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400 tabular-nums">
+                        &beta; = {heroBeta.toFixed(1)}
+                      </span>
+                    </div>
+                    <input
+                      id="hero-beta-slider"
+                      type="range"
+                      min="0.5"
+                      max="3.5"
+                      step="0.1"
+                      value={heroBeta}
+                      onChange={(e) => setHeroBeta(parseFloat(e.target.value))}
+                      className="w-full accent-cyan-600 cursor-pointer"
+                    />
+                    <div className="flex gap-1.5 mt-2">
+                      {[
+                        { label: 'β=0.6 Infant', val: 0.6 },
+                        { label: 'β=1.0 Random', val: 1.0 },
+                        { label: 'β=2.5 Wear-Out', val: 2.5 },
+                      ].map((preset) => (
+                        <button
+                          key={preset.val}
+                          type="button"
+                          onClick={() => setHeroBeta(preset.val)}
+                          className={`flex-1 py-1 px-2 rounded text-[11px] font-mono font-semibold border transition-colors ${
+                            Math.abs(heroBeta - preset.val) < 0.05
+                              ? 'bg-cyan-600 text-white border-cyan-600'
+                              : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-cyan-500/50'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Live Readouts */}
+                  <div className="grid grid-cols-2 gap-3 mt-4">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">B10 Life (90% Rel.)</div>
+                      <div className="font-mono font-bold text-base text-slate-900 dark:text-white tabular-nums">{heroB10.toLocaleString()} h</div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">R(5,000h)</div>
+                      <div className="font-mono font-bold text-base text-cyan-600 dark:text-cyan-400 tabular-nums">{heroR5000}%</div>
+                    </div>
+                  </div>
+
+                  <Link
+                    to="/tools/weibull/"
+                    className="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors group"
+                  >
+                    <span>Open Full Weibull Workbench (MLE / Censored)</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <h1 className="font-extrabold text-slate-900 dark:text-white tracking-tight mb-6 leading-tight" style={{ fontSize: 'clamp(2.5rem, 4.5vw + 1rem, 3.8rem)' }}>
-            Analyze Failures, Improve Uptime, and Make Data-Driven Decisions <br className="hidden lg:block" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-500">
-              in Seconds
+          {/* Standards & Methodology Trust Strip */}
+          <div className="mt-12 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Aligned with International Standards:
             </span>
-          </h1>
-
-          <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-4 leading-relaxed">
-            <span className="font-semibold text-slate-900 dark:text-white">{TOOLS.length} professional-grade calculators</span> trusted by maintenance professionals, reliability engineers, professors, and students worldwide.
-            Master MTBF, Weibull, FMEA, OEE & more - directly in your browser.
-          </p>
-
-          <p className="text-lg text-cyan-700 dark:text-cyan-300 max-w-2xl mx-auto mb-10 font-medium">
-            Whether you're optimizing plant KPIs, teaching engineering concepts, or cracking competitive exams - avoid expensive certification fees and enterprise software with our 100% free toolset.
-          </p>
-
-          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 mb-6">
-            <button
-              onClick={() => {
-                document.getElementById('quick-start-wizard')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold shadow-lg shadow-cyan-900/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2"
-            >
-              <Sparkles className="w-5 h-5 text-amber-300" />
-              Quick Start Wizard (3 Steps)
-            </button>
-            <Link
-              to="/tools/mtbf/"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold shadow-md transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2"
-            >
-              <Rocket className="w-5 h-5" />
-              MTBF Calculator
-            </Link>
-            <Link
-              to="/interactive-hub/"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-semibold border border-slate-200 dark:border-slate-700 transition-all hover:-translate-y-1 flex items-center justify-center gap-2"
-            >
-              <Gamepad2 className="w-5 h-5 text-amber-500" />
-              Simulators & Games
-            </Link>
-          </div>
-
-          {/* BIG Show All Tools Button */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-16">
-            <Link
-              to="/tools/"
-              id="show-all-tools-btn"
-              className="group relative inline-flex items-center justify-center gap-3 px-12 py-5 rounded-2xl font-extrabold text-lg text-white overflow-hidden shadow-2xl shadow-cyan-500/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-cyan-500/50 w-full sm:w-auto"
-              style={{
-                background: 'linear-gradient(135deg, #0891b2 0%, #2563eb 50%, #7c3aed 100%)',
-              }}
-            >
-              {/* Animated shimmer overlay */}
-              <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out" />
-              <Calculator className="w-6 h-6 flex-shrink-0" />
-              <span>View All Reliability Tools Free</span>
-              <span className="flex items-center gap-1 bg-white/20 text-white text-sm font-bold px-3 py-1 rounded-full border border-white/30">
-                <ArrowRight className="w-4 h-4" />
-                Free
-              </span>
-            </Link>
-
-            <Link
-              to="/skill-test/"
-              className="group relative inline-flex items-center justify-center gap-3 px-12 py-5 rounded-2xl font-extrabold text-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 overflow-hidden shadow-2xl transition-all duration-300 transform hover:-translate-y-2 w-full sm:w-auto border border-slate-700 dark:border-slate-200"
-            >
-              <Award className="w-6 h-6 flex-shrink-0 text-amber-500" />
-              <span>Test Your Skill Level</span>
-            </Link>
-          </div>
-
-          {/* Trust Indicators */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-slate-500 dark:text-slate-400 max-w-4xl mx-auto border-t border-slate-200 dark:border-slate-800 pt-8" ref={observeElt}>
-            <div className="flex flex-col items-center">
-              <div className="font-bold text-2xl text-slate-900 dark:text-white">{TOOLS.length}</div>
-              <div className="text-sm">Engineering Tools</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="font-bold text-2xl text-slate-900 dark:text-white">10,000+</div>
-              <div className="text-sm">Engineers (50+ Countries)</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="font-bold text-2xl text-slate-900 dark:text-white">IEC/ISO</div>
-              <div className="text-sm">Standard Formulas</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="font-bold text-2xl text-slate-900 dark:text-white">₹0</div>
-              <div className="text-sm">Forever Free</div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {['IEC 61508', 'IEC 61649', 'ISO 14224', 'ISO 55000', 'API 570', 'AIAG & VDA', 'IEEE C57.104', 'SAE JA1011'].map((std) => (
+                <span
+                  key={std}
+                  className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300"
+                >
+                  {std}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -305,8 +451,8 @@ const Home: React.FC = () => {
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4">
               <Target className="w-3 h-3" /> What You'll Achieve
             </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-3">This Platform Was Built for <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-600">Your Success</span></h2>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">No matter where you are in your career - this is the only reliability engineering toolkit you'll ever need.</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-3">Engineered for <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-600">Plant Teams &amp; University Labs</span></h2>
+            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">Whether auditing plant safety, optimizing maintenance budgets, or teaching reliability theory—get verified answers in seconds.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
@@ -380,8 +526,8 @@ const Home: React.FC = () => {
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-4">
             <Star className="w-3 h-3" /> Why Engineers Choose Us
           </span>
-          <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-3">Your Competitors Don't Know About This Yet</h2>
-          <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">Most engineers rely on expensive software or manual spreadsheets. You'll have an edge they can't match.</p>
+          <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-3">Transparent Equations. Zero Black Box.</h2>
+          <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">Verify every intermediate step, standard reference, and boundary condition—built for engineering audits and classroom instruction.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
@@ -731,21 +877,49 @@ const Home: React.FC = () => {
       <section id="all-tools" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 scroll-mt-20">
         <RecentTools />
         
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 mt-12">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 mt-12">
           <div>
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white">All Reliability Calculators</h2>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">{TOOLS.length} professional-grade tools. Free. No signup required.</p>
+            <h2 className="text-3xl font-bold text-slate-900 dark:text-white">Engineering Calculators by Discipline</h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-1">{TOOLS.length} client-side solvers aligned with IEC, ISO, API, and AIAG-VDA standards.</p>
           </div>
           <Link
             to="/tools/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold shadow-md transition-all hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 font-bold text-sm shadow-sm transition-colors group"
           >
             <Calculator className="w-4 h-4" />
-            Full Tools Directory
+            <span>Full Directory ({TOOLS.length})</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
+
+        {/* Discipline Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b border-slate-200 dark:border-slate-800" role="tablist" aria-label="Calculator disciplines">
+          {[
+            { id: 'flagship', label: 'Flagship Suite (8)' },
+            { id: 'lifedata', label: 'Life Data & Weibull' },
+            { id: 'maintenance', label: 'Maintenance & Spares' },
+            { id: 'safety', label: 'Safety & Integrity (SIL)' },
+            { id: 'quality', label: 'Manufacturing & Quality' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeDiscipline === tab.id}
+              onClick={() => setActiveDiscipline(tab.id as typeof activeDiscipline)}
+              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors border ${
+                activeDiscipline === tab.id
+                  ? 'bg-cyan-600 text-white border-cyan-600 shadow-sm'
+                  : 'bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-cyan-500/50'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {TOOLS.map((tool) => {
+          {displayedTools.map((tool) => {
             // Check if tool.iconName exists in the IconMap
             let IconComponent = tool.iconName && IconMap[tool.iconName] ? IconMap[tool.iconName] : null;
             

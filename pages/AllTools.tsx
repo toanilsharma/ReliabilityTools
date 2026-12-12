@@ -16,20 +16,104 @@ import { TOOLS } from '../constants';
 import { IconMap, getThemeClasses } from '../utils/themeHelper';
 import SEO from '../components/SEO';
 
+const TOOL_DISCIPLINES: Record<string, 'lifedata' | 'maintenance' | 'safety' | 'quality'> = {
+  'weibull': 'lifedata',
+  'confidence-interval': 'lifedata',
+  'hazard-rate': 'lifedata',
+  'rbd': 'lifedata',
+  'markov': 'lifedata',
+  'growth': 'lifedata',
+  'test-planner': 'lifedata',
+  'k-out-of-n': 'lifedata',
+  'reliability-allocation': 'lifedata',
+  'parts-count-mtbf': 'lifedata',
+  'mtbf': 'maintenance',
+  'availability': 'maintenance',
+  'mttr': 'maintenance',
+  'spares': 'maintenance',
+  'optimal-replacement': 'maintenance',
+  'pm': 'maintenance',
+  'lcc': 'maintenance',
+  'rcm-decision': 'maintenance',
+  'pf-interval-optimizer': 'maintenance',
+  'eoq': 'maintenance',
+  'eafor': 'maintenance',
+  'cpm-turnaround': 'maintenance',
+  'lubricant-life': 'maintenance',
+  'cost-risk': 'maintenance',
+  'warranty': 'maintenance',
+  'sil-verification': 'safety',
+  'lopa': 'safety',
+  'fta': 'safety',
+  'api-570-remaining-life': 'safety',
+  'duval-triangle': 'safety',
+  'npsh-cavitation': 'safety',
+  'bearing-life': 'safety',
+  'vibration-severity': 'safety',
+  'gearbox-agma': 'safety',
+  'validator': 'safety',
+  'fmea-calculator': 'quality',
+  'oee': 'quality',
+  'pareto': 'quality',
+  'spc': 'quality',
+  '5-why': 'quality',
+  'fishbone': 'quality',
+  'downtime-cost': 'quality',
+  'assessment': 'quality',
+  'converter': 'quality',
+  'miners-rule': 'quality',
+};
+
+const TOOL_STANDARDS: Record<string, string> = {
+  'weibull': 'IEC 61649',
+  'confidence-interval': 'IEC 60605',
+  'mtbf': 'ISO 14224',
+  'availability': 'ISO 14224',
+  'sil-verification': 'IEC 61508',
+  'lopa': 'IEC 61511',
+  'fta': 'IEC 61025',
+  'api-570-remaining-life': 'API 570',
+  'duval-triangle': 'IEEE C57.104',
+  'bearing-life': 'ISO 281',
+  'vibration-severity': 'ISO 20816',
+  'gearbox-agma': 'AGMA 6013',
+  'fmea-calculator': 'AIAG-VDA',
+  'rcm-decision': 'SAE JA1011',
+  'parts-count-mtbf': 'MIL-HDBK-217F',
+  'assessment': 'ISO 55000',
+  'eafor': 'IEEE 762',
+};
+
 const AllTools: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [activeDiscipline, setActiveDiscipline] = useState<'all' | 'lifedata' | 'maintenance' | 'safety' | 'quality'>('all');
+  const [activeStandard, setActiveStandard] = useState<string>('All');
 
-  const categories = ['All', 'Calculator', 'Analysis', 'Planning'];
+  const disciplines = [
+    { id: 'all', label: 'All Disciplines' },
+    { id: 'lifedata', label: 'Life Data & Weibull' },
+    { id: 'maintenance', label: 'Maintenance & Spares' },
+    { id: 'safety', label: 'Safety & Integrity' },
+    { id: 'quality', label: 'Manufacturing & Quality' },
+  ] as const;
+
+  const standardFilters = ['All', 'IEC 61508', 'ISO 14224', 'API 570', 'AIAG-VDA', 'ISO 281'];
 
   const filteredTools = useMemo(() => {
     return TOOLS.filter(tool => {
-      const matchesSearch = tool.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          tool.description.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory = activeCategory === 'All' || tool.category === activeCategory;
-      return matchesSearch && matchesCategory;
+      const q = searchQuery.toLowerCase();
+      const std = TOOL_STANDARDS[tool.id] || '';
+      const matchesSearch =
+        tool.name.toLowerCase().includes(q) ||
+        tool.description.toLowerCase().includes(q) ||
+        std.toLowerCase().includes(q);
+      const matchesDiscipline =
+        activeDiscipline === 'all' || (TOOL_DISCIPLINES[tool.id] || 'quality') === activeDiscipline;
+      const matchesStandard =
+        activeStandard === 'All' || std.includes(activeStandard);
+      return matchesSearch && matchesDiscipline && matchesStandard;
     });
-  }, [searchQuery, activeCategory]);
+  }, [searchQuery, activeDiscipline, activeStandard]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -57,33 +141,49 @@ const AllTools: React.FC = () => {
           </p>
 
           {/* Search and Filter Bar */}
-          <div className="max-w-3xl mx-auto">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="relative flex-grow">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input 
-                  type="text"
-                  placeholder="Search tools, formulas, or categories..."
-                  className="w-full pl-12 pr-4 py-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 shadow-inner"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-              <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
-                {categories.map(cat => (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-6 py-4 rounded-2xl font-bold transition-all whitespace-nowrap ${
-                      activeCategory === cat 
-                        ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-500/30' 
-                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
+          <div className="max-w-4xl mx-auto space-y-4">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <input 
+                type="text"
+                placeholder="Search tools, equations, or standards (e.g., IEC 61508, Weibull, API 570, AIAG-VDA)..."
+                className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 outline-none"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {disciplines.map(d => (
+                <button
+                  key={d.id}
+                  onClick={() => setActiveDiscipline(d.id)}
+                  className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors border ${
+                    activeDiscipline === d.id
+                      ? 'bg-cyan-600 text-white border-cyan-600 shadow-sm'
+                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-cyan-500/50'
+                  }`}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Standard:</span>
+              {standardFilters.map(std => (
+                <button
+                  key={std}
+                  onClick={() => setActiveStandard(std)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition-colors border ${
+                    activeStandard === std
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
+                      : 'bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-cyan-500/50'
+                  }`}
+                >
+                  {std}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -94,8 +194,8 @@ const AllTools: React.FC = () => {
         <div className="flex items-center justify-between mb-10">
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Filter className="w-5 h-5 text-cyan-600" /> 
-            {activeCategory === 'All' ? 'All Calculators' : `${activeCategory} Tools`}
-            <span className="ml-2 text-sm font-normal text-slate-500">({filteredTools.length} tools found)</span>
+            {disciplines.find(d => d.id === activeDiscipline)?.label || 'All Calculators'}
+            <span className="ml-2 text-sm font-mono font-normal text-slate-500 tabular-nums">({filteredTools.length} tools)</span>
           </h2>
         </div>
 
@@ -113,16 +213,23 @@ const AllTools: React.FC = () => {
                 <Link
                   key={tool.id}
                   to={tool.path}
-                  className={`group flex flex-col p-6 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700/50 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 relative overflow-hidden`}
+                  className="group card-precision flex flex-col p-5 bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-cyan-500/60 relative overflow-hidden"
                 >
-                  {/* Category Badge */}
-                  <div className="flex justify-between items-start mb-6">
-                    <div className={`p-3 rounded-2xl ${theme.icon} group-hover:scale-110 transition-transform duration-300`}>
-                      <IconComponent className="w-6 h-6" />
+                  {/* Category & Standard Badge */}
+                  <div className="flex justify-between items-start mb-4">
+                    <div className={`p-2.5 rounded-xl ${theme.icon} transition-colors`}>
+                      <IconComponent className="w-5 h-5" />
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-2.5 py-1 rounded-full">
-                      {tool.category}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {TOOL_STANDARDS[tool.id] && (
+                        <span className="text-[10px] font-mono font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800/60 px-2 py-0.5 rounded">
+                          {TOOL_STANDARDS[tool.id]}
+                        </span>
+                      )}
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-2 py-0.5 rounded">
+                        {tool.category}
+                      </span>
+                    </div>
                   </div>
 
                   <h3 className={`text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors`}>
@@ -153,7 +260,7 @@ const AllTools: React.FC = () => {
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No tools found matching your search</h3>
             <p className="text-slate-500">Try adjusting your filters or search terms.</p>
             <button 
-              onClick={() => {setSearchQuery(''); setActiveCategory('All');}}
+              onClick={() => {setSearchQuery(''); setActiveDiscipline('all'); setActiveStandard('All');}}
               className="mt-6 text-cyan-600 dark:text-cyan-400 font-bold hover:underline"
             >
               Clear all filters

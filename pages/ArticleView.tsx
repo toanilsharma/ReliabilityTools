@@ -42,6 +42,7 @@ const ArticleView: React.FC = () => {
   const article = ARTICLES.find(a => a.id === articleId);
 
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedCitation, setCopiedCitation] = useState<'ieee' | 'bibtex' | null>(null);
 
   if (!article) {
     return <Navigate to="/learning/" replace />;
@@ -55,6 +56,17 @@ const ArticleView: React.FC = () => {
     navigator.clipboard.writeText(window.location.href);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleCopyCitation = (format: 'ieee' | 'bibtex') => {
+    const year = article.date ? article.date.slice(0, 4) : '2026';
+    const text =
+      format === 'ieee'
+        ? `${article.author}, "${article.title}," ReliabilityTools.co.in, ${year}. [Online]. Available: ${articleUrl}`
+        : `@online{reliabilitytools_${article.id.replace(/[^a-zA-Z0-9]/g, '_')},\n  author = {${article.author}},\n  title = {${article.title}},\n  year = {${year}},\n  url = {${articleUrl}},\n  publisher = {ReliabilityTools.co.in}\n}`;
+    navigator.clipboard.writeText(text);
+    setCopiedCitation(format);
+    setTimeout(() => setCopiedCitation(null), 2000);
   };
 
   const handleLinkedInShare = () => {
@@ -435,7 +447,25 @@ const ArticleView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 w-full sm:w-auto">
+                <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                  <button
+                    onClick={() => handleCopyCitation('ieee')}
+                    className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-700 dark:text-slate-200 font-bold text-xs hover:border-cyan-500/60 transition-colors shadow-sm"
+                    title="Copy IEEE citation for papers and lab reports"
+                  >
+                    {copiedCitation === 'ieee' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />}
+                    {copiedCitation === 'ieee' ? 'IEEE Copied!' : 'Cite (IEEE)'}
+                  </button>
+
+                  <button
+                    onClick={() => handleCopyCitation('bibtex')}
+                    className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-700 dark:text-slate-200 font-mono font-bold text-xs hover:border-cyan-500/60 transition-colors shadow-sm"
+                    title="Copy BibTeX entry"
+                  >
+                    {copiedCitation === 'bibtex' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+                    {copiedCitation === 'bibtex' ? 'BibTeX Copied!' : 'BibTeX'}
+                  </button>
+
                   <button
                     onClick={handleCopyLink}
                     className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-100 transition-colors shadow-sm"

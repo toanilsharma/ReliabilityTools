@@ -30,7 +30,7 @@ const Layout: React.FC = () => {
     setShareUrl(cleanCanonical);
   }, [location]);
 
-  // Global keyboard shortcut for Search (Ctrl+K or Cmd+K)
+  // Global keyboard shortcut for Search (Ctrl+K or Cmd+K) & custom trigger event
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
@@ -38,8 +38,13 @@ const Layout: React.FC = () => {
         setIsSearchOpen(true);
       }
     };
+    const handleOpenSearch = () => setIsSearchOpen(true);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('open-command-palette', handleOpenSearch);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('open-command-palette', handleOpenSearch);
+    };
   }, []);
 
   return (
@@ -66,25 +71,112 @@ const Layout: React.FC = () => {
               <div className="ml-10 flex items-baseline space-x-4">
                 <Link to="/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</Link>
 
-                {/* Tools Dropdown */}
+                {/* Tools 4-Column Discipline Mega-Menu */}
                 <div className="relative group">
                   <button className="flex items-center hover:text-cyan-600 dark:hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-colors focus:outline-none">
                     Tools <ChevronDown className="ml-1 h-3 w-3" />
                   </button>
-                  <div className="absolute left-0 mt-2 w-64 rounded-md shadow-lg bg-white dark:bg-slate-800 ring-1 ring-black ring-opacity-5 border border-slate-200 dark:border-slate-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right z-50 overflow-hidden flex flex-col max-h-[75vh]">
-                    <div className="py-1 overflow-y-auto custom-scrollbar flex-grow">
-                      {TOOLS.map((tool) => (
-                        <Link
-                          key={tool.id}
-                          to={tool.path}
-                          className="block px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-cyan-600 dark:hover:text-white"
-                        >
-                          {tool.name}
-                        </Link>
-                      ))}
-                      <div className="border-t border-slate-200 dark:border-slate-700 mt-1 pt-1">
-                        <Link to="/tools/" className="block px-4 py-2 text-sm text-cyan-600 dark:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-700">View All Tools</Link>
+                  <div className="absolute left-0 mt-2 w-[720px] max-w-[90vw] rounded-xl shadow-2xl bg-white dark:bg-slate-900 ring-1 ring-slate-200 dark:ring-slate-700 border border-slate-200 dark:border-slate-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-left z-50 overflow-hidden">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5">
+                      <div>
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-2.5 pb-1 border-b border-slate-100 dark:border-slate-800">
+                          Life Data &amp; Statistics
+                        </div>
+                        <div className="space-y-1">
+                          {[
+                            { name: 'Weibull Analysis', path: '/tools/weibull/' },
+                            { name: 'MTBF Confidence', path: '/tools/confidence-interval/' },
+                            { name: 'Hazard Rate', path: '/tools/hazard-rate/' },
+                            { name: 'RBD Builder', path: '/tools/rbd/' },
+                            { name: 'Markov Chain', path: '/tools/markov/' },
+                            { name: 'Reliability Growth', path: '/tools/growth/' },
+                            { name: 'Test Planner', path: '/tools/test-planner/' },
+                            { name: 'K-out-of-N', path: '/tools/k-out-of-n/' },
+                            { name: 'Allocation', path: '/tools/reliability-allocation/' },
+                          ].map((item) => (
+                            <Link key={item.path} to={item.path} className="block px-2 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                              {item.name}
+                            </Link>
+                          ))}
+                        </div>
                       </div>
+
+                      <div>
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2.5 pb-1 border-b border-slate-100 dark:border-slate-800">
+                          Maintenance &amp; Assets
+                        </div>
+                        <div className="space-y-1">
+                          {[
+                            { name: 'MTBF / MTTF', path: '/tools/mtbf/' },
+                            { name: 'Availability', path: '/tools/availability/' },
+                            { name: 'MTTR Calculator', path: '/tools/mttr/' },
+                            { name: 'Spare Parts (Poisson)', path: '/tools/spares/' },
+                            { name: 'Optimal Replacement', path: '/tools/optimal-replacement/' },
+                            { name: 'PM Scheduler', path: '/tools/pm/' },
+                            { name: 'Life Cycle Cost', path: '/tools/lcc/' },
+                            { name: 'RCM Decision (JA1011)', path: '/tools/rcm-decision/' },
+                            { name: 'P-F Interval', path: '/tools/pf-interval-optimizer/' },
+                          ].map((item) => (
+                            <Link key={item.path} to={item.path} className="block px-2 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                              {item.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2.5 pb-1 border-b border-slate-100 dark:border-slate-800">
+                          Safety &amp; Integrity
+                        </div>
+                        <div className="space-y-1">
+                          {[
+                            { name: 'SIL Verification (IEC)', path: '/tools/sil/' },
+                            { name: 'LOPA & SIL', path: '/tools/lopa/' },
+                            { name: 'Fault Tree (FTA)', path: '/tools/fta/' },
+                            { name: 'API 570 Piping Life', path: '/tools/api-570-remaining-life/' },
+                            { name: 'Duval Triangle (DGA)', path: '/tools/duval-triangle/' },
+                            { name: 'NPSH Cavitation', path: '/tools/npsh-cavitation/' },
+                            { name: 'Bearing L10 (ISO 281)', path: '/tools/bearing-life/' },
+                            { name: 'Vibration (ISO 20816)', path: '/tools/vibration-severity/' },
+                            { name: 'Gearbox (AGMA)', path: '/tools/gearbox/' },
+                          ].map((item) => (
+                            <Link key={item.path} to={item.path} className="block px-2 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                              {item.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2.5 pb-1 border-b border-slate-100 dark:border-slate-800">
+                          Manufacturing &amp; Quality
+                        </div>
+                        <div className="space-y-1">
+                          {[
+                            { name: 'FMEA (AIAG-VDA)', path: '/tools/fmea/' },
+                            { name: 'OEE Calculator', path: '/tools/oee/' },
+                            { name: 'Pareto 80/20', path: '/tools/pareto/' },
+                            { name: 'SPC & Cpk', path: '/tools/spc/' },
+                            { name: '5-Why RCA', path: '/tools/5-why/' },
+                            { name: 'Fishbone (RCA)', path: '/tools/fishbone/' },
+                            { name: 'Downtime Cost', path: '/tools/downtime-cost/' },
+                            { name: 'Maturity Assessment', path: '/tools/assessment/' },
+                            { name: 'Unit Converter', path: '/tools/converter/' },
+                          ].map((item) => (
+                            <Link key={item.path} to={item.path} className="block px-2 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                              {item.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 px-5 py-3 flex items-center justify-between">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        All {TOOLS.length} calculators run 100% client-side with zero signup.
+                      </span>
+                      <Link to="/tools/" className="text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1">
+                        Browse Full Directory ({TOOLS.length}) &rarr;
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -130,11 +222,12 @@ const Layout: React.FC = () => {
               {/* Search Toggle */}
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors focus:outline-none flex items-center gap-2"
+                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-cyan-500/50 text-slate-600 dark:text-slate-300 transition-colors focus:outline-none flex items-center gap-2 text-xs font-medium"
                 aria-label="Open Search"
               >
-                <Search className="w-5 h-5" />
-                <span className="hidden lg:inline-block text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">Ctrl+K</span>
+                <Search className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                <span className="hidden lg:inline">Search Tools</span>
+                <kbd className="hidden lg:inline-block text-[10px] font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400">Ctrl+K</kbd>
               </button>
 
               {/* Theme Toggle */}

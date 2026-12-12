@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp, Share2, Monitor, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Share2, Monitor, X, Printer } from 'lucide-react';
 import { useLocation, Link } from 'react-router-dom';
 import ContextGlossaryPanel from './ContextGlossaryPanel';
 import SEO from './SEO';
@@ -94,10 +94,10 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
                 <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
                     {description}
                 </p>
-                <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+                <div className="flex flex-wrap justify-center gap-3 sm:gap-4 no-print">
                     <button
                         onClick={() => window.scrollTo({ top: (document.getElementById('tool-container')?.offsetTop ?? 0) - 100, behavior: 'smooth' })}
-                        className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-cyan-500/30 transition-all transform hover:-translate-y-1"
+                        className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 px-7 rounded-full shadow-md transition-colors"
                     >
                         Use Tool Now
                     </button>
@@ -115,23 +115,31 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
                                 showToast('Link copied to clipboard!', 'success');
                             }
                         }}
-                        className="flex items-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold py-3 px-6 rounded-full hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                        className="flex items-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold py-2.5 px-5 rounded-full hover:border-cyan-500/50 transition-colors"
                     >
-                        <Share2 className="w-5 h-5" /> Share
+                        <Share2 className="w-4 h-4" /> Share
                     </button>
                     <Link
                         to="/embed"
-                        className="flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold py-3 px-6 rounded-full hover:opacity-90 transition-opacity"
+                        className="flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold py-2.5 px-5 rounded-full hover:opacity-90 transition-opacity"
                     >
                         Embed This Calculator
                     </Link>
                     <button
                         type="button"
                         onClick={() => setIsProjectorMode(true)}
-                        className="flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold py-3 px-5 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors"
+                        className="flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold py-2.5 px-5 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors"
                         title="Hide navigation and enlarge calculator for classroom projectors"
                     >
                         <Monitor className="w-4 h-4" /> Classroom Mode
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="flex items-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold py-2.5 px-5 rounded-full hover:border-cyan-500/50 transition-colors"
+                        title="Print clean engineering audit or university lab worksheet"
+                    >
+                        <Printer className="w-4 h-4" /> Print Lab Sheet
                     </button>
                 </div>
             </div>
@@ -150,6 +158,18 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
             )}
 
             <div id="tool-container" className="scroll-mt-24 mb-16">
+                {/* Print-Only University Lab & Plant Audit Header */}
+                <div className="hidden print:block mb-4 pb-3 border-b-2 border-slate-800 text-left">
+                    <div className="flex items-center justify-between text-xs font-mono text-slate-600 mb-1">
+                        <span>RELIABILITYTOOLS.CO.IN &mdash; ENGINEERING WORKSHEET</span>
+                        <span>Generated: {new Date().toLocaleDateString()}</span>
+                    </div>
+                    <div className="text-base font-bold text-black mb-2">{title}</div>
+                    <div className="grid grid-cols-2 gap-4 text-xs text-slate-700">
+                        <div>Course / Asset ID: _______________________________</div>
+                        <div>Engineer / Student: _______________________________</div>
+                    </div>
+                </div>
                 <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
                     <div className="p-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 opacity-20 dark:opacity-40"></div>
                     <div className="p-6 md:p-8">
