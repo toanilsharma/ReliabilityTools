@@ -499,6 +499,7 @@ const LopaCalculator: React.FC = () => {
       faqs={faqs}
       keywords="LOPA calculator, layer of protection analysis, IEC 61511, CCPS, target SIL calculator, independent protection layer, PFD calculator, risk reduction factor"
       canonicalUrl="https://reliabilitytools.co.in/tools/lopa/"
+      pipelineParams={{ pfd: Number.isFinite(requiredSisPfd) ? requiredSisPfd.toExponential(3) : undefined }}
       schema={{
         "@context": "https://schema.org",
         "@type": ["WebApplication", "SoftwareApplication"],

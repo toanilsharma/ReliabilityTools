@@ -294,7 +294,7 @@ export function createHowToSchema(
     },
     {
       name: 'Configure Statistical Distribution or Compliance Standards',
-      text: 'Select confidence bounds (e.g. 90%, 95%), industry standards (ISO 14224, IEC 61508, API 570), or regression methods.',
+      text: 'Select confidence bounds (e.g. 90%, 95%), applicable reliability engineering standards, or regression methods.',
       url: `${url}#configuration`
     },
     {

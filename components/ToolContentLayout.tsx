@@ -30,6 +30,7 @@ interface ToolContentLayoutProps {
     keywords?: string;
     canonicalUrl?: string;
     schema?: any;
+    pipelineParams?: Record<string, string | number | null | undefined>;
 }
 
 const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
@@ -40,7 +41,8 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
     faqs,
     keywords,
     canonicalUrl: customCanonicalUrl,
-    schema: customSchema
+    schema: customSchema,
+    pipelineParams
 }) => {
     const [openFaqIndex, setOpenFaqIndex] = React.useState<number | null>(null);
     const [isProjectorMode, setIsProjectorMode] = React.useState(false);
@@ -166,7 +168,7 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
 
                     <ToolToArticleBanner />
 
-                    <CalculationPipeline />
+                    <CalculationPipeline params={pipelineParams} />
 
                     {faqs && faqs.length > 0 && (
                         <section className="pt-12 border-t border-slate-200 dark:border-slate-800">

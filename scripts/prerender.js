@@ -476,6 +476,10 @@ function generateStaticHtml(route, templateHtml) {
       "publisher": { "@type": "Organization", "name": "Reliability Tools", "url": BASE_URL, "logo": `${BASE_URL}/social-preview.png` }
     });
 
+    const howToStandardsText = (toolEnrichment && toolEnrichment.standards && toolEnrichment.standards.length > 0)
+      ? toolEnrichment.standards.join(', ')
+      : 'applicable reliability engineering standards';
+
     schemas.push({
       "@context": "https://schema.org",
       "@type": "HowTo",
@@ -492,7 +496,7 @@ function generateStaticHtml(route, templateHtml) {
           "@type": "HowToStep",
           "position": 2,
           "name": "Configure Statistical Distribution or Compliance Standards",
-          "itemListElement": [{ "@type": "HowToDirection", "text": "Select confidence bounds, industry standards (ISO 14224, IEC 61508, API 570), or regression methods." }]
+          "itemListElement": [{ "@type": "HowToDirection", "text": `Select confidence bounds, ${howToStandardsText}, or regression methods.` }]
         },
         {
           "@type": "HowToStep",
@@ -716,8 +720,8 @@ function generateStaticHtml(route, templateHtml) {
   </div>\n\n  `;
     html = html.replace(/<div id="root">[\s\S]*?(?=\s*<noscript>)/i, rootShell);
 
-    // 2. Replace noscript cleanly
-    const semanticNoscript = `<noscript>${fullLandingHtml}</noscript>`;
+    // 2. Replace noscript with minimal non-duplicating note (no <h1>, no duplicate FAQs)
+    const semanticNoscript = `<noscript><p style="max-width:1100px;margin:1rem auto;padding:1rem;font-family:system-ui,sans-serif;color:#475569;">JavaScript is required for interactive calculations; full reference documentation is displayed above.</p></noscript>`;
     html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, semanticNoscript);
   }
 

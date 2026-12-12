@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { calculateSpareParts } from '../../services/reliabilityMath';
 import { SERVICE_LEVELS } from '../../constants';
 import { Package, ShoppingCart, Info, BookOpen, Target, TrendingUp, AlertTriangle, Sparkles } from 'lucide-react';
@@ -22,7 +22,13 @@ const SparePartEstimator: React.FC = () => {
   const [vedCategory, setVedCategory] = useState<'V' | 'E' | 'D'>('V');
   const [fsnOverride, setFsnOverride] = useState<'auto' | 'F' | 'S' | 'N'>('auto');
 
-  const [mtbf, setMtbf] = useState<string>('5000');
+  const location = useLocation();
+  const initialMtbfParam = React.useMemo(() => {
+    const val = parseFloat(new URLSearchParams(location.search).get('mtbf') || '');
+    return Number.isFinite(val) && val > 0 ? String(val) : '5000';
+  }, [location.search]);
+
+  const [mtbf, setMtbf] = useState<string>(initialMtbfParam);
   const [usage, setUsage] = useState<string>('8760');
   const [quantity, setQuantity] = useState<string>('1');
   const [leadTime, setLeadTime] = useState<string>('30');
@@ -30,7 +36,7 @@ const SparePartEstimator: React.FC = () => {
 
   const [result, setResult] = useState<any>(null);
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/spares/';
 
   const handleCalculate = (e: React.FormEvent) => {
     e.preventDefault();

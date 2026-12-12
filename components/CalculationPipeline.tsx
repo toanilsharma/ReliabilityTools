@@ -156,7 +156,48 @@ function extractSlug(pathname: string): string | null {
   return match ? match[1] : null;
 }
 
-const CalculationPipeline: React.FC = () => {
+interface CalculationPipelineProps {
+  params?: Record<string, string | number | null | undefined>;
+}
+
+const ACCEPTED_PARAMS_BY_SLUG: Record<string, string[]> = {
+  availability: ['mtbf', 'mttr'],
+  spares: ['mtbf'],
+  sil: ['lambdaDU', 'pfd', 'arch'],
+  'optimal-replacement': ['beta', 'eta'],
+  pm: ['beta', 'eta', 'mtbf'],
+  'hazard-rate': ['beta', 'eta'],
+  'confidence-interval': ['hours', 'failures'],
+};
+
+function buildPipelineLink(
+  basePath: string,
+  slug: string,
+  params?: Record<string, string | number | null | undefined>
+): string {
+  if (!params) return basePath;
+  const accepted = ACCEPTED_PARAMS_BY_SLUG[slug];
+  if (!accepted || accepted.length === 0) return basePath;
+
+  const qs = new URLSearchParams();
+  for (const key of accepted) {
+    const val = params[key];
+    if (val === null || val === undefined) continue;
+    if (typeof val === 'number') {
+      if (!Number.isFinite(val)) continue;
+      qs.set(key, String(val));
+    } else if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (!trimmed || trimmed === 'Infinity' || trimmed === 'NaN') continue;
+      qs.set(key, trimmed);
+    }
+  }
+
+  const query = qs.toString();
+  return query ? `${basePath}?${query}` : basePath;
+}
+
+const CalculationPipeline: React.FC<CalculationPipelineProps> = ({ params }) => {
   const location = useLocation();
   const currentSlug = extractSlug(location.pathname);
 
@@ -212,7 +253,7 @@ const CalculationPipeline: React.FC = () => {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 flex-shrink-0" />
                 )}
                 <Link
-                  to={step.path}
+                  to={buildPipelineLink(step.path, step.slug, params)}
                   className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 ${
                     step.slug === currentSlug
                       ? 'bg-cyan-600 text-white shadow-md shadow-cyan-500/20 scale-105'
@@ -234,7 +275,7 @@ const CalculationPipeline: React.FC = () => {
               {best.nextSteps.map((step, index) => (
                 <Link
                   key={step.slug}
-                  to={step.path}
+                  to={buildPipelineLink(step.path, step.slug, params)}
                   className={`group flex items-center gap-4 p-4 rounded-xl border transition-all duration-300 ${
                     index === 0
                       ? 'bg-white dark:bg-slate-800 border-cyan-200 dark:border-cyan-800/60 hover:border-cyan-400 dark:hover:border-cyan-500 hover:shadow-lg hover:shadow-cyan-500/10'

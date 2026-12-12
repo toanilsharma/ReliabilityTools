@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
 import { Activity, Zap, TrendingDown, TrendingUp, MinusCircle } from 'lucide-react';
 import HelpTooltip from '../../components/HelpTooltip';
@@ -10,11 +10,16 @@ import { useRef } from 'react';
 
 
 const HazardRateCalculator: React.FC = () => {
-  const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  const [beta, setBeta] = useState<string>('1.5');
+  const location = useLocation();
+  const qp = React.useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const urlBeta = parseFloat(qp.get('beta') || '');
+  const urlEta = parseFloat(qp.get('eta') || '');
 
-  const [eta, setEta] = useState<string>('1000');
+  const toolRef = useRef<HTMLDivElement>(null);
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/hazard-rate/';
+  const [beta, setBeta] = useState<string>(Number.isFinite(urlBeta) && urlBeta > 0 ? String(urlBeta) : '1.5');
+
+  const [eta, setEta] = useState<string>(Number.isFinite(urlEta) && urlEta > 0 ? String(urlEta) : '1000');
   const [timeHorizon, setTimeHorizon] = useState<string>('2000');
 
   const data = useMemo(() => {

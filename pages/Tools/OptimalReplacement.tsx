@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { calculateOptimalReplacementAge } from '../../services/reliabilityMath';
 import ReactECharts from 'echarts-for-react';
 import { RefreshCcw, AlertTriangle, Settings, Clock, Landmark } from 'lucide-react';
@@ -13,13 +13,18 @@ import { useRef } from 'react';
 
 
 const OptimalReplacement: React.FC = () => {
+  const location = useLocation();
+  const qp = React.useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const urlBeta = parseFloat(qp.get('beta') || '');
+  const urlEta = parseFloat(qp.get('eta') || '');
+
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/optimal-replacement/';
   const [costPreventive, setCostPreventive] = useState<string>('500');
 
   const [costFailure, setCostFailure] = useState<string>('5000');
-  const [beta, setBeta] = useState<string>('2.5');
-  const [eta, setEta] = useState<string>('10000');
+  const [beta, setBeta] = useState<string>(Number.isFinite(urlBeta) && urlBeta > 1 ? String(urlBeta) : '2.5');
+  const [eta, setEta] = useState<string>(Number.isFinite(urlEta) && urlEta > 0 ? String(urlEta) : '10000');
 
   const result = useMemo(() => {
     const cp = parseFloat(costPreventive);

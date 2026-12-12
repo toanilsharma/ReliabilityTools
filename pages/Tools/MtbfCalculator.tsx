@@ -160,19 +160,21 @@ const MtbfCalculator: React.FC = () => {
 
   const handleCopy = () => {
     if (result !== null) {
-      navigator.clipboard.writeText(`${mode}: ${result.toFixed(2)} Hours`);
+      const formatted = Number.isFinite(result) ? `${result.toFixed(2)} Hours` : '∞ (0 failures — use Lower Confidence Bound)';
+      navigator.clipboard.writeText(`${mode}: ${formatted}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
   const handleDownloadTemplate = () => {
+    const isFiniteRes = result !== null && Number.isFinite(result);
     const csvContent = [
       '# MTBF / MTTF Calculation & Equipment Failure Log Template (ISO 14224 Compliant)',
       '# Generated from https://reliabilitytools.co.in/tools/mtbf/',
       '',
       'Asset Tag,Asset Name,Operating Hours,Failures Count,MTBF (Hours),Failure Rate (Failures/Hr),Annual Failures,Standard Reference',
-      `TAG-001,Main Plant Equipment,${totalHours || 8760},${failures || 2},${result ? result.toFixed(1) : 4380},${result ? (1/result).toExponential(4) : (2/8760).toExponential(4)},${result ? (8760/result).toFixed(2) : '2.00'},ISO 14224`,
+      `TAG-001,Main Plant Equipment,${totalHours || 8760},${failures || 2},${isFiniteRes ? result.toFixed(1) : (result === Infinity ? 'Infinity (0 failures)' : 4380)},${isFiniteRes ? (1/result).toExponential(4) : (result === Infinity ? '0.0000e+0' : (2/8760).toExponential(4))},${isFiniteRes ? (8760/result).toFixed(2) : (result === Infinity ? '0.00' : '2.00')},ISO 14224`,
       '',
       '# Failure Incident Log Sheet',
       'Incident ID,Date,Failure Mode,Component Affected,Operating Hours at Failure,Repair Duration (MTTR hrs),Root Cause,Action Taken',
@@ -228,12 +230,13 @@ const MtbfCalculator: React.FC = () => {
   const mtbfUpperBound = chi2Upper > 0 ? (2 * opTime) / chi2Upper : Infinity;
 
   // Sensitivity Model
-  const effectiveLambda = result && result > 0 ? (1 / result) * (1 + stressFactor / 100) : 0;
-  const effectiveMtbf = effectiveLambda > 0 ? 1 / effectiveLambda : 0;
-  const survivalProb = effectiveMtbf > 0 ? Math.exp(-missionHours / effectiveMtbf) : 0;
+  const isZeroFailureInf = result === Infinity;
+  const effectiveLambda = result && Number.isFinite(result) && result > 0 ? (1 / result) * (1 + stressFactor / 100) : 0;
+  const effectiveMtbf = isZeroFailureInf ? Infinity : (effectiveLambda > 0 ? 1 / effectiveLambda : 0);
+  const survivalProb = isZeroFailureInf ? 1 : (effectiveMtbf > 0 ? Math.exp(-missionHours / effectiveMtbf) : 0);
   const lowerSurvivalProb = mtbfLowerBound > 0 ? Math.exp(-missionHours / mtbfLowerBound) : 0;
   const upperSurvivalProb = isFinite(mtbfUpperBound) && mtbfUpperBound > 0 ? Math.exp(-missionHours / mtbfUpperBound) : 1;
-  const inherentAvailability = effectiveMtbf > 0 ? (effectiveMtbf / (effectiveMtbf + mttrHours)) * 100 : 0;
+  const inherentAvailability = isZeroFailureInf ? 100 : (effectiveMtbf > 0 ? (effectiveMtbf / (effectiveMtbf + mttrHours)) * 100 : 0);
 
   // --- Tool Component ---
   const ToolComponent = (
@@ -402,8 +405,16 @@ const MtbfCalculator: React.FC = () => {
                 </div>
                 
                 <div className="text-3xl font-black text-slate-900 dark:text-white mb-4">
-                  <AnimatedNumber value={result} decimals={1} />{" "}
-                  <span className="text-lg text-slate-550 dark:text-slate-450 font-normal">hours</span>
+                  {Number.isFinite(result) ? (
+                    <>
+                      <AnimatedNumber value={result} decimals={1} />{" "}
+                      <span className="text-lg text-slate-550 dark:text-slate-450 font-normal">hours</span>
+                    </>
+                  ) : (
+                    <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400">
+                      &infin; <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">(0 failures &mdash; use Lower Confidence Bound)</span>
+                    </span>
+                  )}
                 </div>
 
                 {/* Detailed failure metrics grid */}
@@ -519,7 +530,13 @@ const MtbfCalculator: React.FC = () => {
                     Point Estimate
                   </span>
                   <div className="text-base font-black font-mono text-cyan-600 dark:text-cyan-400 mt-1">
-                    {Math.round(result).toLocaleString()} <span className="text-[10px] font-normal text-slate-400">hrs</span>
+                    {Number.isFinite(result) ? (
+                      <>
+                        {Math.round(result).toLocaleString()} <span className="text-[10px] font-normal text-slate-400">hrs</span>
+                      </>
+                    ) : (
+                      <span>&infin;</span>
+                    )}
                   </div>
                   <span className="text-[9px] text-slate-400">T / r</span>
                 </div>
@@ -551,7 +568,7 @@ const MtbfCalculator: React.FC = () => {
             <HelpTooltip text="Mathematical representation of the current inputs. Updates automatically as you type." />
           </h3>
           <div className="bg-white dark:bg-slate-900/80 p-6 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200">
-             <BlockMath math={`\\text{${mode}} = \\frac{\\text{Total Time}}{\\text{Failures}} = \\frac{${totalHours || 'T'}}{${failures || 'F'}} ${result ? `= \\mathbf{${result.toLocaleString(undefined, { maximumFractionDigits: 1 })}}` : ''}`} />
+             <BlockMath math={`\\text{${mode}} = \\frac{\\text{Total Time}}{\\text{Failures}} = \\frac{${totalHours || 'T'}}{${failures || 'F'}} ${result !== null ? `= \\mathbf{${Number.isFinite(result) ? result.toLocaleString(undefined, { maximumFractionDigits: 1 }) : '\\infty'}}` : ''}`} />
           </div>
         </div>
 
@@ -695,7 +712,7 @@ const MtbfCalculator: React.FC = () => {
                   <div className="p-2 bg-slate-50 dark:bg-slate-900 rounded-lg">
                     <span className="text-[10px] text-slate-400 block">Stress-Adjusted MTBF:</span>
                     <span className="font-bold font-mono text-slate-900 dark:text-white">
-                      {Math.round(effectiveMtbf).toLocaleString()} hrs
+                      {Number.isFinite(effectiveMtbf) ? `${Math.round(effectiveMtbf).toLocaleString()} hrs` : '∞ (0 failures)'}
                     </span>
                   </div>
                   <div className="p-2 bg-slate-50 dark:bg-slate-900 rounded-lg">
@@ -707,10 +724,12 @@ const MtbfCalculator: React.FC = () => {
                 </div>
                 <div className="pt-2">
                   <Link
-                    to={`/tools/availability/?mtbf=${Math.round(effectiveMtbf)}&mttr=${mttrHours}`}
+                    to={`/tools/availability/?mtbf=${Number.isFinite(effectiveMtbf) && effectiveMtbf > 0 ? Math.round(effectiveMtbf) : Math.round(mtbfLowerBound)}&mttr=${mttrHours}`}
                     className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-cyan-600/10 hover:bg-cyan-600/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-bold transition-colors"
                   >
-                    <span>Send {Math.round(effectiveMtbf).toLocaleString()}h MTBF &amp; {mttrHours}h MTTR to Availability Calculator</span>
+                    <span>
+                      Send {Number.isFinite(effectiveMtbf) && effectiveMtbf > 0 ? `${Math.round(effectiveMtbf).toLocaleString()}h MTBF` : `${Math.round(mtbfLowerBound).toLocaleString()}h Lower Bound MTBF`} &amp; {mttrHours}h MTTR to Availability Calculator
+                    </span>
                     <span>&rarr;</span>
                   </Link>
                 </div>
@@ -730,15 +749,15 @@ const MtbfCalculator: React.FC = () => {
               {
                 name: `1. Point Estimate Mean Time (${mode})`,
                 formula: `\\text{${mode}} = \\frac{\\sum T_i}{r} = \\frac{T_{\\text{operating}}}{r}`,
-                substitution: `\\text{${mode}} = \\frac{${totalHours}\\text{ op-hours}}{${failures}\\text{ failures}} = ${result.toFixed(1)}\\text{ hours}`,
-                result: `\\text{${mode}} = ${result.toFixed(1)}\\text{ hours/failure}`,
+                substitution: `\\text{${mode}} = \\frac{${totalHours}\\text{ op-hours}}{${failures}\\text{ failures}} = ${Number.isFinite(result) ? `${result.toFixed(1)}\\text{ hours}` : '\\infty\\text{ (0 failures)}'}`,
+                result: `\\text{${mode}} = ${Number.isFinite(result) ? `${result.toFixed(1)}\\text{ hours/failure}` : '\\infty\\text{ (use Lower Confidence Bound)}'}`,
                 dimensionalAnalysis: "\\frac{[\\text{cumulative operating hours}]}{[\\text{unscheduled failures}]}",
                 interpretation: `Expected operational uptime between unscheduled stoppages under constant hazard rate assumption.`
               },
               {
                 name: "2. Constant Failure Rate (Hazard Rate \u03BB)",
                 formula: "\\lambda = \\frac{1}{\\text{MTBF}} = \\frac{r}{T}",
-                substitution: `\\lambda = \\frac{1}{${result.toFixed(1)}\\text{ hrs}} = ${(1 / result).toExponential(4)}\\text{ hr}^{-1}`,
+                substitution: `\\lambda = \\frac{1}{${Number.isFinite(result) ? `${result.toFixed(1)}\\text{ hrs}` : '\\infty'}} = ${(1 / result).toExponential(4)}\\text{ hr}^{-1}`,
                 result: `\\lambda = ${(1 / result).toExponential(4)}\\text{ failures/hour}`,
                 dimensionalAnalysis: "[\\text{failures} \\cdot \\text{hour}^{-1}]",
                 interpretation: `Equivalent to ${(8760 / result).toFixed(2)} expected failure events per continuous operating year (8,760 hrs).`
@@ -1022,6 +1041,12 @@ const MtbfCalculator: React.FC = () => {
       faqs={faqs}
       keywords="free MTBF calculator, MTBF calculator online, mean time between failures, MTTF calculator, reliability calculator India, MTBF formula, failure rate calculator, MTBF calculation example"
       canonicalUrl="https://reliabilitytools.co.in/tools/mtbf/"
+      pipelineParams={{
+        mtbf: Number.isFinite(effectiveMtbf) && effectiveMtbf > 0 ? Math.round(effectiveMtbf) : (Number.isFinite(mtbfLowerBound) && mtbfLowerBound > 0 ? Math.round(mtbfLowerBound) : undefined),
+        mttr: mttrHours,
+        hours: totalHours,
+        failures
+      }}
       schema={{
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",

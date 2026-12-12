@@ -198,7 +198,8 @@ export const generateWeibullCurves = (beta: number, eta: number, maxTime: number
 };
 
 export const calculateMTBF = (totalTime: number, failures: number): number => {
-  if (failures === 0) return totalTime; 
+  if (totalTime < 0 || failures < 0 || !Number.isFinite(totalTime) || !Number.isFinite(failures)) return 0;
+  if (failures === 0) return totalTime > 0 ? Infinity : 0;
   return totalTime / failures;
 };
 

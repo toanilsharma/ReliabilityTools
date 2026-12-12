@@ -1284,6 +1284,7 @@ const WeibullAnalysis: React.FC = () => {
       faqs={faqs}
       keywords="Weibull analysis tool, free Weibull calculator, Weibull distribution, beta eta parameters, reliability analysis India, life data analysis, B10 life, characteristic life"
       canonicalUrl="https://reliabilitytools.co.in/tools/weibull/"
+      pipelineParams={result && Number.isFinite(result.beta) && Number.isFinite(result.eta) && result.eta > 0 ? { beta: Number(result.beta.toFixed(3)), eta: Math.round(result.eta) } : undefined}
       schema={{
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
