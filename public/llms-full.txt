@@ -1,0 +1,159 @@
+# ReliabilityTools.co.in — Complete Machine-Readable Catalog (llms-full.txt)
+
+> Canonical Base URL: https://reliabilitytools.co.in
+> Total Indexable Resources: 118
+> Last Generated: 2026-12-12
+> Author / Maintainer: Anil Sharma (Reliability & Asset Management Engineer)
+
+This file provides the complete, canonical URL directory for all calculators, engineering solution hubs, technical articles, industry guides, failure forensics dossiers, and interactive simulators on ReliabilityTools.co.in. All tool URLs end with a trailing slash `/` and are pre-rendered as static HTML.
+
+---
+
+## Engineering Calculators & Interactive Tools (47)
+
+- **[All Reliability Engineering Calculators](https://reliabilitytools.co.in/tools/)**: Explore our complete library of free online reliability engineering tools, calculators, and risk assessment utilities.
+- **[MTBF & MTTF Calculator Online](https://reliabilitytools.co.in/tools/mtbf/)**: Free online MTBF / MTTF calculator. Calculate Mean Time Between Failures, failure rate (λ), and operational reliability over time.
+- **[Weibull Analysis Calculator (2-Parameter)](https://reliabilitytools.co.in/tools/weibull/)**: Free 2-parameter Weibull distribution analysis tool. Estimate shape (β) and scale (η) parameters with median rank regression.
+- **[Reliability Block Diagram (RBD) Tool](https://reliabilitytools.co.in/tools/rbd/)**: Model series, parallel, and standby system reliability configurations. Calculate equivalent MTBF and system failure rates online.
+- **[Equipment Availability Calculator](https://reliabilitytools.co.in/tools/availability/)**: Calculate Inherent, Achieved, and Operational equipment availability using MTBF, MTTR, and preventive maintenance downtime.
+- **[MTTR Calculator & Maintainability Analysis](https://reliabilitytools.co.in/tools/mttr/)**: Calculate Mean Time to Repair (MTTR), repair rate (μ), and maintainability probability M(t) with international benchmarks.
+- **[Preventive Maintenance Optimization Tool](https://reliabilitytools.co.in/tools/pm/)**: Determine optimal preventive maintenance overhaul intervals to minimize total lifecycle cost and avoid premature failures.
+- **[Spare Parts Provisioning Calculator (Poisson)](https://reliabilitytools.co.in/tools/spares/)**: Optimize critical spare parts stock levels using Poisson demand modeling, lead time, and targeted service levels.
+- **[Life Cycle Cost (LCC) Analysis Tool](https://reliabilitytools.co.in/tools/lcc/)**: Evaluate total cost of asset ownership: acquisition, operation, maintenance, and disposal with Net Present Value discounting.
+- **[Overall Equipment Effectiveness (OEE) Calculator](https://reliabilitytools.co.in/tools/oee/)**: Calculate OEE, Availability, Performance, and Quality rates with Six Big Losses breakdown and world-class manufacturing targets.
+- **[Reliability Demonstration Test (RDT) Planner](https://reliabilitytools.co.in/tools/test-planner/)**: Plan zero-failure and failure-terminated reliability demonstration tests using binomial and Chi-Square distribution statistics.
+- **[Reliability Maturity Assessment Matrix](https://reliabilitytools.co.in/tools/assessment/)**: Benchmark your maintenance organization across 5 maturity levels: Reactive, Planned, Proactive, Predictive, and World-Class.
+- **[Reliability Units & Failure Rates Converter](https://reliabilitytools.co.in/tools/converter/)**: Convert between FIT (Failures in Time), failure rate (λ), MTBF (hours, years), and probability of failure instantaneously.
+- **[Optimal Component Replacement Age Calculator](https://reliabilitytools.co.in/tools/optimal-replacement/)**: Calculate the exact economic replacement age that balances preventive overhaul costs against emergency failure downtime.
+- **[Economic Order Quantity (EOQ) Spares Tool](https://reliabilitytools.co.in/tools/eoq/)**: Determine optimal order size and reorder point (ROP) for spare parts to minimize total ordering and inventory holding costs.
+- **[Safety Integrity Level (SIL) Verification Tool](https://reliabilitytools.co.in/tools/sil/)**: IEC 61508 / 61511 compliance: calculate Average Probability of Failure on Demand (PFDavg) and verify SIL 1 through SIL 4 targets.
+- **[FMEA RPN Calculator & Risk Matrix](https://reliabilitytools.co.in/tools/fmea/)**: Calculate Risk Priority Numbers (Severity × Occurrence × Detection) and prioritize failure modes per AIAG-VDA FMEA standards.
+- **[MTBF Confidence Interval Calculator (Chi-Square)](https://reliabilitytools.co.in/tools/confidence-interval/)**: Calculate two-sided and one-sided statistical lower and upper confidence bounds for MTBF using Chi-Square distribution tables.
+- **[K-out-of-N System Redundancy Calculator](https://reliabilitytools.co.in/tools/k-out-of-n/)**: Model parallel and voted redundant architectures where k out of n identical components must survive for system mission success.
+- **[Hazard Rate & Bathtub Curve Calculator](https://reliabilitytools.co.in/tools/hazard-rate/)**: Analyze instantaneous failure rates h(t), cumulative hazard H(t), and model infant mortality, useful life, and wear-out phases.
+- **[System Reliability Validator & Model Checker](https://reliabilitytools.co.in/tools/validator/)**: Verify mathematical consistency of complex reliability models, failure rates, repair times, and availability predictions.
+- **[Ishikawa Fishbone Diagram Generator](https://reliabilitytools.co.in/tools/fishbone/)**: Interactive cause-and-effect fishbone diagram builder with standard 6M manufacturing categories for root cause investigations.
+- **[Fault Tree Analysis (FTA) Tool Online](https://reliabilitytools.co.in/tools/fta/)**: Construct deductive fault trees with AND/OR logic gates. Compute top event probability and identify minimal cut sets online.
+- **[Markov Chain Reliability & State Modeling](https://reliabilitytools.co.in/tools/markov/)**: Model multi-state degradable systems with constant transition rates. Compute steady-state availability and state probabilities.
+- **[Duane & Crow-AMSAA Reliability Growth Model](https://reliabilitytools.co.in/tools/growth/)**: Track reliability improvements during testing phases. Fit Duane and Crow-AMSAA non-homogeneous Poisson process (NHPP) models.
+- **[Warranty Claims & Return Prediction Tool](https://reliabilitytools.co.in/tools/warranty/)**: Predict warranty claims volume and reserve fund requirements using Weibull time-to-failure distribution forecasts.
+- **[Cost-Risk Maintenance Optimization Tool](https://reliabilitytools.co.in/tools/cost-risk/)**: Balance inspection frequencies against catastrophic failure risks to determine minimum total business cost operating points.
+- **[Industrial Gearbox Reliability & Life Calculator](https://reliabilitytools.co.in/tools/gearbox/)**: AGMA safety factor verification: calculate contact stress, bending endurance limits, and predicted gear set service life.
+- **[Lubricant Remaining Useful Life Optimizer](https://reliabilitytools.co.in/tools/lubricant-life/)**: Estimate remaining useful lubricant life using Arrhenius temperature scaling, ISO 4406 cleanliness codes, and moisture levels.
+- **[Unplanned Downtime Cost Calculator](https://reliabilitytools.co.in/tools/downtime-cost/)**: Quantify true cost of downtime: unabsorbed overhead, lost production revenue, idle labor, and scrap product expenses.
+- **[Bearing L10 & ISO 281 Rating Life Calculator](https://reliabilitytools.co.in/tools/bearing-life/)**: Calculate L10 bearing fatigue life in hours and revolutions with ISO 281 lubrication viscosity and contamination adjustment factors.
+- **[Vibration Severity Checker (ISO 10816 / 20816)](https://reliabilitytools.co.in/tools/vibration-severity/)**: Assess machine vibration velocity against ISO 10816 / 20816 vibration severity zones A (Good), B (Acceptable), C (Alert), and D (Danger).
+- **[5-Why Root Cause Analysis (RCA) Tool](https://reliabilitytools.co.in/tools/5-why/)**: Interactive 5-Why problem solving worksheet. Drill down through root causal chains to prevent problem recurrence in industrial plants.
+- **[Pareto Chart 80/20 Maintenance Analysis](https://reliabilitytools.co.in/tools/pareto/)**: Generate interactive 80/20 Pareto breakdown charts to identify the vital few failure modes driving 80% of maintenance downtime.
+- **[Reliability Allocation Calculator (AGREE / ARINC)](https://reliabilitytools.co.in/tools/reliability-allocation/)**: Allocate overall system reliability targets down to sub-systems using AGREE, ARINC, and equal allocation engineering methods.
+- **[Statistical Process Control (SPC) X-bar & R Chart](https://reliabilitytools.co.in/tools/spc/)**: Generate X-bar and R control charts with Nelson run rules and Cp/Cpk capability index calculations for quality control.
+- **[Reliability-Centered Maintenance (RCM) Decision Tree](https://reliabilitytools.co.in/tools/rcm-decision/)**: Navigate the JA1011 RCM logic decision diagram to assign failure modes to predictive, preventive, or run-to-failure strategies.
+- **[Duval Triangle Calculator – Free Online](https://reliabilitytools.co.in/tools/duval-triangle/)**: Diagnose transformer DGA oil faults using the IEC 60599 and IEEE C57.104 Duval Triangle 1 method. Accurately classify thermal, arcing, and discharge faults.
+- **[LOPA Calculator – Free Online](https://reliabilitytools.co.in/tools/lopa/)**: Perform Layer of Protection Analysis per IEC 61511 and CCPS guidelines. Quantify independent protection layers (IPLs) and determine target SIL requirements.
+- **[Miner's Rule Fatigue Calculator – Free Online](https://reliabilitytools.co.in/tools/miners-rule/)**: Calculate cumulative fatigue damage and consumed structural life per ISO 12107 and ASTM E1049 using Palmgren-Miner linear damage accumulation cycle sums.
+- **[Error Budget SLO Calculator – Free Online](https://reliabilitytools.co.in/tools/error-budget/)**: Calculate software reliability error budgets, burn rates, and allowable downtime per ISO 25010 and IEEE 730 site reliability engineering SLO benchmarks.
+- **[API 570 UT Remaining Life Calculator – Free Online](https://reliabilitytools.co.in/tools/api-570-remaining-life/)**: Calculate process piping corrosion rates, remaining life, and inspection intervals per API 570 and API 510 ultrasonic wall thickness UT inspection data.
+- **[NPSH Cavitation Calculator – Free Online](https://reliabilitytools.co.in/tools/npsh-cavitation/)**: Calculate Net Positive Suction Head available (NPSHa) and cavitation safety margins for centrifugal pumps per ANSI/HI 9.6.1, ISO 9906, and API 610 standards.
+- **[Parts-Count MTBF Calculator – Free Online](https://reliabilitytools.co.in/tools/parts-count-mtbf/)**: Predict electronic assembly reliability and failure rates using the MIL-HDBK-217F and Telcordia SR-332 parts-count method for early hardware system design.
+- **[EAF EFOR Calculator – Free Online](https://reliabilitytools.co.in/tools/eafor/)**: Calculate Equivalent Availability Factor (EAF) and Equivalent Forced Outage Rate (EFOR) for power generation units per IEEE 762 and NERC GADS standards.
+- **[P-F Interval Optimizer Calculator – Free Online](https://reliabilitytools.co.in/tools/pf-interval-optimizer/)**: Determine optimal condition monitoring inspection frequencies along the P-F interval curve per SAE JA1011, SAE JA1012, and ISO 55000 asset management rules.
+- **[CPM Turnaround Calculator – Free Online](https://reliabilitytools.co.in/tools/cpm-turnaround/)**: Calculate the critical path, total float, and plant shutdown schedule duration for industrial maintenance turnarounds per ISO 21500 and PMI methodologies.
+
+---
+
+## Topic Cluster Solution Hubs & Core Pages (12)
+
+- **[Industrial Reliability Engineering Tools](https://reliabilitytools.co.in/)**: Free industrial reliability engineering calculators for MTBF, Weibull analysis, FMEA, OEE, Availability, RBD, and PM optimization.
+- **[About Us - Industrial Reliability Experts](https://reliabilitytools.co.in/about/)**: Learn about Reliability Tools, built by industrial reliability experts to provide accessible, high-precision engineering calculators.
+- **[Contact Us & Engineering Support](https://reliabilitytools.co.in/contact/)**: Get in touch with the Reliability Tools engineering team for technical inquiries, calculation feedback, feature requests, or support.
+- **[Reliability Engineering Templates & Files](https://reliabilitytools.co.in/downloads/)**: Download free reliability engineering templates, Excel spreadsheets, whitepapers, and asset maintenance planning files.
+- **[Frequently Asked Questions & Standards](https://reliabilitytools.co.in/faq/)**: Frequently asked questions regarding reliability engineering formulas, international standards (ISO, IEC, IEEE), and tool validation.
+- **[Reliability Engineering Terminology Glossary](https://reliabilitytools.co.in/reliability-engineering-glossary/)**: Searchable glossary of 50+ industrial reliability engineering terms, formulas, failure distributions, and maintenance definitions.
+- **[Calculation Methodology & Validation](https://reliabilitytools.co.in/methodology/)**: Explore the mathematical algorithms, statistical models, and scientific literature underpinning our reliability calculators.
+- **[Free Reliability Engineering Teaching Resources](https://reliabilitytools.co.in/professors/)**: Free university syllabus integration guide, downloadable formula cheat sheets, and LMS Canvas/Blackboard embed snippets for engineering educators.
+- **[Media & Press Kit - Reliability Tools](https://reliabilitytools.co.in/press/)**: Official media assets, press backgrounder, platform statistics, brand guidelines, and press contact form for Reliability Tools.
+- **[Reliability Engineer Mock Exam & Certification Quiz](https://reliabilitytools.co.in/skill-test/)**: Test your reliability engineering knowledge across Weibull analysis, MTBF calculations, FMEA, RBD, and maintenance strategy.
+- **[Industrial Reliability Benchmarks & Quartiles](https://reliabilitytools.co.in/benchmarks/)**: Empirical maintenance and equipment reliability quartile benchmarks across 7 manufacturing sectors covering availability, MTBF, MTTR, and cost as % RAV.
+- **[Developer Calculation REST API Reference](https://reliabilitytools.co.in/api/docs/)**: Programmatic REST API reference for industrial reliability calculations, Weibull probability distributions, MTBF computations, and quartile benchmarks.
+
+---
+
+## Technical Guides & Reliability Articles (21)
+
+- **[Reliability Engineering Guides & Articles](https://reliabilitytools.co.in/learning/)**: Comprehensive reliability engineering guides, tutorials, and case studies on Weibull analysis, MTBF, FMEA, and spare parts.
+- **[Industrial Knowledge Hub & Standards](https://reliabilitytools.co.in/knowledge-hub/)**: Curated technical reference repository for maintenance engineers, including international reliability standards and calculation workflows.
+- **[Interactive Hub & System Architectures](https://reliabilitytools.co.in/interactive-hub/)**: Interactive visual architectures for industrial maintenance, condition monitoring sensor networks, and asset reliability engineering.
+- **[What is MTBF? Complete Calculation Guide & Examples](https://reliabilitytools.co.in/learning/mtbf-guide/)**: Master Mean Time Between Failures calculation, its impact on maintenance scheduling, and how it differs from MTTF with practical industrial examples.
+- **[Weibull Analysis Guide: Shape & Scale Parameters](https://reliabilitytools.co.in/learning/weibull-guide/)**: Learn how to interpret the Weibull shape parameter (β) to distinguish infant mortality, random failures, and wear-out degradation modes.
+- **[FMEA Step-by-Step Guide with RPN Scoring Tables](https://reliabilitytools.co.in/learning/fmea-guide/)**: Execute a thorough Failure Mode and Effects Analysis. Learn how to score Severity, Occurrence, and Detection with AIAG-VDA risk priority tables.
+- **[OEE Calculation Guide & Six Big Losses Elimination](https://reliabilitytools.co.in/learning/oee-guide/)**: Comprehensive guide to calculating Overall Equipment Effectiveness (OEE) and eliminating the Six Big Losses in industrial manufacturing plants.
+- **[Spare Parts Inventory Optimization Guide](https://reliabilitytools.co.in/learning/spare-parts-optimization-guide/)**: Master Poisson stock calculations, lead-time variance buffers, and safety stock formulas for critical industrial maintenance spares.
+- **[MTBF vs MTTF vs MTTR: Differences & Formulas](https://reliabilitytools.co.in/learning/mtbf-vs-mttf-vs-mttr-guide/)**: Clear comparison of MTBF, MTTF, and MTTR. Understand repairable vs non-repairable asset distinctions with practical engineering formulas.
+- **[Weibull Analysis Case Study: Spinning Machines](https://reliabilitytools.co.in/learning/weibull-analysis-spinning-machines-case-study/)**: Real-world case study applying 2-parameter Weibull distribution analysis to textile spinning machines to prevent bearing race fatigue failures.
+- **[Duval Triangle DGA Guide: Interpreting Transformer Gases](https://reliabilitytools.co.in/learning/duval-triangle-guide/)**: Master IEC 60599 and IEEE C57.104 Duval Triangle 1 dissolved gas analysis (DGA) to classify transformer thermal, arcing, and discharge faults.
+- **[Layer of Protection Analysis (LOPA) Guide](https://reliabilitytools.co.in/learning/lopa-sil-determination-guide/)**: Learn how to perform semi-quantitative LOPA risk assessments and allocate target SIL levels per IEC 61511 and CCPS functional safety rules.
+- **[Palmgren-Miner's Rule Cumulative Fatigue Guide](https://reliabilitytools.co.in/learning/miners-rule-fatigue-guide/)**: A complete guide to cumulative fatigue damage, S-N curve cycle summation, and remaining structural life calculations per ISO 12107 and ASTM E1049.
+- **[Error Budgets and SLOs: SRE Guide](https://reliabilitytools.co.in/learning/error-budget-slo-guide/)**: Master SRE error budgets, multi-window burn rate alerts, and allowable downtime limits per ISO 25010 and IEEE 730 software reliability standards.
+- **[API 570 Piping Inspection & UT Thickness Guide](https://reliabilitytools.co.in/learning/api-570-pipe-inspection-guide/)**: Learn how to calculate process piping corrosion rates, remaining life, and half-life inspection intervals using ultrasonic thickness data per API 570.
+- **[NPSH & Pump Cavitation Prevention Guide](https://reliabilitytools.co.in/learning/npsh-pump-cavitation-guide/)**: Comprehensive guide to calculating Net Positive Suction Head available (NPSHa) and maintaining ANSI/HI 9.6.1 and API 610 cavitation margins.
+- **[MIL-HDBK-217F Parts-Count Reliability Guide](https://reliabilitytools.co.in/learning/mil-hdbk-217-parts-count-guide/)**: Predict electronic hardware failure rates, FITs, and MTBF using MIL-HDBK-217F and Telcordia SR-332 parts-count reliability models.
+- **[IEEE 762 & NERC GADS EAF and EFOR Guide](https://reliabilitytools.co.in/learning/ieee-762-eaf-efor-guide/)**: Master power generation utility availability metrics: Equivalent Availability Factor (EAF), Equivalent Forced Outage Rate (EFOR), and derated hours per IEEE 762.
+- **[P-F Interval Optimization & PdM Guide](https://reliabilitytools.co.in/learning/pf-interval-optimization-guide/)**: Learn how to determine optimal predictive maintenance inspection intervals along the P-F curve per SAE JA1011, SAE JA1012, and ISO 55000.
+- **[Critical Path Method (CPM) Turnaround Guide](https://reliabilitytools.co.in/learning/cpm-turnaround-scheduling-guide/)**: Optimize shutdown schedule logic, calculate total float, and identify critical path bottlenecks for plant turnarounds per ISO 21500 and PMI PMBOK.
+- **[What is Reliability Engineering? Standards & Formulas](https://reliabilitytools.co.in/learning/what-is-reliability-engineering-guide/)**: Master reliability engineering: definition under IEC 60050-192 and ISO 14224, exponential & Weibull formulas, and 5-step equipment reliability calculation.
+
+---
+
+## Industry-Specific Reliability Hubs (12)
+
+- **[Industry-Specific Reliability Engineering Tools](https://reliabilitytools.co.in/industries/)**: Explore targeted maintenance calculators and reliability tools tailored for Cement, Steel, Automotive, Pharma, FMCG, and Power Generation.
+- **[Reliability Engineering for Cement & Building Materials](https://reliabilitytools.co.in/industries/cement/)**: Calculators and maintenance tools for cement plants: L10 bearing life, clinker dust abrasion, kiln downtime cost, and gearbox reliability.
+- **[Reliability Engineering for Steel & Primary Metals](https://reliabilitytools.co.in/industries/steel/)**: Calculators for steel plants: continuous caster bearing fatigue, hot strip mill downtime cost, hydraulic contamination, and OEE.
+- **[Reliability Engineering for Automotive OEMs](https://reliabilitytools.co.in/industries/automotive/)**: Automotive manufacturing tools: IATF 16949 FMEA worksheets, body shop line OEE, robotic cell MTTR, and downtime cost optimization.
+- **[Reliability Engineering for Pharmaceuticals & Life Sciences](https://reliabilitytools.co.in/industries/pharmaceuticals/)**: Pharma manufacturing tools: 21 CFR compliance, SIL verification, cleanroom HVAC uptime, lyophilizer PM scheduling, and FMEA.
+- **[Reliability Engineering for FMCG Packaging](https://reliabilitytools.co.in/industries/fmcg/)**: FMCG packaging line tools: micro-stoppage OEE, MRO spares EOQ, changeover setup downtime, and optimal component replacement.
+- **[Reliability Engineering for Power Generation & Utilities](https://reliabilitytools.co.in/industries/power-generation/)**: Power generation tools: base-load grid availability, IEC 61511 SIL verification, turbine bearing L10 life, and K-out-of-N redundancy.
+- **[Industrial Reliability Engineering Solutions](https://reliabilitytools.co.in/solutions/)**: Explore comprehensive reliability solution workflows: Maintenance Optimization, Functional Safety (SIL), Manufacturing OEE, and Statistical Life Data Modeling.
+- **[Plant Maintenance & Asset Availability Solutions](https://reliabilitytools.co.in/solutions/maintenance-optimization/)**: Master industrial maintenance scheduling, MTBF, MTTR, availability modeling, and spare part optimization per ISO 14224 and SMRP standards.
+- **[Functional Safety & Process Risk Solutions (SIL / IEC 61508)](https://reliabilitytools.co.in/solutions/process-safety-sil/)**: Verify Safety Integrity Levels (SIL), calculate PFDavg, perform LOPA and Fault Tree Analysis compliant with IEC 61508, IEC 61511, and API 570.
+- **[Manufacturing OEE & Downtime Reduction Solutions](https://reliabilitytools.co.in/solutions/manufacturing-oee/)**: Eliminate production bottlenecks, quantify breakdown financial costs, and optimize Overall Equipment Effectiveness (OEE) per JIPM and ISO 22400.
+- **[Statistical Life Data Analysis & Weibull Modeling Solutions](https://reliabilitytools.co.in/solutions/statistical-life-data/)**: Perform Weibull 2P/3P regression, calculate MTBF confidence intervals, and model complex system reliability block diagrams per IEC 61649.
+
+---
+
+## Failure Museum Forensic Case Studies (15)
+
+- **[Industrial Failure Museum – Forensic Case Studies](https://reliabilitytools.co.in/failure-museum/)**: Explore forensic engineering case studies of historic industrial catastrophes, root causes, standards violated, and reliability lessons learned.
+- **[Space Shuttle Challenger STS-51-L Case Study](https://reliabilitytools.co.in/failure-museum/space-shuttle-challenger-o-ring/)**: Forensic engineering investigation of the 1986 Space Shuttle Challenger SRB O-ring blow-by disaster, low-temperature elastomer glass transition, and NASA safety culture.
+- **[Chernobyl Unit 4 Nuclear Disaster Case Study](https://reliabilitytools.co.in/failure-museum/chernobyl-reactor-4-runaway/)**: Technical analysis of the 1986 Chernobyl Unit 4 disaster, positive void coefficient, RBMK control rod graphite displacer defects, and thermal steam explosion.
+- **[Deepwater Horizon Well Blowout Case Study](https://reliabilitytools.co.in/failure-museum/deepwater-horizon-macondo-blowout/)**: Forensic review of the 2010 Deepwater Horizon Macondo blowout, subsea blind shear ram drill pipe buckling, primary cement seal failure, and API 53 barrier integrity.
+- **[BP Texas City Refinery Explosion Case Study](https://reliabilitytools.co.in/failure-museum/texas-city-refinery-isom-explosion/)**: Engineering root cause analysis of the 2005 BP Texas City raffinate splitter overfill, level transmitter false readings, atmospheric blowdown stack, and API 521.
+- **[Hyatt Regency Walkway Collapse Case Study](https://reliabilitytools.co.in/failure-museum/hyatt-regency-walkway-collapse/)**: Forensic structural analysis of the 1981 Kansas City Hyatt Regency walkway collapse, connection detail redesign doubling shear load on box beams, and AISC codes.
+- **[Bhopal Union Carbide Gas Tragedy Case Study](https://reliabilitytools.co.in/failure-museum/bhopal-gas-tragedy-mic-release/)**: Process safety analysis of the 1984 Bhopal Methyl Isocyanate release, runaway exothermic trimerization, decommissioned chillers, and CCPS inherently safer design.
+- **[Aloha Airlines Flight 243 Decompression Case Study](https://reliabilitytools.co.in/failure-museum/aloha-airlines-flight-243-decompression/)**: Investigation of Aloha Airlines Flight 243 explosive decompression, multi-site fatigue cracking (MSD), lap joint epoxy disbonding, and FAA damage tolerance.
+- **[Piper Alpha Offshore Platform Disaster Case Study](https://reliabilitytools.co.in/failure-museum/piper-alpha-platform-disaster/)**: Safety investigation of the 1988 North Sea Piper Alpha platform disaster, condensate pump safety valve removal, permit-to-work failures, and firewall collapse.
+- **[Fukushima Daiichi Station Blackout Case Study](https://reliabilitytools.co.in/failure-museum/fukushima-daiichi-station-blackout/)**: Nuclear engineering analysis of the 2011 Fukushima Daiichi total station blackout (SBO), seawall overtopping, emergency diesel flooding, and hydrogen explosions.
+- **[Flixborough Chemical Plant Explosion Case Study](https://reliabilitytools.co.in/failure-museum/flixborough-chemical-explosion/)**: Forensic investigation of the 1974 Flixborough Nypro disaster, temporary 20-inch bellows bypass pipe installation without calculations, squirm shear, and MOC.
+- **[Point Pleasant Silver Bridge Collapse Case Study](https://reliabilitytools.co.in/failure-museum/point-pleasant-silver-bridge-collapse/)**: Metallurgical failure analysis of the 1967 Point Pleasant Silver Bridge collapse, non-redundant eyebar stress-corrosion cracking, cleavage fracture, and NBIS.
+- **[Ariane 5 Flight 501 Software Overflow Case Study](https://reliabilitytools.co.in/failure-museum/ariane-5-flight-501-overflow/)**: Software reliability review of the 1996 Ariane 501 launch failure, 64-bit to 16-bit integer conversion overflow in inertial reference system (SRI), and DO-178B.
+- **[2003 Northeast Blackout Cascading Grid Trip Case Study](https://reliabilitytools.co.in/failure-museum/northeast-blackout-2003-alarm-stall/)**: Grid reliability analysis of the 2003 Northeast blackout, energy management software alarm race condition freeze, transmission line thermal tree contact, and NERC.
+- **[Buncefield Oil Storage Terminal Explosion Case Study](https://reliabilitytools.co.in/failure-museum/buncefield-oil-depot-explosion/)**: Forensic analysis of the 2005 Buncefield oil storage tank overfill, jammed servo gauge, high-level switch test pin defeat, vapor cloud explosion, and API 2350.
+
+---
+
+## Interactive Games & Certification Simulators (6)
+
+- **[Play Hub – Reliability Engineering Games & Puzzles](https://reliabilitytools.co.in/play/)**: Master reliability physics, failure distributions, and terminology through daily puzzles, Weibull histogram estimation, and spaced repetition flashcards.
+- **[Uptime Tycoon – Free Plant Reliability Simulation Game](https://reliabilitytools.co.in/play/uptime-tycoon/)**: Command a 10-asset manufacturing plant across 24 simulated months. Master Weibull failure physics, solve P-F warnings, and maximize cumulative profit.
+- **[Termle – Daily Reliability Engineering Word Guesser](https://reliabilitytools.co.in/play/termle/)**: Test your reliability engineering vocabulary daily. Guess the 4-to-7 letter reliability engineering term in 6 attempts with glossary clues.
+- **[Guess the Beta – Weibull Distribution Estimation Game](https://reliabilitytools.co.in/play/guess-the-beta/)**: Estimate Weibull shape (β) and scale (η) parameters across 5 rounds of simulated equipment failure histograms with failure physics explanations.
+- **[RCA Detective – Root Cause Failure Investigation Game](https://reliabilitytools.co.in/play/rca-detective/)**: Solve industrial equipment breakdown mysteries. Inspect SCADA trends, oil lab reports, and fractography to deduce physical and latent root causes.
+- **[Reliability Glossary Flashcards – Spaced Repetition Game](https://reliabilitytools.co.in/play/flashcards/)**: Master 50+ industrial reliability engineering terms with SuperMemo SM-2 spaced repetition flashcards and daily study streaks.
+
+---
+
+## Events & Industry Conferences (2)
+
+- **[Reliability Engineering Events & Conferences](https://reliabilitytools.co.in/events/)**: Global industrial reliability conferences, RAMS symposiums, SMRP expos, and free condition monitoring webinars with complimentary virtual access.
+- **[Reliability Engineering Jobs Digest](https://reliabilitytools.co.in/events/jobs-digest/)**: Curated monthly industrial reliability, asset integrity, and maintenance engineering career opportunities from top energy and manufacturing companies.
+

@@ -388,6 +388,39 @@ export const generateProfessionalPDF = async (data: PDFReportData): Promise<void
   }
 
   // ==========================================
+  // 7B. ENGINEERING AUDIT & MOC SIGN-OFF BLOCK
+  // ==========================================
+  addPageHeaderIfNeeded(38);
+  const hashSource = JSON.stringify({ toolName, inputs, results });
+  let hashVal = 0x811c9dc5;
+  for (let i = 0; i < hashSource.length; i++) {
+    hashVal ^= hashSource.charCodeAt(i);
+    hashVal = Math.imul(hashVal, 0x01000193);
+  }
+  const auditHash = `RT-${(hashVal >>> 0).toString(16).toUpperCase().padStart(8, '0')}`;
+
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(margin, currentY, contentWidth, 28, 2, 2, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(15, 23, 42);
+  doc.text('ENGINEERING AUDIT & MOC VERIFICATION STAMP', margin + 4, currentY + 6);
+
+  doc.setFont('courier', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(`Audit Hash: ${auditHash}  |  Timestamp (UTC): ${new Date().toISOString()}`, margin + 4, currentY + 12);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(51, 65, 85);
+  doc.text('Prepared By: ________________________    Reviewed By (PE): ________________________    Date: ____________', margin + 4, currentY + 22);
+  currentY += 34;
+
+  // ==========================================
   // 8. FOOTER ON ALL PAGES
   // ==========================================
   const totalPages = doc.internal.getNumberOfPages();

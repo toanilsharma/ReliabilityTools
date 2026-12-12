@@ -689,7 +689,7 @@ const SparePartEstimator: React.FC = () => {
             <p className="text-slate-700 dark:text-slate-300">
               • Fleet Operating Hours/Year: 6 pumps × 8,760 hrs = <strong>52,560 pump-hours/yr</strong>.<br />
               • Expected Annual Seal Failures (Demand): 52,560 / 8,760 = <strong>6.00 seals/year</strong>.<br />
-              • Lead Time Demand ($\mu_{LT}$): 6.00 × (30 days / 365 days) = <strong>0.493 seals during replenishment window</strong>.
+              • Lead Time Demand (&mu;<sub>LT</sub>): 6.00 × (30 days / 365 days) = <strong>0.493 seals during replenishment window</strong>.
             </p>
           </div>
 

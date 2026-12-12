@@ -10,12 +10,14 @@ import JsonLd from './JsonLd';
 import Breadcrumbs from './Breadcrumbs';
 import BackToTop from './BackToTop';
 import ErrorBoundary from './ErrorBoundary';
+import { useToast } from '../context/ToastContext';
 
 
 const Layout: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { showToast } = useToast();
   const location = useLocation();
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
@@ -157,6 +159,7 @@ const Layout: React.FC = () => {
               <button
                 onClick={toggleTheme}
                 className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors focus:outline-none"
+                aria-label="Toggle Dark Mode"
               >
                 {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
@@ -247,7 +250,7 @@ const Layout: React.FC = () => {
                   <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-cyan-400 transition-colors" aria-label="Share on LinkedIn">
                     <Linkedin className="h-5 w-5" />
                   </a>
-                  <button onClick={() => { navigator.clipboard.writeText(shareUrl); alert('Link copied to clipboard!'); }} className="text-slate-400 hover:text-cyan-400 transition-colors" aria-label="Copy Link (Instagram)">
+                  <button onClick={() => { navigator.clipboard.writeText(shareUrl); showToast('Link copied to clipboard!', 'success'); }} className="text-slate-400 hover:text-cyan-400 transition-colors" aria-label="Copy Link (Instagram)">
                     <Instagram className="h-5 w-5" />
                   </button>
                   <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-cyan-400 transition-colors" aria-label="Share on Facebook">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp, Share2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Share2, Monitor, X } from 'lucide-react';
 import { useLocation, Link } from 'react-router-dom';
 import ContextGlossaryPanel from './ContextGlossaryPanel';
 import SEO from './SEO';
@@ -16,6 +16,7 @@ import ToolToArticleBanner from './ToolToArticleBanner';
 import LearnByPlayingCard from './LearnByPlayingCard';
 import CalculationPipeline from './CalculationPipeline';
 import { trackResultShared } from '../utils/analytics';
+import { useToast } from '../context/ToastContext';
 
 interface FAQItem {
     question: string;
@@ -44,6 +45,21 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
     schema: customSchema
 }) => {
     const [openFaqIndex, setOpenFaqIndex] = React.useState<number | null>(null);
+    const [isProjectorMode, setIsProjectorMode] = React.useState(false);
+    const { showToast } = useToast();
+
+    React.useEffect(() => {
+        if (typeof document === 'undefined') return;
+        document.body.classList.toggle('projector-mode', isProjectorMode);
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && isProjectorMode) setIsProjectorMode(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.classList.remove('projector-mode');
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [isProjectorMode]);
     const location = useLocation();
     const defaultSeo = getSeoMetadata(location.pathname);
 
@@ -75,14 +91,14 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
                 schema={[toolWebAppSchema, faqSchema, breadcrumbSchema, howToSchema].filter(Boolean)} 
             />
 
-            <div className="mb-10 text-center max-w-4xl mx-auto">
+            <div className="mb-10 text-center max-w-4xl mx-auto projector-hide">
                 <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-6 leading-tight">
                     {title}
                 </h1>
                 <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
                     {description}
                 </p>
-                <div className="flex justify-center gap-4">
+                <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
                     <button
                         onClick={() => window.scrollTo({ top: (document.getElementById('tool-container')?.offsetTop ?? 0) - 100, behavior: 'smooth' })}
                         className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-cyan-500/30 transition-all transform hover:-translate-y-1"
@@ -100,7 +116,7 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
                                 });
                             } else {
                                 navigator.clipboard.writeText(window.location.href);
-                                alert('Link copied to clipboard!');
+                                showToast('Link copied to clipboard!', 'success');
                             }
                         }}
                         className="flex items-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold py-3 px-6 rounded-full hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
@@ -113,8 +129,29 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
                     >
                         Embed This Calculator
                     </Link>
+                    <button
+                        type="button"
+                        onClick={() => setIsProjectorMode(true)}
+                        className="flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold py-3 px-5 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors"
+                        title="Hide navigation and enlarge calculator for classroom projectors"
+                    >
+                        <Monitor className="w-4 h-4" /> Classroom Mode
+                    </button>
                 </div>
             </div>
+
+            {isProjectorMode && (
+                <div className="fixed top-4 right-4 z-[130] flex items-center gap-3 bg-slate-900/95 text-white px-4 py-2 rounded-full border border-cyan-500/40 shadow-2xl backdrop-blur-md no-print">
+                    <span className="text-xs font-bold text-cyan-400">Classroom / Projector Mode</span>
+                    <button
+                        type="button"
+                        onClick={() => setIsProjectorMode(false)}
+                        className="inline-flex items-center gap-1 text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full transition-colors"
+                    >
+                        <X className="w-3.5 h-3.5" /> Exit (Esc)
+                    </button>
+                </div>
+            )}
 
             <div id="tool-container" className="scroll-mt-24 mb-16">
                 <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
@@ -125,7 +162,7 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
                 </div>
             </div>
 
-            <div className="grid lg:grid-cols-4 gap-12">
+            <div className="grid lg:grid-cols-4 gap-12 projector-hide">
                 <div className="lg:col-span-3 space-y-12">
                     <article className="prose prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-slate-900 dark:prose-headings:text-white prose-a:text-cyan-600 dark:prose-a:text-cyan-400 hover:prose-a:text-cyan-500">
                         {content}

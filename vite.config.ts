@@ -24,7 +24,11 @@ export default defineConfig(({ mode }) => {
             'vendor-react': ['react', 'react-dom', 'react-router-dom'],
             'vendor-icons': ['lucide-react'],
             'vendor-katex': ['katex', 'react-katex'],
-            'vendor-recharts': ['recharts']
+            'vendor-recharts': ['recharts'],
+            'vendor-echarts': ['echarts', 'echarts-for-react'],
+            'vendor-motion': ['framer-motion'],
+            'vendor-pdf': ['jspdf', 'html2canvas'],
+            'vendor-flow': ['@xyflow/react']
           }
         }
       }

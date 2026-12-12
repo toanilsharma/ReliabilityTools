@@ -31,7 +31,7 @@ const TheoryBlock: React.FC<TheoryBlockProps> = ({ title, icon = <BookOpen class
           </h3>
         </div>
         
-        <div className="text-sm text-slate-600 dark:text-slate-350 leading-relaxed space-y-4 flex-grow">
+        <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-4 flex-grow">
           {children}
         </div>
         

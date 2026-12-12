@@ -23,7 +23,7 @@ const Landing: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-2 md:p-4 relative overflow-hidden">
+    <div className="min-h-[calc(100dvh-80px)] bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-2 md:p-4 relative overflow-hidden">
       <SEO 
         title="Test Your Reliability Skill Level | Reliability Tools" 
         description="Take our world-class reliability engineering quiz to test your knowledge. Earn a downloadable PDF certificate and share your expertise on LinkedIn." 

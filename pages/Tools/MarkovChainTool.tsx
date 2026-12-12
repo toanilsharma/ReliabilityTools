@@ -8,6 +8,7 @@ import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
 import { useRef } from 'react';
+import { useToast } from '../../context/ToastContext';
 
 
 // Simple Gaussian Elimination to solve linear systems A * x = B
@@ -91,8 +92,9 @@ const calculateSteadyState = (Q: number[][]) => {
 };
 
 const MarkovChainTool: React.FC = () => {
+  const { showToast } = useToast();
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/markov/';
   const [states, setStates] = useState<{id: string, name: string}[]>([
 
     { id: 'S1', name: 'Working (OK)' },
@@ -117,7 +119,10 @@ const MarkovChainTool: React.FC = () => {
   };
 
   const removeState = (idToRemove: string) => {
-    if (states.length <= 2) return alert("System must have at least 2 states.");
+    if (states.length <= 2) {
+      showToast('System must have at least 2 states.', 'warning');
+      return;
+    }
     setStates(states.filter(s => s.id !== idToRemove));
     
     // Clean up rates

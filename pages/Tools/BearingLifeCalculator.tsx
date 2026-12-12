@@ -6,6 +6,7 @@ import RelatedTools from '../../components/RelatedTools';
 import AnimatedContainer from '../../components/AnimatedContainer';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -364,6 +365,38 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/bearing-l
               toolName="L10 Bearing Life Calculator (ISO 281)"
               shareUrl="https://reliabilitytools.co.in/tools/bearing-life/"
               resultSummary={`L10h: ${calculationResults.l10Hours.toFixed(0)} hours`}
+            />
+
+            <CalculationProofDrawer
+              title="ISO 281 Bearing Fatigue Life Derivation"
+              standard="ISO 281:2007"
+              standardClause="Section 5.1 (Basic Rating Life)"
+              steps={[
+                {
+                  name: 'Load Ratio & Life Exponent',
+                  formula: 'p = 3 \\text{ (Ball)} \\quad | \\quad p = \\frac{10}{3} \\text{ (Roller)}',
+                  substitution: `C = ${dynamicLoadC} \\text{ kN},\\; P = ${equivalentLoadP} \\text{ kN},\\; p = ${calculationResults.exponent.toFixed(2)}`,
+                  result: `\\frac{C}{P} = ${(parseFloat(dynamicLoadC) / (parseFloat(equivalentLoadP) || 1)).toFixed(3)}`,
+                  interpretation: 'Higher C/P ratio exponentially extends fatigue life.'
+                },
+                {
+                  name: 'Basic Rating Life in Millions of Revolutions (L10)',
+                  formula: 'L_{10} = \\left(\\frac{C}{P}\\right)^p',
+                  substitution: `L_{10} = \\left(\\frac{${dynamicLoadC}}{${equivalentLoadP}}\\right)^{${calculationResults.exponent.toFixed(2)}}`,
+                  result: `L_{10} = ${calculationResults.l10Revs.toFixed(2)} \\times 10^6 \\text{ revolutions}`
+                },
+                {
+                  name: 'Basic Rating Life in Operating Hours (L10h)',
+                  formula: 'L_{10h} = \\frac{10^6}{60 \\cdot n} \\cdot L_{10}',
+                  substitution: `L_{10h} = \\frac{10^6}{60 \\cdot ${speedRpm}} \\cdot ${calculationResults.l10Revs.toFixed(2)}`,
+                  result: `L_{10h} = ${calculationResults.l10Hours.toLocaleString(undefined, { maximumFractionDigits: 0 })} \\text{ hours}`
+                }
+              ]}
+              assumptions={[
+                'Clean, well-lubricated operating environment (uncontaminated film)',
+                '90% survival probability (10% failure probability)',
+                'Constant equivalent dynamic load P and rotational speed n'
+              ]}
             />
           </div>
         </AnimatedContainer>

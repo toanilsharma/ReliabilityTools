@@ -28,6 +28,7 @@ import {
   downloadShareCard 
 } from '../utils/shareCardGenerator';
 import { trackResultShared, trackReportDownloaded } from '../utils/analytics';
+import { useToast } from '../context/ToastContext';
 import { getToolKnowledge } from '../utils/toolKnowledgeRegistry';
 
 export interface ShareAndExportProps {
@@ -69,6 +70,7 @@ const ShareAndExport: React.FC<ShareAndExportProps> = ({
   const [isCiteOpen, setIsCiteOpen] = useState(false);
   const [citeFormat, setCiteFormat] = useState<'bibtex' | 'ieee' | 'apa'>('bibtex');
   const [copiedCite, setCopiedCite] = useState(false);
+  const { showToast } = useToast();
 
   // Determine current active URL and clean canonical URL (stripped of query parameters)
   const currentUrl = customShareUrl || (typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in');
@@ -212,7 +214,7 @@ const ShareAndExport: React.FC<ShareAndExportProps> = ({
       trackReportDownloaded(toolName);
     } catch (error) {
       console.error('Failed to generate PDF report:', error);
-      alert('PDF generation encountered an error. Falling back to browser print.');
+      showToast('PDF generation encountered an error. Falling back to browser print.', 'warning');
       window.print();
     } finally {
       setIsGeneratingPDF(false);
@@ -232,7 +234,7 @@ const ShareAndExport: React.FC<ShareAndExportProps> = ({
       trackResultShared('download_card', toolName);
     } catch (error) {
       console.error('Failed to download share card:', error);
-      alert('Failed to generate share card.');
+      showToast('Failed to generate share card.', 'error');
     } finally {
       setIsGeneratingCard(false);
     }
@@ -274,7 +276,7 @@ const ShareAndExport: React.FC<ShareAndExportProps> = ({
         setCopiedImage(true);
         setTimeout(() => setCopiedImage(false), 2000);
       } else {
-        alert('Image copying not supported in this browser. Please use Download instead.');
+        showToast('Image copying not supported in this browser. Please use Download instead.', 'info');
       }
     } catch (err) {
       console.error('Failed to copy card image to clipboard:', err);
@@ -299,7 +301,7 @@ const ShareAndExport: React.FC<ShareAndExportProps> = ({
       trackResultShared('download_chart', toolName);
     } catch (error) {
       console.error('Failed to generate chart image:', error);
-      alert('Failed to generate chart image. Please try again.');
+      showToast('Failed to generate chart image. Please try again.', 'error');
     } finally {
       setIsExporting(false);
     }
@@ -320,7 +322,7 @@ const ShareAndExport: React.FC<ShareAndExportProps> = ({
       document.body.removeChild(link);
     } catch (error) {
       console.error('Failed to export CSV:', error);
-      alert('Failed to export CSV data.');
+      showToast('Failed to export CSV data.', 'error');
     }
   };
 

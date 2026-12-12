@@ -599,12 +599,22 @@ function generateStaticHtml(route, templateHtml) {
     `;
 
     const fullLandingHtml = `
-      <div class="landing-shell-container" style="max-width: 1100px; margin: 1.5rem auto; padding: 2rem; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #0f172a; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+      <style>
+        .landing-shell-container { max-width: 1100px; margin: 1.5rem auto; padding: 2rem; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #ffffff; color: #0f172a; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        .landing-shell-container h1 { font-size: 2.25rem; font-weight: 800; line-height: 1.2; color: #0f172a; margin-bottom: 1rem; }
+        .landing-shell-container > p { font-size: 1.15rem; line-height: 1.6; color: #475569; margin-bottom: 2rem; }
+        @media (prefers-color-scheme: dark) {
+          .landing-shell-container { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+          .landing-shell-container h1 { color: #f8fafc; }
+          .landing-shell-container > p { color: #94a3b8; }
+        }
+      </style>
+      <div class="landing-shell-container">
         ${breadcrumbHtml}
-        <h1 style="font-size: 2.25rem; font-weight: 800; line-height: 1.2; color: #0f172a; margin-bottom: 1rem;">
+        <h1>
           ${escapeHtml(seo.title.split('|')[0].trim())}
         </h1>
-        <p style="font-size: 1.15rem; line-height: 1.6; color: #475569; margin-bottom: 2rem;">
+        <p>
           ${escapeHtml(seo.description)}
         </p>
         ${landingShellHtml}

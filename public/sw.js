@@ -1,13 +1,12 @@
 // Service Worker for ReliabilityTools PWA
-const CACHE_VERSION = 'rt-cache-v2';
-const STATIC_CACHE = 'rt-static-v2';
-const RUNTIME_CACHE = 'rt-runtime-v2';
+const CACHE_VERSION = 'rt-cache-v3';
+const STATIC_CACHE = 'rt-static-v3';
+const RUNTIME_CACHE = 'rt-runtime-v3';
 
-// Static assets to precache on install
+// Static assets to precache on install (must all exist in dist/)
 const PRECACHE_URLS = [
   '/',
   '/index.html',
-  '/index.css',
   '/manifest.json',
   '/favicons/favicon-32x32.png',
   '/favicons/favicon-16x16.png',

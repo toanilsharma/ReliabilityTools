@@ -48,7 +48,7 @@ All tools are client-side only (WebAssembly/JS), free, ad-supported, and require
 ## 2. Statistical Failure & Life Data Analysis
 
 ### 2-Parameter Weibull Analysis & Life Data Fitting
-- **URL**: https://reliabilitytools.co.in/tools/weibull-calculator/
+- **URL**: https://reliabilitytools.co.in/tools/weibull/
 - **Governing Standards**: IEC 61649, ISO 16269-6
 - **Core Formula**:
   $$R(t) = \exp\left[-\left(\frac{t}{\eta}\right)^\beta\right], \quad f(t) = \frac{\beta}{\eta}\left(\frac{t}{\eta}\right)^{\beta-1}\exp\left[-\left(\frac{t}{\eta}\right)^\beta\right]$$
@@ -83,7 +83,7 @@ All tools are client-side only (WebAssembly/JS), free, ad-supported, and require
 - **When to Use**: Modeling complex plant architecture with series, active parallel, standby, and m-out-of-n voting redundancy.
 
 ### FMEA & Risk Priority Number (RPN) Calculator
-- **URL**: https://reliabilitytools.co.in/fmea-tool/
+- **URL**: https://reliabilitytools.co.in/tools/fmea/
 - **Governing Standards**: AIAG & VDA FMEA Handbook (2019), IEC 60812
 - **Core Formula**:
   $$\text{RPN} = \text{Severity (S)} \times \text{Occurrence (O)} \times \text{Detection (D)}$$
@@ -116,7 +116,7 @@ All tools are client-side only (WebAssembly/JS), free, ad-supported, and require
 ## 4. Maintenance, Asset Economics & OEE
 
 ### Overall Equipment Effectiveness (OEE) Calculator
-- **URL**: https://reliabilitytools.co.in/oee-calculator/
+- **URL**: https://reliabilitytools.co.in/tools/oee/
 - **Governing Standards**: SEMI E10, SMRP Best Practice Metrics
 - **Core Formula**:
   $$\text{OEE} = \text{Availability} \times \text{Performance} \times \text{Quality}$$
@@ -134,14 +134,14 @@ All tools are client-side only (WebAssembly/JS), free, ad-supported, and require
 - **When to Use**: Financial evaluation comparing higher-capital high-reliability equipment vs low-cost high-maintenance alternatives over 10–30 year asset lifespans.
 
 ### Optimal Preventive Maintenance Interval (Cp vs Cf)
-- **URL**: https://reliabilitytools.co.in/tools/pm-optimization/
+- **URL**: https://reliabilitytools.co.in/tools/pm/
 - **Governing Standards**: SAE JA1011 / JA1012 (RCM Criteria)
 - **Core Formula**:
   $$\text{Min Cost Rate } C(T) = \frac{C_p \cdot R(T) + C_f \cdot [1 - R(T)]}{\int_0^T R(t) dt}$$
 - **When to Use**: Finding the exact running hour replacement time that minimizes the total cost rate per hour.
 
 ### MRO Critical Spares Optimization (Poisson Reorder Point)
-- **URL**: https://reliabilitytools.co.in/tools/spare-parts/
+- **URL**: https://reliabilitytools.co.in/tools/spares/
 - **Core Formula**:
   $$P(X \le s) = \sum_{k=0}^s \frac{(\lambda \cdot L)^k e^{-\lambda \cdot L}}{k!} \ge \text{Service Level Target (SL)}$$
 - **When to Use**: Determining exact warehouse safety stock and reorder points for critical pump bearings, valves, and control cards.

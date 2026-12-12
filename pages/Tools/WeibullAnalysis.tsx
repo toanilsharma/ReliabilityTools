@@ -21,6 +21,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { BathtubCurveDiagram } from '../../components/TheoryVisuals';
 import { downloadSvgAsEps, downloadSvgElement } from '../../services/exportUtils';
 import { trackToolCalculation } from '../../utils/analytics';
+import { useToast } from '../../context/ToastContext';
 
 type ChartTab = 'prob' | 'rel' | 'pdf' | 'hazard' | 'contour';
 
@@ -63,6 +64,7 @@ const WeibullAnalysis: React.FC = () => {
   const { theme } = useTheme();
 
   const { addRecentTool } = useRecentTools();
+  const { showToast } = useToast();
   const location = useLocation();
 
   const shareUrl = typeof window !== 'undefined' 
@@ -303,7 +305,7 @@ const WeibullAnalysis: React.FC = () => {
     const failures = dataPoints.filter(d => !d.suspended);
 
     if (failures.length < 2) {
-      alert('Please enter at least 2 valid failure data points > 0');
+      showToast('Please enter at least 2 valid failure data points > 0', 'warning');
       return;
     }
 
@@ -367,7 +369,7 @@ const WeibullAnalysis: React.FC = () => {
         });
 
         if (values.length > 0) setInputData(values.join('\n'));
-        else alert('Could not find valid data in the CSV file.');
+        else showToast('Could not find valid data in the CSV file.', 'error');
       },
       header: false,
       skipEmptyLines: true
@@ -526,7 +528,7 @@ const WeibullAnalysis: React.FC = () => {
   const exportChart = async (format: 'svg' | 'eps') => {
     const svg = chartRef.current?.getEchartsInstance()?.getDom()?.querySelector('svg') as SVGSVGElement | null;
     if (!svg) {
-      alert('Chart export is only available after rendering a chart.');
+      showToast('Chart export is only available after rendering a chart.', 'warning');
       return;
     }
 

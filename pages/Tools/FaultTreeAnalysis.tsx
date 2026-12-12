@@ -23,7 +23,7 @@ const generateId = () => Math.random().toString(36).substr(2, 9);
 
 const FaultTreeAnalysis: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/fta/';
   const [tree, setTree] = useState<FTANode>({
 
     id: generateId(),
@@ -90,7 +90,7 @@ const FaultTreeAnalysis: React.FC = () => {
             'bg-white dark:bg-slate-800 border-slate-300'}`}>
           
           {parentId && (
-            <button onClick={() => removeChild(parentId, node.id)} className="absolute -top-2 -right-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-full p-1 shadow-sm">
+            <button onClick={() => removeChild(parentId, node.id)} aria-label={`Remove ${node.name}`} className="absolute -top-2 -right-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-full p-1 shadow-sm">
               <Trash2 className="w-3 h-3" />
             </button>
           )}

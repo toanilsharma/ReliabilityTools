@@ -75,12 +75,32 @@
     Access-Control-Allow-Origin = "*"
     Content-Type = "application/json; charset=utf-8"
 
+# Override /api/docs/ HTML documentation page so it is served as indexable HTML
+[[headers]]
+  for = "/api/docs"
+  [headers.values]
+    X-Robots-Tag = "index, follow"
+    Content-Type = "text/html; charset=utf-8"
+
+[[headers]]
+  for = "/api/docs/*"
+  [headers.values]
+    X-Robots-Tag = "index, follow"
+    Content-Type = "text/html; charset=utf-8"
+
 # Global Security & Performance Headers
 [[headers]]
   for = "/*"
   [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
     X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     X-XSS-Protection = "1; mode=block"
+    Content-Security-Policy = "frame-ancestors 'self'"
+
+# Allow cross-origin LMS & blog iframe embedding on /embed/*
+[[headers]]
+  for = "/embed/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors *"

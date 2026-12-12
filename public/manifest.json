@@ -1,7 +1,7 @@
 {
   "name": "Reliability Tools India — Free Engineering Calculators",
   "short_name": "ReliabilityTools",
-  "description": "46 free reliability engineering calculators: MTBF, Weibull, FMEA, OEE. Crack interviews, ace exams, optimize plant KPIs.",
+  "description": "47 free reliability engineering calculators: MTBF, Weibull, FMEA, OEE. Crack interviews, ace exams, optimize plant KPIs.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -38,28 +38,28 @@
       "name": "MTBF Calculator",
       "short_name": "MTBF",
       "description": "Calculate Mean Time Between Failures",
-      "url": "/#/mtbf-calculator",
+      "url": "/tools/mtbf/",
       "icons": [{ "src": "/favicons/android-chrome-192x192.png", "sizes": "192x192" }]
     },
     {
       "name": "Weibull Analysis",
       "short_name": "Weibull",
       "description": "Perform Weibull failure analysis",
-      "url": "/#/weibull-analysis",
+      "url": "/tools/weibull/",
       "icons": [{ "src": "/favicons/android-chrome-192x192.png", "sizes": "192x192" }]
     },
     {
       "name": "OEE Calculator",
       "short_name": "OEE",
       "description": "Calculate Overall Equipment Effectiveness",
-      "url": "/#/oee-calculator",
+      "url": "/tools/oee/",
       "icons": [{ "src": "/favicons/android-chrome-192x192.png", "sizes": "192x192" }]
     },
     {
       "name": "FMEA Calculator",
       "short_name": "FMEA",
       "description": "Failure Mode and Effects Analysis",
-      "url": "/#/fmea-tool",
+      "url": "/tools/fmea/",
       "icons": [{ "src": "/favicons/android-chrome-192x192.png", "sizes": "192x192" }]
     }
   ]

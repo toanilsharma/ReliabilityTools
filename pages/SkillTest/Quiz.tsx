@@ -160,7 +160,7 @@ const Quiz: React.FC = () => {
   const isTimeCritical = timeLeft <= 5;
 
   return (
-    <div className="min-h-[calc(100vh-100px)] bg-slate-50 dark:bg-slate-950 py-1 px-2 md:px-4 flex flex-col select-none">
+    <div className="min-h-[calc(100dvh-100px)] bg-slate-50 dark:bg-slate-950 py-1 px-2 md:px-4 flex flex-col select-none">
       <SEO title="Reliability Skill Test In Progress" description="Secure reliability engineering assessment." />
       
       <div className="max-w-4xl w-full mx-auto flex flex-col pt-2">

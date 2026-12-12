@@ -13,6 +13,29 @@ html {
   scroll-padding-top: 80px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Classroom / Projector Presentation Mode */
+body.projector-mode header,
+body.projector-mode footer,
+body.projector-mode nav[aria-label="breadcrumb"],
+body.projector-mode .projector-hide {
+  display: none !important;
+}
+
+body.projector-mode #tool-container {
+  font-size: 1.08rem;
+}
+
 /* Dark Mode Scrollbar */
 .dark ::-webkit-scrollbar-track {
   background: #0f172a;
@@ -333,11 +356,18 @@ body {
   }
 
   /* 6. Formatting Elements */
-  /* Remove colored backgrounds/badges */
-  *[class*="bg-"],
-  *[class*="text-"] {
+  /* Remove colored backgrounds/badges except explicit print-preserve-color badges */
+  *:not(.print-preserve-color) {
+    print-color-adjust: economy;
+  }
+  *[class*="bg-"]:not(.print-preserve-color),
+  *[class*="text-"]:not(.print-preserve-color) {
     background-color: transparent !important;
     color: black !important;
+  }
+  .print-preserve-color {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
   }
 
   /* Callout Boxes (maintain some distinction) */

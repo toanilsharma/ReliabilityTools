@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { Settings, Clock, DollarSign, Shield, Activity, AlertTriangle, CheckCircle2, Save, Loader2, Download, BookOpen, TrendingUp, Cpu, Wrench, Sparkles } from 'lucide-react';
+import { Settings, Clock, DollarSign, Shield, Activity, AlertTriangle, CheckCircle2, Save, Loader2, Download, BookOpen, TrendingUp, Cpu, Wrench, Sparkles, Target } from 'lucide-react';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import HelpTooltip from '../../components/HelpTooltip';
 import { downloadSvgAsEps, downloadSvgElement } from '../../services/exportUtils';
@@ -14,6 +14,7 @@ import { AvailabilityTimeline } from '../../components/TheoryVisuals';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
 import { trackToolCalculation } from '../../utils/analytics';
+import { useToast } from '../../context/ToastContext';
 
 import { Link } from 'react-router-dom';
 
@@ -58,6 +59,7 @@ const DonutChart = ({ percentage }: { percentage: number }) => {
 };
 
 const AvailabilityCalculator: React.FC = () => {
+  const { showToast } = useToast();
   const [draftMtbf, setDraftMtbf] = useState(1000);
   const [draftMttr, setDraftMttr] = useState(10);
   const [draftHourlyRevenue, setDraftHourlyRevenue] = useState(5000);
@@ -137,7 +139,7 @@ const AvailabilityCalculator: React.FC = () => {
   const exportChart = async (format: 'svg' | 'eps') => {
     const svg = chartRef.current?.getEchartsInstance()?.getDom()?.querySelector('svg') as SVGSVGElement | null;
     if (!svg) {
-      alert('Run a calculation first, then export.');
+      showToast('Run a calculation first, then export.', 'warning');
       return;
     }
     const filename = `availability-sensitivity-${new Date().toISOString().slice(0, 10)}`;

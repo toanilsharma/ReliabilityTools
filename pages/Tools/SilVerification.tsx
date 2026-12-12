@@ -11,13 +11,14 @@ import WizardWrapper from '../../components/WizardWrapper';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
 
 
 const SilVerification: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/sil/';
   const [lambdaDU, setLambdaDU] = useState<string>('1.5e-6');
 
   const [testInterval, setTestInterval] = useState<string>('8760');
@@ -413,6 +414,33 @@ const SilVerification: React.FC = () => {
             ]}
           />
         </div>
+        {result && (
+          <CalculationProofDrawer
+            title="IEC 61508 / 61511 PFDavg & SIL Derivation"
+            standard="IEC 61508-6 / IEC 61511"
+            standardClause="Annex B (Low-Demand Simplified Equations)"
+            steps={[
+              {
+                name: 'Architecture Equation Selection',
+                formula: equationByArch[arch],
+                substitution: `\\lambda_{DU} = ${lambdaDU}\\text{ /hr},\\quad T_I = ${testInterval}\\text{ hrs}`,
+                result: `\\text{PFD}_{avg} = ${result.pfd.toExponential(3)}`,
+                interpretation: `Voting architecture ${arch} evaluated under low-demand mode.`
+              },
+              {
+                name: 'Risk Reduction Factor (RRF) & SIL Band',
+                formula: '\\text{RRF} = \\frac{1}{\\text{PFD}_{avg}}',
+                substitution: `\\text{RRF} = \\frac{1}{${result.pfd.toExponential(3)}}`,
+                result: `\\text{RRF} = ${Math.round(result.rrf).toLocaleString()} \\; (\\text{SIL } ${result.silLevel})`
+              }
+            ]}
+            assumptions={[
+              'Low-demand operating mode (< 1 demand per year)',
+              'Constant dangerous undetected failure rate (λDU)',
+              '100% proof test coverage (PTC) assumed for simplified baseline'
+            ]}
+          />
+        )}
       </div>
     </div>
 

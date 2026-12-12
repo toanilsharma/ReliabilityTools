@@ -57,6 +57,16 @@ Disallow: /api/
 Disallow: /growth
 Disallow: /workspace
 
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /play/
+Allow: /failure-museum/
+Allow: /events/
+Allow: /embed/
+Disallow: /api/
+Disallow: /growth
+Disallow: /workspace
+
 User-agent: ChatGPT-User
 Allow: /
 Allow: /play/

@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite",
     "seo:audit": "node scripts/seo-audit.js",
+    "typecheck": "tsc --noEmit",
     "build": "node scripts/seo-audit.js && vite build",
     "sitemap": "node scripts/generate-sitemap.js",
-    "postbuild": "node scripts/generate-sitemap.js && node scripts/prerender.js",
+    "postbuild": "node scripts/generate-sitemap.js && node scripts/generate-llms-full.js && node scripts/prerender.js",
     "preview": "vite preview",
     "test": "vitest"
   },
@@ -30,7 +31,6 @@
     "react-katex": "^3.1.0",
     "react-router-dom": "^6.22.0",
     "react-to-print": "^3.3.0",
-    "reactflow": "^11.11.4",
     "recharts": "^2.12.0",
     "tailwindcss": "^3.4.1"
   },
@@ -43,7 +43,6 @@
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.17",
     "postcss": "^8.4.35",
-    "react-snap": "^1.13.1",
     "typescript": "^4.9.5",
     "vite": "^7.0.0"
   },
@@ -57,61 +56,6 @@
       "last 1 chrome version",
       "last 1 firefox version",
       "last 1 safari version"
-    ]
-  },
-  "reactSnap": {
-    "source": "dist",
-    "inlineCss": false,
-    "puppeteerArgs": [
-      "--no-sandbox",
-      "--disable-setuid-sandbox"
-    ],
-    "include": [
-      "/",
-      "/about",
-      "/contact",
-      "/downloads",
-      "/tools",
-      "/tools/mtbf/",
-      "/tools/weibull/",
-      "/tools/rbd/",
-      "/tools/availability/",
-      "/tools/mttr/",
-      "/tools/pm/",
-      "/tools/spares/",
-      "/tools/lcc/",
-      "/tools/oee/",
-      "/tools/test-planner/",
-      "/tools/assessment/",
-      "/tools/converter/",
-      "/tools/optimal-replacement/",
-      "/tools/eoq/",
-      "/tools/sil/",
-      "/tools/fmea/",
-      "/tools/confidence-interval/",
-      "/tools/k-out-of-n/",
-      "/tools/hazard-rate/",
-      "/tools/validator/",
-      "/tools/fishbone/",
-      "/tools/fta/",
-      "/tools/markov/",
-      "/tools/growth/",
-      "/tools/warranty/",
-      "/tools/cost-risk/",
-      "/tools/gearbox/",
-      "/tools/lubricant-life/",
-      "/learning",
-      "/knowledge-hub",
-      "/interactive-hub",
-      "/faq",
-      "/reliability-engineering-glossary",
-      "/methodology",
-      "/skill-test",
-      "/play",
-      "/play/uptime-tycoon",
-      "/play/termle",
-      "/play/guess-the-beta",
-      "/play/flashcards"
     ]
   }
 }

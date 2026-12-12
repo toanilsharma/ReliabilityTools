@@ -1,8 +1,11 @@
 
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import Layout from './components/Layout';
+import ErrorBoundary from './components/ErrorBoundary';
 import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
 import Loading from './components/Loading';
 
 import Home from './pages/Home';
@@ -110,8 +113,10 @@ import RedirectHandler from './components/RedirectHandler';
 
 const App: React.FC = () => {
   return (
-    <ThemeProvider>
-      <Router>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <ToastProvider>
+          <Router>
         <RedirectHandler />
         <GoogleAnalyticsTracker />
         <Suspense fallback={<Loading />}>
@@ -223,12 +228,14 @@ const App: React.FC = () => {
             </Route>
 
             {/* Standalone Route for Embeds */}
-            <Route path="/embed/:toolId" element={<EmbedView />} />
+            <Route path="/embed/:toolId" element={<ErrorBoundary><EmbedView /></ErrorBoundary>} />
           </Routes>
         </Suspense>
         <ContextGlossary />
       </Router>
+      </ToastProvider>
     </ThemeProvider>
+    </MotionConfig>
   );
 };
 
