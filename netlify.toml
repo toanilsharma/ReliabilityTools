@@ -7,11 +7,32 @@
   NODE_VERSION = "22"
   NPM_FLAGS    = "--legacy-peer-deps"
 
-# SPA routing: serve index.html for all unmatched routes
+# Dynamic SPA routes (not individually prerendered in dist/)
 [[redirects]]
-  from   = "/*"
+  from   = "/embed/*"
   to     = "/index.html"
   status = 200
+
+[[redirects]]
+  from   = "/articles/*"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/blog/*"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/api/*"
+  to     = "/index.html"
+  status = 200
+
+# True HTTP 404 for unknown URLs (all 122 valid routes are materialized in dist/)
+[[redirects]]
+  from   = "/*"
+  to     = "/404.html"
+  status = 404
 
 # Cache-Control headers for static assets (30 days / 1 year for hashed assets)
 [[headers]]

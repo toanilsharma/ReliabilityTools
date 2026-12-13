@@ -8,6 +8,23 @@ const DIST_DIR = path.resolve(__dirname, '../dist');
 // Derive all routes directly from single source of truth
 const ROUTES = ROUTES_REGISTRY.map(r => r.path);
 
+// Load per-route lastmod dates from public/sitemap.xml for exact schema dateModified parity
+const SITEMAP_LASTMOD_MAP = (() => {
+  const map = new Map();
+  try {
+    const smPath = path.resolve(__dirname, '../public/sitemap.xml');
+    if (fs.existsSync(smPath)) {
+      const xml = fs.readFileSync(smPath, 'utf8');
+      for (const m of xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)) {
+        map.set(m[1].trim(), m[2].trim());
+      }
+    }
+  } catch {
+    // Fallback handled below
+  }
+  return map;
+})();
+
 function escapeHtml(str) {
   if (!str) return '';
   return str
@@ -430,10 +447,218 @@ function generateStaticHtml(route, templateHtml) {
       ]
     },
     'assessment': {
+      summary: 'The Maintenance Maturity Assessment benchmarks plant reliability practices across Strategy, CMMS Data, RCA/Analysis, Execution, and Culture against ISO 55000 and SMRP best practices.',
       formula: 'Maturity Score (%) = Σ Category Scores / Max Possible Score × 100',
       standards: ['ISO 55000 (Asset Management)', 'EN 16646 (Maintenance within Physical Asset Management)', 'SMRP Best Practices'],
       faqs: [
         { q: 'What defines World-Class maintenance maturity?', a: 'Organizations scoring ≥ 90% across Strategy, CMMS Data, RCA/Analysis, Execution, and Reliability Culture per ISO 55000 & SMRP benchmarks.' }
+      ]
+    },
+    'pm': {
+      summary: 'The Preventive Maintenance (PM) Scheduler builds proactive maintenance calendars and optimizes task intervals based on asset criticality and failure behavior per ISO 55000 and SAE JA1011.',
+      formula: 'PM Compliance (%) = (Completed PM Tasks on Schedule / Total Scheduled PM Tasks) × 100 | Interval Optimization: Cp × R(T) + Cf × [1 - R(T)]',
+      standards: ['ISO 55000 (Asset Management)', 'SAE JA1011 (RCM Criteria)', 'SMRP Best Practices'],
+      faqs: [
+        { q: 'How often should preventive maintenance tasks be scheduled?', a: 'PM intervals should be set below the wear-out onset age (or ≤ 1/2 of the P-F interval for condition monitoring) based on asset criticality and failure history.' },
+        { q: 'What is a target PM compliance rate for industrial plants?', a: 'World-class maintenance organizations target ≥ 90% PM schedule compliance within the ±10% scheduling window.' }
+      ]
+    },
+    'test-planner': {
+      summary: 'The Reliability Demonstration Test (RDT) Planner calculates required sample sizes, total test hours, or test duration to verify an MTBF or reliability target at a specified confidence level per IEC 61124.',
+      formula: 'Zero-Failure Test Time: T = -MTBF_target × ln(1 - CL) | Binomial Sample Size: n = ln(1 - CL) / ln(R_target)',
+      standards: ['IEC 61124 (Reliability Testing — Compliance Tests)', 'MIL-HDBK-781A (Reliability Test Methods)'],
+      faqs: [
+        { q: 'How many test hours are needed to demonstrate MTBF with zero failures?', a: 'For a 90% confidence level with r = 0 allowed failures, total accumulated test time T = 2.303 × MTBF_target (e.g., 2,303 hours to demonstrate 1,000h MTBF).' },
+        { q: 'Can I trade off sample size against test duration?', a: 'Yes. Under exponential life assumptions (β = 1), total unit-hours T = n × t, so doubling the number of test units halves the required calendar test duration.' }
+      ]
+    },
+    'converter': {
+      summary: 'The Reliability Engineering Unit Converter translates between MTBF, failure rate (λ), FITs (Failures In Time per 10^9 hours), and industrial units for vibration (IPS vs mm/s per ISO 10816), pressure, flow, and power.',
+      formula: 'λ (failures/hr) = 1 / MTBF (hr) | FITs = λ × 10^9 | Failures/Year = λ × 8,760',
+      standards: ['ISO 10816 / ISO 20816 (Mechanical Vibration)', 'IEC 61709 (Failure Rate Reference Conditions)'],
+      faqs: [
+        { q: 'How do you convert FITs to MTBF in hours?', a: 'Divide 1,000,000,000 (10^9) by the FIT value. For example, 1,000 FITs equals an MTBF of 1,000,000 hours.' },
+        { q: 'How do you convert vibration IPS (in/s) to mm/s?', a: 'Multiply inches per second (IPS) by 25.4 to obtain millimeters per second (mm/s).' }
+      ]
+    },
+    'optimal-replacement': {
+      summary: 'The Optimal Component Replacement Age Calculator finds the exact preventive replacement interval (tp) that minimizes total expected maintenance cost per operating hour by balancing planned (Cp) vs unplanned failure (Cf) costs.',
+      formula: 'C(tp) = [Cp × R(tp) + Cf × (1 - R(tp))] / ∫[0 to tp] R(t) dt',
+      standards: ['ISO 55000 / ISO 55001 (Asset Management)', 'SAE JA1011 / JA1012 (RCM)'],
+      faqs: [
+        { q: 'When is scheduled age replacement economically justified?', a: 'Scheduled replacement is only justified when the asset exhibits wear-out behavior (Weibull β > 1) AND unplanned failure cost Cf is significantly higher than planned replacement cost Cp.' },
+        { q: 'What happens if β ≤ 1 (random or infant mortality)?', a: 'Replacing an item with constant or decreasing failure rate does not reduce failure probability; condition monitoring or run-to-failure is preferred.' }
+      ]
+    },
+    'eoq': {
+      summary: 'The Economic Order Quantity (EOQ) Calculator determines the optimal MRO spare parts replenishment batch size that minimizes combined annual ordering and warehouse holding costs.',
+      formula: 'EOQ = √(2 × D × S / H), where D = Annual Demand, S = Order Setup Cost, H = Annual Holding Cost per Unit',
+      standards: ['ISO 55000 (Asset Management)', 'ISO 22301 (Supply Chain Resilience)'],
+      faqs: [
+        { q: 'When should EOQ be used instead of Poisson spare parts modeling?', a: 'Use EOQ for fast-moving consumables with steady demand (filters, belts, seals). Use Poisson modeling for slow-moving critical insurance spares.' },
+        { q: 'What is included in holding cost (H)?', a: 'Holding cost typically represents 15–25% of unit value per year, covering capital cost, warehouse space, insurance, and obsolescence.' }
+      ]
+    },
+    'validator': {
+      summary: 'The System Reliability Validator audits engineering designs across Design for Reliability (DfR), environmental stress derating, FMEA/FTA completeness, and verification test readiness.',
+      formula: 'Validation Readiness (%) = (Verified Design Controls / Total Applicable Reliability Gates) × 100',
+      standards: ['IEC 60300-1 (Dependability Management)', 'MIL-HDBK-338B (Electronic Reliability Design)'],
+      faqs: [
+        { q: 'What are the core Design for Reliability (DfR) gates?', a: 'Environmental profiling, thermal/electrical derating, FMEA/FTA risk mitigation, redundancy verification, and accelerated life testing (HALT/ALT).' },
+        { q: 'Why validate reliability requirements before prototyping?', a: 'Addressing single-point failures and thermal stress early in design costs 10–100× less than field retrofits after commissioning.' }
+      ]
+    },
+    'fishbone': {
+      summary: 'The Interactive Fishbone (Ishikawa) Diagram Generator structures Root Cause Analysis (RCA) brainstorming across the standardized 6M categories: Man, Machine, Material, Method, Measurement, and Mother Nature (Environment).',
+      formula: '6M Causal Taxonomy: Top Effect ← {Man, Machine, Material, Method, Measurement, Environment}',
+      standards: ['ISO 9001 (Corrective Action & RCA)', 'IEC 62740 (Root Cause Analysis)'],
+      faqs: [
+        { q: 'When should I use a Fishbone diagram vs 5-Why analysis?', a: 'Use a Fishbone diagram to brainstorm all possible contributing causes across 6M categories; use 5-Why to drill down linearly into each specific branch.' },
+        { q: 'What are the 6M categories in manufacturing RCA?', a: 'Man (People), Machine (Equipment), Material, Method (Process/SOP), Measurement (Metrology/Sensors), and Mother Nature (Environment).' }
+      ]
+    },
+    'markov': {
+      summary: 'The Markov Chain Reliability Analyzer models repairable systems with dependent states, partial degradation, and shared repair crews using continuous-time transition rate matrices (λ and μ).',
+      formula: 'dP(t)/dt = P(t) × Q | Steady State: P × Q = 0, Σ P_i = 1 | Availability = Σ P_operational',
+      standards: ['IEC 61165 (Application of Markov Techniques)', 'IEC 61508-6 (Safety Systems Modeling)'],
+      faqs: [
+        { q: 'When should I use Markov modeling instead of RBD or Fault Trees?', a: 'Use Markov chains when component failures are state-dependent, repair teams are shared, or standby units have non-zero switchover failure rates.' },
+        { q: 'What does the steady-state probability vector represent?', a: 'It gives the long-run fraction of time the system spends in full operation, degraded states, and failed states.' }
+      ]
+    },
+    'growth': {
+      summary: 'The Reliability Growth Modeling tool tracks Test-Analyze-And-Fix (TAAF) engineering progress using Duane and Crow-AMSAA log-log regression to estimate instantaneous MTBF and growth rate (β).',
+      formula: 'N(T) = λ × T^β | Instantaneous MTBF(T) = 1 / (λ × β × T^(β-1))',
+      standards: ['IEC 61164 (Reliability Growth — Statistical Test & Estimation)', 'MIL-HDBK-189C (Reliability Growth Management)'],
+      faqs: [
+        { q: 'What does β < 1 mean in Crow-AMSAA reliability growth?', a: 'In Crow-AMSAA, β < 1 indicates positive reliability growth (failure intensity is decreasing as design fixes are implemented). β > 1 indicates deteriorating reliability.' },
+        { q: 'What is a typical industrial TAAF growth slope?', a: 'Well-managed Test-Analyze-And-Fix programs typically achieve a Duane growth slope α = 0.3 to 0.5 (Crow-AMSAA β = 0.5 to 0.7).' }
+      ]
+    },
+    'warranty': {
+      summary: 'The Warranty Cost & Return Predictor forecasts expected field warranty claims and financial reserves over a coverage window using Weibull failure parameters (β, η) and production shipment volume.',
+      formula: 'Expected Claims(t) = N_units × F(t) = N_units × [1 - exp(-(t/η)^β)] | Reserve = Claims × Avg Cost/Claim',
+      standards: ['IEC 61649 (Weibull Analysis)', 'ISO 15663 (Life Cycle Costing)'],
+      faqs: [
+        { q: 'Why use Weibull rather than constant failure rate for warranty forecasting?', a: 'Early warranty returns are often driven by infant mortality (β < 1) or early wear-out (β > 1); constant-rate models misprice warranty reserves.' },
+        { q: 'How do monthly production cohorts affect warranty claims?', a: 'Each monthly shipment cohort ages along the cumulative failure curve F(t) independently, producing a layered S-curve of total field returns.' }
+      ]
+    },
+    'cost-risk': {
+      summary: 'The Cost-Risk Optimization calculator finds the maintenance interval that minimizes total annualized risk exposure by combining preventive cost rate (Cpm/T) with expected corrective failure risk.',
+      formula: 'Total Cost Rate(T) = [C_pm + C_cm × H(T)] / T, where H(T) is expected failures in interval T',
+      standards: ['ISO 31000 (Risk Management)', 'ISO 55000 (Asset Management)'],
+      faqs: [
+        { q: 'What is the maintenance cost-risk sweet spot?', a: 'It is the interval T where the decreasing curve of preventive cost per hour intersects the rising curve of expected failure risk cost per hour.' },
+        { q: 'What inputs are required for cost-risk optimization?', a: 'Planned PM cost (Cpm), unplanned failure + downtime cost (Ccm), and asset failure distribution parameters (β, η).' }
+      ]
+    },
+    'gearbox': {
+      summary: 'The Industrial Gearbox Reliability Calculator evaluates gear tooth pitting and bending failure probability and determines required Reliability Factors (KR) per ANSI/AGMA 2001-D04.',
+      formula: 'R = 1 - P_f | ANSI/AGMA 2001-D04 KR Factor maps target survival (90% to 99.99%) to allowable contact/bending stress',
+      standards: ['ANSI/AGMA 2001-D04 (Fundamental Rating Factors for Spur & Helical Gears)', 'ISO 6336 (Calculation of Load Capacity of Gears)'],
+      faqs: [
+        { q: 'What is the default reliability level in AGMA 2001-D04 ratings?', a: 'Standard AGMA 2001-D04 stresses correspond to KR = 1.0, which represents 99% reliability (fewer than 1 failure in 100 gear sets at rated cycles).' },
+        { q: 'How does increasing required reliability from 99% to 99.9% affect KR?', a: 'Per AGMA 2001-D04, KR increases from 1.00 (99%) to 1.25 (99.9%) or 1.50 (99.99%), requiring larger gears or higher material hardness.' }
+      ]
+    },
+    'lubricant-life': {
+      summary: 'The Lubricant Remaining Useful Life (RUL) Optimizer estimates industrial oil degradation and change intervals based on operating temperature (Arrhenius 10°C rule), water ppm, and ISO 4406 particulate contamination.',
+      formula: 'RUL = Base_Life × 2^((T_ref - T_op)/10) × f(Water_ppm) × f(ISO_4406)',
+      standards: ['ISO 4406 (Hydraulic Fluid Cleanliness Code)', 'ASTM D4378 (In-Service Turbine & Industrial Oils)'],
+      faqs: [
+        { q: 'How does the Arrhenius 10°C rule affect lubricant life?', a: 'Every 10°C (18°F) rise in bulk oil temperature above 60°C roughly doubles the oxidation rate and halves lubricant remaining useful life.' },
+        { q: 'Why does water contamination drastically shorten bearing and oil life?', a: 'Free or dissolved water accelerates additive depletion, promotes rust, and causes hydrogen embrittlement in rolling-element bearings.' }
+      ]
+    },
+    'downtime-cost': {
+      summary: 'The Downtime Cost Calculator quantifies the true financial impact of unplanned equipment stoppages, combining lost gross production margin, idle labor overhead, scrap/restart losses, and capex payback.',
+      formula: 'Total Loss = (Downtime Hours × Units/Hr × Margin/Unit) + (Downtime Hours × Labor Rate/Hr) + Scrap/Restart Cost',
+      standards: ['SMRP Best Practice Metrics (5.1.1 Cost of Unreliability)', 'ISO 55000 (Financial Asset Alignment)'],
+      faqs: [
+        { q: 'Why is lost gross margin usually larger than maintenance repair cost?', a: 'In continuous process plants, lost production throughput during an outage often exceeds direct parts and labor costs by 5× to 20×.' },
+        { q: 'How is this used to justify reliability investments?', a: 'Dividing capital upgrade cost by annual avoided downtime loss yields the exact simple payback period for management approval.' }
+      ]
+    },
+    'vibration-severity': {
+      summary: 'The Vibration Severity Checker evaluates RMS velocity (mm/s or IPS) against ISO 20816-1 / ISO 10816-3 machine classes and classifies asset health into Zones A, B, C, or D with maintenance actions.',
+      formula: 'RMS Velocity (mm/s) evaluated against Machine Class I–IV / Group 1–4 Zone A/B/C/D limits',
+      standards: ['ISO 20816-1 / ISO 20816-3 (Mechanical Vibration Evaluation)', 'ISO 10816 (Legacy Machinery Vibration)'],
+      faqs: [
+        { q: 'What do ISO 20816 Zones A, B, C, and D mean?', a: 'Zone A: Newly commissioned; Zone B: Acceptable for unrestricted long-term operation; Zone C: Unsatisfactory for continuous operation (schedule repair); Zone D: Severe damage imminent (shut down).' },
+        { q: 'When should RMS velocity be measured vs acceleration?', a: 'RMS velocity (10–1,000 Hz) best detects unbalance, misalignment, and looseness; high-frequency acceleration/enveloping detects early bearing defects.' }
+      ]
+    },
+    '5-why': {
+      summary: 'The 5-Why Root Cause Analysis Builder creates structured, auditable causal chains from symptom to systemic root cause with assigned countermeasures and owners per IEC 62740 and SAE JA1011.',
+      formula: 'Symptom → Why 1 (Direct Cause) → Why 2 → Why 3 → Why 4 → Why 5 (Systemic Root Cause + Countermeasure)',
+      standards: ['IEC 62740 (Root Cause Analysis)', 'ISO 9001 (Nonconformity & Corrective Action)'],
+      faqs: [
+        { q: 'Does a 5-Why analysis always need exactly five whys?', a: 'No. Five is a rule of thumb; stop when you reach a controllable systemic or process root cause rather than blaming human error.' },
+        { q: 'How do you verify a 5-Why chain is logically sound?', a: 'Read the chain backward using "therefore": each lower cause must directly and necessarily produce the level above it.' }
+      ]
+    },
+    'pareto': {
+      summary: 'The Pareto 80/20 Bad-Actor Analyzer ranks equipment failures, downtime hours, or maintenance costs in descending order with cumulative percentage curves to isolate the vital ~20% causing ~80% of plant losses.',
+      formula: 'Cumulative %_k = (Σ[i=1 to k] Loss_i / Σ[all] Loss) × 100',
+      standards: ['ISO 14224 (Bad-Actor Identification)', 'SMRP Best Practices (Reliability Analysis)'],
+      faqs: [
+        { q: 'What is a "Bad Actor" in industrial reliability?', a: 'A Bad Actor is one of the top ~20% of assets or failure modes responsible for ~80% of unplanned downtime or corrective maintenance spend.' },
+        { q: 'Should I rank Pareto charts by failure count or downtime cost?', a: 'Always rank by total business impact (downtime hours or total cost) rather than frequency alone, so high-consequence outages are prioritized.' }
+      ]
+    },
+    'reliability-allocation': {
+      summary: 'The Reliability Allocation Calculator apportions a top-level system reliability goal (R_sys) or failure rate budget (λ_sys) down to subsystems using Equal Apportionment and AGREE complexity-weighted methods.',
+      formula: 'Equal: R_i = R_sys^(1/n) | AGREE: λ_i = (n_i / N) × (-ln R_sys) / (w_i × t_i)',
+      standards: ['MIL-HDBK-338B (Electronic Reliability Design — Allocation)', 'IEC 60300-3-1'],
+      faqs: [
+        { q: 'When should AGREE allocation be used instead of Equal apportionment?', a: 'Use AGREE when subsystems differ significantly in module count (complexity), operating duty cycle, or criticality (importance factor w_i).' },
+        { q: 'What is the prerequisite for series reliability allocation?', a: 'The product of all allocated subsystem reliabilities (Π R_i) must equal or exceed the top-level system reliability target.' }
+      ]
+    },
+    'spc': {
+      summary: 'The Statistical Process Control (SPC) & Process Capability Calculator computes X-bar control limits (UCL, CL, LCL) and process capability indices (Cp, Cpk) against specification tolerances per ISO 22514.',
+      formula: 'UCL/LCL = X̿ ± A2 × R̄ | Cp = (USL - LSL) / (6σ) | Cpk = min[(USL - μ)/(3σ), (μ - LSL)/(3σ)]',
+      standards: ['ISO 22514 (Statistical Methods in Process Management — Capability)', 'AIAG SPC Reference Manual'],
+      faqs: [
+        { q: 'What is the difference between Cp and Cpk?', a: 'Cp measures potential capability (spread vs tolerance width), while Cpk accounts for process centering; Cpk ≤ Cp always, and Cpk = Cp only when perfectly centered.' },
+        { q: 'What Cpk value indicates a capable industrial process?', a: 'Cpk ≥ 1.33 (4σ) is the standard industrial minimum for existing processes, and Cpk ≥ 1.67 for critical safety characteristics.' }
+      ]
+    },
+    'rcm-decision': {
+      summary: 'The RCM Decision Wizard guides engineers through the 7-question SAE JA1011 / JA1012 logic tree to select the optimal maintenance strategy (Condition-Based, Scheduled Restoration, Failure-Finding, or Run-to-Failure).',
+      formula: 'SAE JA1011 Logic: Hidden vs Evident → Safety/Env vs Operational/Economic → Technically Feasible & Worth Doing Task',
+      standards: ['SAE JA1011 (Evaluation Criteria for RCM Processes)', 'SAE JA1012 (Guide to the RCM Standard)'],
+      faqs: [
+        { q: 'What are the 7 questions of SAE JA1011 RCM?', a: '1) Functions & standards, 2) Functional failures, 3) Failure modes, 4) Failure effects, 5) Failure consequences, 6) Proactive tasks, 7) Default actions (failure-finding, redesign, or RTF).' },
+        { q: 'When is a Failure-Finding (FFI) task required?', a: 'When a failure mode is hidden from the operating crew during normal duty (e.g., standby safety valves or backup trips) and no proactive PM is effective.' }
+      ]
+    },
+    'miners-rule': {
+      summary: 'The Palmgren-Miner’s Rule Cumulative Fatigue Calculator computes consumed structural fatigue life and remaining cycles under variable-amplitude stress blocks per ISO 12107 and ASTM E1049.',
+      formula: 'Damage Sum D = Σ (n_i / N_i), failure predicted when D ≥ D_crit (typically 1.0, or 0.1–0.5 for safety-critical joints)',
+      standards: ['ISO 12107 (Metallic Materials — Fatigue Testing)', 'ASTM E1049 (Cycle Counting in Fatigue Analysis)'],
+      faqs: [
+        { q: 'What does Damage Sum D = 1.0 mean in Miner’s Rule?', a: 'Under linear damage accumulation, D = 1.0 indicates 100% of theoretical fatigue life is consumed. Offshore and aerospace codes often limit D ≤ 0.1 to 0.3 for safety margin.' },
+        { q: 'How is cycle count n_i extracted from irregular load histories?', a: 'Rainflow cycle counting per ASTM E1049 decomposes variable time-series stress histories into discrete constant-amplitude cycles.' }
+      ]
+    },
+    'parts-count-mtbf': {
+      summary: 'The Parts-Count MTBF Predictor estimates baseline electronic assembly failure rate (λ_eq) and system MTBF during early hardware design by summing component counts, base failure rates, and quality/environment factors per MIL-HDBK-217F.',
+      formula: 'λ_eq = Σ N_i × (λ_g,i × π_Q,i) | MTBF = 10^6 / λ_eq (when λ_g is in failures/10^6 hr)',
+      standards: ['MIL-HDBK-217F (Reliability Prediction of Electronic Equipment)', 'Telcordia SR-332', 'IEC 62380'],
+      faqs: [
+        { q: 'When should Parts-Count vs Parts-Stress prediction be used?', a: 'Use Parts-Count during early conceptual design before detailed electrical/thermal stress levels are known; use Parts-Stress once BOM operating temperatures and voltages are finalized.' },
+        { q: 'How does ambient environment (π_E) impact electronic MTBF?', a: 'Moving from Ground Benign (GB) to Airborne or Mobile environments increases π_E multipliers by 3× to 20× due to vibration and thermal cycling.' }
+      ]
+    },
+    'eafor': {
+      summary: 'The EAF & EFOR Power Plant Availability Calculator computes Equivalent Availability Factor (EAF), Equivalent Forced Outage Rate (EFOR), and Equivalent Forced Derated Hours (EFDH) per IEEE 762 and NERC GADS.',
+      formula: 'EFDH = Σ (ΔMW × Hours) / NMC | EAF = [AH - (EFDH + EPDH + EUDH)] / PH × 100% | EFOR = (FOH + EFDH) / (FOH + SH + EFDHRS) × 100%',
+      standards: ['IEEE Std 762 (Definitions for Use in Reporting Electric Generating Unit Reliability)', 'NERC GADS (Generating Availability Data System)'],
+      faqs: [
+        { q: 'How is Equivalent Forced Derated Hours (EFDH) calculated?', a: 'EFDH converts partial capacity reductions into full-outage equivalent hours: EFDH = (MW Derated × Duration Hours) / Net Maximum Capacity (NMC).' },
+        { q: 'Why does IEEE 762 distinguish EAF from simple Time Availability?', a: 'Simple availability ignores partial load deratings (e.g., running at 70% MW due to a boiler feed pump outage), whereas EAF accurately weights lost megawatt-hour capability.' }
       ]
     },
   };
@@ -458,14 +683,8 @@ function generateStaticHtml(route, templateHtml) {
       "isAccessibleForFree": true,
       "inLanguage": "en-US",
       "softwareVersion": "2.0.0",
+      "dateModified": SITEMAP_LASTMOD_MAP.get(seo.canonical) || new Date().toISOString().split('T')[0],
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "ratingCount": "1250",
-        "bestRating": "5",
-        "worstRating": "1"
-      },
       "author": { 
         "@type": "Person", 
         "name": "Anil Sharma",
@@ -529,8 +748,64 @@ function generateStaticHtml(route, templateHtml) {
     }
   }
 
+  // Flagship ItemList Schema for Homepage (/)
+  if (normalizedRoute === '/') {
+    const flagshipPaths = [
+      '/tools/mtbf/',
+      '/tools/weibull/',
+      '/tools/sil/',
+      '/tools/fmea/',
+      '/tools/availability/',
+      '/tools/oee/',
+      '/tools/spares/',
+      '/tools/api-570-remaining-life/'
+    ];
+    const flagshipEntries = flagshipPaths
+      .map(p => ROUTES_REGISTRY.find(r => r.path === p))
+      .filter(Boolean);
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Flagship Reliability Engineering Calculators",
+      "description": "Core browser-based reliability, functional safety, and maintenance optimization calculators.",
+      "numberOfItems": flagshipEntries.length,
+      "itemListElement": flagshipEntries.map((entry, idx) => ({
+        "@type": "ListItem",
+        "position": idx + 1,
+        "name": entry.titleTemplate.split('|')[0].trim(),
+        "url": `${BASE_URL}${entry.path}`,
+        "description": entry.descriptionTemplate
+      }))
+    });
+  }
+
+  // CollectionPage + ItemList Schema for Tools Directory (/tools/)
+  if (normalizedRoute === '/tools/') {
+    const allToolEntries = ROUTES_REGISTRY.filter(r => r.type === 'tool' && r.path !== '/tools/');
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Reliability Engineering Calculators Directory",
+      "url": `${BASE_URL}/tools/`,
+      "description": seo.description,
+      "isPartOf": { "@type": "WebSite", "name": "Reliability Tools", "url": BASE_URL }
+    });
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "All Reliability Engineering Calculators",
+      "numberOfItems": allToolEntries.length,
+      "itemListElement": allToolEntries.map((entry, idx) => ({
+        "@type": "ListItem",
+        "position": idx + 1,
+        "name": entry.titleTemplate.split('|')[0].trim(),
+        "url": `${BASE_URL}${entry.path}`
+      }))
+    });
+  }
+
   // ItemList Schema for /play/ Hub
-  if (normalizedRoute === '/play/' || (seo.schemaTypes && seo.schemaTypes.includes('ItemList'))) {
+  if (normalizedRoute === '/play/') {
     schemas.push({
       "@context": "https://schema.org",
       "@type": "ItemList",
@@ -599,6 +874,114 @@ function generateStaticHtml(route, templateHtml) {
   const schemaTags = schemas.map(s => `  <script type="application/ld+json" data-rh="true">${JSON.stringify(s)}</script>`).join('\n');
   html = html.replace('</head>', `${schemaTags}\n</head>`);
 
+  // Extractable HTML Reference Tables for High-Signal GEO Pages
+  const REFERENCE_TABLES = {
+    '/': `
+      <section style="margin-top:1.5rem;margin-bottom:2rem;">
+        <h2 style="font-size:1.25rem;font-weight:700;color:#0f172a;margin-bottom:0.75rem;">Flagship Reliability Engineering Calculators &amp; Standards</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;border:1px solid #cbd5e1;">
+          <thead>
+            <tr style="background:#f1f5f9;text-align:left;">
+              <th style="padding:0.6rem;border:1px solid #cbd5e1;">Calculator</th>
+              <th style="padding:0.6rem;border:1px solid #cbd5e1;">Core Formula / Output</th>
+              <th style="padding:0.6rem;border:1px solid #cbd5e1;">Governing Standard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;"><a href="/tools/mtbf/">MTBF &amp; MTTF</a></td><td style="padding:0.6rem;border:1px solid #cbd5e1;">MTBF = T / r, R(t) = e^(-λt)</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">ISO 14224, MIL-HDBK-338B</td></tr>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;"><a href="/tools/weibull/">Weibull Analysis</a></td><td style="padding:0.6rem;border:1px solid #cbd5e1;">Shape β, Scale η, B10 Life (Censored MLE/RR)</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">IEC 61649</td></tr>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;"><a href="/tools/sil/">SIL Verification</a></td><td style="padding:0.6rem;border:1px solid #cbd5e1;">PFDavg, RRF (1oo1, 1oo2, 2oo3 + CCF β)</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">IEC 61508 / IEC 61511</td></tr>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;"><a href="/tools/fmea/">FMEA Calculator</a></td><td style="padding:0.6rem;border:1px solid #cbd5e1;">Action Priority (AP) &amp; RPN = S × O × D</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">AIAG &amp; VDA, IEC 60812</td></tr>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;"><a href="/tools/availability/">Availability</a></td><td style="padding:0.6rem;border:1px solid #cbd5e1;">Inherent (Ai), Achieved (Aa), Operational (Ao)</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">ISO 14224, IEEE 762</td></tr>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;"><a href="/tools/api-570-remaining-life/">API 570 Piping Life</a></td><td style="padding:0.6rem;border:1px solid #cbd5e1;">t_min, Remaining Life, Half-Life Interval</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">API 570, ASME B31.3</td></tr>
+          </tbody>
+        </table>
+      </section>`,
+    '/tools/': `
+      <section style="margin-bottom:2rem;">
+        <h2 style="font-size:1.25rem;font-weight:700;color:#0f172a;margin-bottom:0.75rem;">Engineering Disciplines Directory (45 Solvers)</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;border:1px solid #cbd5e1;">
+          <thead>
+            <tr style="background:#f1f5f9;text-align:left;">
+              <th style="padding:0.6rem;border:1px solid #cbd5e1;">Discipline</th>
+              <th style="padding:0.6rem;border:1px solid #cbd5e1;">Included Calculators</th>
+              <th style="padding:0.6rem;border:1px solid #cbd5e1;">Primary Standards</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;">Life Data &amp; Statistics</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">Weibull, MTBF Confidence, Hazard Rate, RBD, Markov, Crow-AMSAA, Test Planner, K-out-of-N, Allocation</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">IEC 61649, IEC 60605-4, IEC 61078</td></tr>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;">Maintenance &amp; Spares</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">MTBF, Availability, MTTR, Poisson Spares, Optimal Replacement, PM Scheduler, LCC, RCM, P-F Interval, EAF/EFOR</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">ISO 14224, ISO 55000, SAE JA1011, IEEE 762</td></tr>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;">Safety &amp; Integrity</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">SIL Verification, LOPA, Fault Tree (FTA), API 570, Duval Triangle, NPSHa, Bearing L10, Vibration, Gearbox</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">IEC 61508, API 570, IEEE C57.104, ISO 281</td></tr>
+            <tr><td style="padding:0.6rem;border:1px solid #cbd5e1;">Manufacturing &amp; Quality</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">FMEA (AIAG-VDA), OEE, Pareto 80/20, SPC/Cpk, 5-Why, Fishbone, Downtime Cost, Maturity Assessment</td><td style="padding:0.6rem;border:1px solid #cbd5e1;">AIAG &amp; VDA, SEMI E10, ISO 22514</td></tr>
+          </tbody>
+        </table>
+      </section>`,
+    '/tools/sil/': `
+      <div style="margin-bottom:2rem;">
+        <h2 style="font-size:1.15rem;font-weight:700;color:#0f172a;margin-bottom:0.75rem;">IEC 61508 Low-Demand SIL Classification Table</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;border:1px solid #cbd5e1;">
+          <thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:0.5rem;border:1px solid #cbd5e1;">SIL Level</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">PFDavg Range</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">Risk Reduction Factor (RRF)</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">SIL 1</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">10^-2 to &lt; 10^-1</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">10 to 100</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">SIL 2</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">10^-3 to &lt; 10^-2</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">100 to 1,000</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">SIL 3</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">10^-4 to &lt; 10^-3</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">1,000 to 10,000</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">SIL 4</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">10^-5 to &lt; 10^-4</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">10,000 to 100,000</td></tr>
+          </tbody>
+        </table>
+      </div>`,
+    '/tools/availability/': `
+      <div style="margin-bottom:2rem;">
+        <h2 style="font-size:1.15rem;font-weight:700;color:#0f172a;margin-bottom:0.75rem;">Inherent (Ai) vs Achieved (Aa) vs Operational (Ao) Availability</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;border:1px solid #cbd5e1;">
+          <thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:0.5rem;border:1px solid #cbd5e1;">Metric</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">Formula</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">Downtime Scope Included</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">Inherent (Ai)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">MTBF / (MTBF + MTTR)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Active corrective repair time only (design baseline)</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">Achieved (Aa)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">MTBM / (MTBM + M_bar)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Active corrective + preventive maintenance (excludes logistics)</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">Operational (Ao)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">MTBM / (MTBM + MDT)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">All active maintenance + spare parts &amp; administrative delays</td></tr>
+          </tbody>
+        </table>
+      </div>`,
+    '/tools/duval-triangle/': `
+      <div style="margin-bottom:2rem;">
+        <h2 style="font-size:1.15rem;font-weight:700;color:#0f172a;margin-bottom:0.75rem;">Duval Triangle 1 Fault Zone Classification (IEC 60599 / IEEE C57.104)</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;border:1px solid #cbd5e1;">
+          <thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:0.5rem;border:1px solid #cbd5e1;">Zone</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">Fault Type</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">Typical Transformer Mechanism</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">PD</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Partial Discharge</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Corona in gas voids or moisture-weakened insulation</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">D1</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Low-Energy Discharges</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Sparking, tracking, or tap-changer arcing</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">D2</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">High-Energy Discharges</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Flashover, short circuits, high-current arcing</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">T1 / T2 / T3</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Thermal Faults (&lt;300°C / 300–700°C / &gt;700°C)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Overheated winding, core circulating currents, poor contacts</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">DT</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Mixed Thermal &amp; Electrical</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Simultaneous overheating and electrical arcing</td></tr>
+          </tbody>
+        </table>
+      </div>`,
+    '/tools/vibration-severity/': `
+      <div style="margin-bottom:2rem;">
+        <h2 style="font-size:1.15rem;font-weight:700;color:#0f172a;margin-bottom:0.75rem;">ISO 20816 / ISO 10816 Vibration Severity Zones</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;border:1px solid #cbd5e1;">
+          <thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:0.5rem;border:1px solid #cbd5e1;">Zone</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">Condition</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">Recommended Action</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">Zone A</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Good / Newly Commissioned</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Normal routine monitoring</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">Zone B</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Satisfactory</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Acceptable for unrestricted long-term operation</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">Zone C</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Unsatisfactory</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Restricted operation; schedule corrective balancing/alignment</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">Zone D</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Unacceptable / Damage Risk</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Immediate shutdown / inspection to prevent catastrophic failure</td></tr>
+          </tbody>
+        </table>
+      </div>`,
+    '/skill-test/': `
+      <section style="margin-bottom:2rem;">
+        <h2 style="font-size:1.25rem;font-weight:700;color:#0f172a;margin-bottom:0.75rem;">Certification Exam Domain Coverage</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;border:1px solid #cbd5e1;">
+          <thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:0.5rem;border:1px solid #cbd5e1;">Exam / Body of Knowledge</th><th style="padding:0.5rem;border:1px solid #cbd5e1;">Core Domains Tested</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">ASQ CRE (Certified Reliability Engineer)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Weibull life data, Chi-square MTBF bounds, RBD/FTA, DfR, maintainability</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">SMRP CMRP (Maintenance &amp; Reliability)</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">Business &amp; management, manufacturing process reliability, equipment reliability, work management</td></tr>
+            <tr><td style="padding:0.5rem;border:1px solid #cbd5e1;">IEC 61508 / ISO 55000</td><td style="padding:0.5rem;border:1px solid #cbd5e1;">SIL PFDavg voting, LOPA risk reduction, RCM (SAE JA1011), asset lifecycle strategy</td></tr>
+          </tbody>
+        </table>
+      </section>`
+  };
+
   // 6. Generate Semantic Body Content inside Landing Shell
   let landingShellHtml = '';
   if (gameEnrichment) {
@@ -631,6 +1014,8 @@ function generateStaticHtml(route, templateHtml) {
         </p>
       </section>
 
+      ${REFERENCE_TABLES[normalizedRoute] || ''}
+
       <section style="margin-bottom: 2rem;">
         <h2 style="font-size: 1.4rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">Frequently Asked Questions</h2>
         ${faqAccordion}
@@ -644,7 +1029,14 @@ function generateStaticHtml(route, templateHtml) {
           <div style="padding: 0 1rem 0.75rem 1rem; color: #475569; line-height: 1.6; font-size: 0.9rem;">${escapeHtml(faq.a)}</div>
         </details>`).join('\n');
 
+    const summaryHtml = toolEnrichment.summary ? `
+      <div style="background: #f8fafc; border-left: 4px solid #0891b2; padding: 1rem 1.25rem; margin-bottom: 1.5rem; border-radius: 0.5rem;">
+        <h2 style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 0.4rem;">Engineering Overview</h2>
+        <p style="color: #334155; line-height: 1.6; margin: 0;">${escapeHtml(toolEnrichment.summary)}</p>
+      </div>` : '';
+
     landingShellHtml = `
+      ${summaryHtml}
       <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem;">
         <h2 style="font-size: 1.15rem; font-weight: 700; color: #0c4a6e; margin-bottom: 0.75rem;">Core Formula</h2>
         <p style="font-family: 'Courier New', monospace; font-size: 1rem; font-weight: 600; color: #0369a1; background: #fff; padding: 0.75rem 1rem; border-radius: 0.5rem; border: 1px solid #bae6fd;">${escapeHtml(toolEnrichment.formula)}</p>
@@ -655,12 +1047,14 @@ function generateStaticHtml(route, templateHtml) {
           ${standardsList}
         </ul>
       </div>
+      ${REFERENCE_TABLES[normalizedRoute] || ''}
       <div style="margin-bottom: 2rem;">
         <h2 style="font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-bottom: 0.75rem;">Frequently Asked Questions</h2>
         ${faqHtml}
       </div>`;
   } else {
     landingShellHtml = `
+      ${REFERENCE_TABLES[normalizedRoute] || ''}
       <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; padding: 2rem; margin-bottom: 2rem;">
         <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 0.75rem;">
           Engineering Tool Overview & Calculation Engine
@@ -680,6 +1074,7 @@ function generateStaticHtml(route, templateHtml) {
       <div class="landing-shell-container" style="max-width:1100px;margin:1.5rem auto;padding:2rem;font-family:'Inter',system-ui,-apple-system,sans-serif;">
         <h1>Analyze Failures, Quantify Risk, and Engineer Uptime with Precision</h1>
         <p>${escapeHtml(seo.description)}</p>
+        ${REFERENCE_TABLES['/'] || ''}
       </div>
     `;
     const rootShell = `

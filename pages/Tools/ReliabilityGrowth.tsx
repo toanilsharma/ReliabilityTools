@@ -224,7 +224,7 @@ const ReliabilityGrowth: React.FC = () => {
 
       <div className="grid md:grid-cols-2 gap-6">
         <TheoryBlock 
-          title="Reliability Growth (\beta < 1)"
+          title="Reliability Growth (β < 1)"
           icon={<TrendingUp className="w-5 h-5" />}
           delay={0.1}
         >
@@ -234,7 +234,7 @@ const ReliabilityGrowth: React.FC = () => {
         </TheoryBlock>
 
         <TheoryBlock 
-          title="Degradation (\beta > 1)"
+          title="Degradation (β > 1)"
           icon={<TrendingDown className="w-5 h-5" />}
           delay={0.2}
         >

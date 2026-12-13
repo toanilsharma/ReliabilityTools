@@ -5,7 +5,7 @@ import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
 import HelpTooltip from '../../components/HelpTooltip';
 import 'katex/dist/katex.min.css';
-import { BlockMath } from 'react-katex';
+import { BlockMath, InlineMath } from 'react-katex';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
@@ -323,12 +323,12 @@ const GearboxReliability: React.FC = () => {
       <div className="grid md:grid-cols-2 gap-6">
         <TheoryBlock title="Reliability Factor (KR)" icon={<Settings className="w-5 h-5" />} delay={0.1}>
           <p>
-            The Reliability Factor ($K_R$ or $Y_Z$) accounts for the statistical distribution of material fatigue failures. Allowable stress numbers are generally based on a 99% reliability ($K_R = 1.0$, or 1 failure in 100). To achieve higher reliability for critical systems (like aerospace or power generation), a higher $K_R$ penalty factor must be applied.
+            The Reliability Factor (<InlineMath math="K_R" /> or <InlineMath math="Y_Z" />) accounts for the statistical distribution of material fatigue failures. Allowable stress numbers are generally based on a 99% reliability (<InlineMath math="K_R = 1.0" />, or 1 failure in 100). To achieve higher reliability for critical systems (like aerospace or power generation), a higher <InlineMath math="K_R" /> penalty factor must be applied.
           </p>
         </TheoryBlock>
         <TheoryBlock title="Life Factors (Zn & Yn)" icon={<Activity className="w-5 h-5" />} delay={0.2}>
           <p>
-            The stress cycle factors for pitting resistance ($Z_N$) and bending strength ($Y_N$) adjust the allowable stress based on the total number of expected load cycles ($N$). As the required lifespan (cycles) increases, the allowable stress capacity of the gear tooth decreases due to fatigue accumulation.
+            The stress cycle factors for pitting resistance (<InlineMath math="Z_N" />) and bending strength (<InlineMath math="Y_N" />) adjust the allowable stress based on the total number of expected load cycles (<InlineMath math="N" />). As the required lifespan (cycles) increases, the allowable stress capacity of the gear tooth decreases due to fatigue accumulation.
           </p>
         </TheoryBlock>
       </div>

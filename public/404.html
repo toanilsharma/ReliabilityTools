@@ -9,31 +9,16 @@
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://reliabilitytools.co.in/" />
 
-    <!-- SPA Redirect Script — keeps React Router working on static hosts -->
-    <!-- MIT License | https://github.com/rafgraph/spa-github-pages -->
+    <!-- SPA Query Decode (only for explicit /?/ legacy links; true 404s stay on this page) -->
     <script type="text/javascript">
       var l = window.location;
-      if (l.search[1] === '/') {
+      if (l.search && l.search[1] === '/') {
         var decoded = l.search.slice(1).split('&').map(function(s) {
           return s.replace(/~and~/g, '&')
         }).join('?');
         window.history.replaceState(null, null,
           l.pathname.slice(0, -1) + decoded + l.hash
         );
-      } else {
-        // Hard 404 — redirect cleanly to homepage after 5s
-        setTimeout(function() {
-          if (window.location.pathname !== '/') {
-            var pathSegmentsToKeep = 0;
-            l.replace(
-              l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
-              l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
-              l.pathname.split('/').slice(1 + pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
-              (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
-              l.hash
-            );
-          }
-        }, 100);
       }
     </script>
 

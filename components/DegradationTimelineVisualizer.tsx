@@ -401,11 +401,11 @@ export const DegradationTimelineVisualizer: React.FC<DegradationVisualizerProps>
                 </span>
               ) : isInspectionAdequate ? (
                 <span>
-                  Inspection interval ({inspectionIntervalHours}h) $\le (P-F)/2$ ({safeThresholdHours}h). Guaranteed at least 1-2 route detections before functional failure with {leadTimeHours}h planning lead time.
+                  Inspection interval ({inspectionIntervalHours}h) &le; (P&minus;F)/2 ({safeThresholdHours}h). Guaranteed at least 1-2 route detections before functional failure with {leadTimeHours}h planning lead time.
                 </span>
               ) : (
                 <span>
-                  Inspection interval ({inspectionIntervalHours}h) is between $(P-F)/2$ and $(P-F)$. You will detect the failure, but planning lead-time for parts and crew will be constrained.
+                  Inspection interval ({inspectionIntervalHours}h) is between (P&minus;F)/2 and (P&minus;F). You will detect the failure, but planning lead-time for parts and crew will be constrained.
                 </span>
               )}
             </div>

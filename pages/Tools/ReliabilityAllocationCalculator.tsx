@@ -413,7 +413,7 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/reliabili
     <div className="space-y-6">
       <h2>Understanding System Reliability Allocation</h2>
       <p>
-        Reliability allocation is a top-down design process performed during early system architecture design. By apportioning failure rate budgets to individual subsystems, design teams ensure that the overall system meets its required mission reliability goal $R_s(t)$.
+        Reliability allocation is a top-down design process performed during early system architecture design. By apportioning failure rate budgets to individual subsystems, design teams ensure that the overall system meets its required mission reliability goal <InlineMath math="R_s(t)" />.
       </p>
 
       <h3>The AGREE Method</h3>

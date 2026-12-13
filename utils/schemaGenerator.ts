@@ -163,13 +163,6 @@ export function createToolSchema(
       price: '0',
       priceCurrency: 'USD'
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      ratingCount: '1250',
-      bestRating: '5',
-      worstRating: '1'
-    },
     author: {
       '@type': 'Person',
       name: 'Anil Sharma',

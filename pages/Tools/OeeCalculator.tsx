@@ -549,7 +549,7 @@ const OeeCalculator: React.FC = () => {
         <TheoryBlock 
           title="Calculating Availability"
           icon={<Play className="w-5 h-5" />}
-          formula="\text{Availability} = \\frac{\\text{Run Time}}{\\text{Planned Production Time}}"
+          formula="\text{Availability} = \frac{\text{Run Time}}{\text{Planned Production Time}}"
           delay={0.2}
         >
           <p>
@@ -567,7 +567,7 @@ const OeeCalculator: React.FC = () => {
         <TheoryBlock 
           title="Calculating Performance"
           icon={<Gauge className="w-5 h-5" />}
-          formula="\text{Performance} = \\frac{\\text{Ideal Cycle Time} \\times \\text{Total Count}}{\\text{Run Time}}"
+          formula="\text{Performance} = \frac{\text{Ideal Cycle Time} \times \text{Total Count}}{\text{Run Time}}"
           delay={0.3}
         >
           <p>
@@ -585,7 +585,7 @@ const OeeCalculator: React.FC = () => {
         <TheoryBlock 
           title="Calculating Quality"
           icon={<AlertOctagon className="w-5 h-5" />}
-          formula="\text{Quality} = \\frac{\\text{Good Count}}{\\text{Total Count}}"
+          formula="\text{Quality} = \frac{\text{Good Count}}{\text{Total Count}}"
           delay={0.4}
         >
           <p>

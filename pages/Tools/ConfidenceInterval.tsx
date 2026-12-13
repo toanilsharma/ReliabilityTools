@@ -340,7 +340,7 @@ const ConfidenceInterval: React.FC = () => {
           </ul>
           <ul className="space-y-2 list-none pl-0">
             <li><InlineMath math="\chi^2_{p, \, \nu}" /> = <strong>Chi-Square Distribution value</strong> for cumulative probability <InlineMath math="p" /> and degrees of freedom <InlineMath math="\nu" />.</li>
-            <li><InlineMath math="2r" /> or <InlineMath math="2r+2" /> = <strong>Degrees of Freedom</strong> ($\nu$), which acts as a safety margin depending on whether the test end was time-terminated or failure-terminated.</li>
+            <li><InlineMath math="2r" /> or <InlineMath math="2r+2" /> = <strong>Degrees of Freedom</strong> (<InlineMath math="\nu" />), which acts as a safety margin depending on whether the test end was time-terminated or failure-terminated.</li>
           </ul>
         </div>
       </div>
@@ -372,15 +372,15 @@ const ConfidenceInterval: React.FC = () => {
           <div>
             <span className="font-bold text-cyan-600 dark:text-cyan-400">Step 3: Determine the Statistical Inputs</span>
             <p className="mt-1">
-              - <strong>Risk level ($\alpha$):</strong> Since we want 90% confidence, the risk of being wrong is 10%, so <InlineMath math="\alpha = 0.10" />.
+              - <strong>Risk level (<InlineMath math="\alpha" />):</strong> Since we want 90% confidence, the risk of being wrong is 10%, so <InlineMath math="\alpha = 0.10" />.
               <br />
-              - <strong>Degrees of Freedom ($\nu$):</strong> Assuming a standard failure-terminated scenario, <InlineMath math="\nu = 2r = 2 \\times 5 = 10" />.
+              - <strong>Degrees of Freedom (<InlineMath math="\nu" />):</strong> Assuming a standard failure-terminated scenario, <InlineMath math="\nu = 2r = 2 \times 5 = 10" />.
               <br />
               - <strong>Chi-Square probabilities:</strong>
               <br />
-              &nbsp;&nbsp;• For the lower limit, we evaluate the upper tail probability: <InlineMath math="1 - \\alpha/2 = 1 - 0.05 = 0.95" />.
+              &nbsp;&nbsp;• For the lower limit, we evaluate the upper tail probability: <InlineMath math="1 - \alpha/2 = 1 - 0.05 = 0.95" />.
               <br />
-              &nbsp;&nbsp;• For the upper limit, we evaluate the lower tail probability: <InlineMath math="\\alpha/2 = 0.05" />.
+              &nbsp;&nbsp;• For the upper limit, we evaluate the lower tail probability: <InlineMath math="\alpha/2 = 0.05" />.
             </p>
           </div>
 
@@ -389,9 +389,9 @@ const ConfidenceInterval: React.FC = () => {
             <p className="mt-1">
               Using a Chi-Square statistical table for 10 degrees of freedom:
               <br />
-              &nbsp;&nbsp;• <InlineMath math="\\chi^2_{0.95, \\, 10} = 18.307" />
+              &nbsp;&nbsp;• <InlineMath math="\chi^2_{0.95, \, 10} = 18.307" />
               <br />
-              &nbsp;&nbsp;• <InlineMath math="\\chi^2_{0.05, \\, 10} = 3.940" />
+              &nbsp;&nbsp;• <InlineMath math="\chi^2_{0.05, \, 10} = 3.940" />
             </p>
           </div>
 

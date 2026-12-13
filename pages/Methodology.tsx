@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { BookOpen, ShieldCheck, FileText, Settings, Activity, ArrowRight, Layers, CheckCircle2, Scale } from 'lucide-react';
+import { BlockMath, InlineMath } from 'react-katex';
 
 const Methodology: React.FC = () => {
   return (
@@ -36,7 +37,7 @@ const Methodology: React.FC = () => {
         <h3 className="font-bold text-slate-900 dark:text-white text-base mb-4">The 4 Mandatory Dimensions of Reliability:</h3>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
-            <span className="font-bold text-xs text-cyan-600 dark:text-cyan-400 uppercase">1. Probability ($R$)</span>
+            <span className="font-bold text-xs text-cyan-600 dark:text-cyan-400 uppercase">1. Probability (<InlineMath math="R" />)</span>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">A statistical confidence number between 0% and 100%. Reliability is never an absolute guarantee.</p>
           </div>
           <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -48,8 +49,8 @@ const Methodology: React.FC = () => {
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Environmental limits: ambient temperature, contamination, voltage harmonics, and lubrication quality.</p>
           </div>
           <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
-            <span className="font-bold text-xs text-purple-600 dark:text-purple-400 uppercase">4. Specified Duration ($t$)</span>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Reliability is always a time-dependent function: $R(t)$. An asset can only be reliable over a mission timeframe.</p>
+            <span className="font-bold text-xs text-purple-600 dark:text-purple-400 uppercase">4. Specified Duration (<InlineMath math="t" />)</span>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Reliability is always a time-dependent function: <InlineMath math="R(t)" />. An asset can only be reliable over a mission timeframe.</p>
           </div>
         </div>
 
@@ -144,10 +145,10 @@ const Methodology: React.FC = () => {
             <FileText className="w-5 h-5 text-purple-600" /> Weibull Distribution (Aging, Wear-Out & Infant Mortality)
           </h3>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-            Under IEC 61649, varying failure rates are modeled with Shape ($\beta$) and Scale / Characteristic Life ($\eta$):
+            Under IEC 61649, varying failure rates are modeled with Shape (<InlineMath math="\beta" />) and Scale / Characteristic Life (<InlineMath math="\eta" />):
           </p>
-          <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl text-center font-mono text-purple-600 dark:text-purple-400 font-bold text-xl mb-4 border border-slate-200 dark:border-slate-700">
-            R(t) = e^{"^{-(t / \\eta)^\\beta}"}
+          <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl text-center text-purple-600 dark:text-purple-400 font-bold text-xl mb-4 border border-slate-200 dark:border-slate-700">
+            <BlockMath math="R(t) = e^{-(t/\eta)^\beta}" />
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Our Weibull tool employs Median Rank Regression (MRR) via Benard's Approximation: MR = (i - 0.3) / (N + 0.4).
@@ -162,13 +163,13 @@ const Methodology: React.FC = () => {
             Under IEC 61078, system survival depends on component configuration:
           </p>
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl text-center font-mono text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl text-center text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
               <span className="text-xs font-bold uppercase text-slate-500 block mb-1">Series Configuration</span>
-              R_sys = &prod; R_i = e^{"^{-(\\sum \\lambda_i)t}"}
+              <InlineMath math="R_{\text{sys}} = \prod R_i = e^{-(\sum \lambda_i)t}" />
             </div>
-            <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl text-center font-mono text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl text-center text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
               <span className="text-xs font-bold uppercase text-slate-500 block mb-1">Active Parallel Standby</span>
-              R_sys = 1 - &prod; (1 - R_i)
+              <InlineMath math="R_{\text{sys}} = 1 - \prod (1 - R_i)" />
             </div>
           </div>
         </div>
@@ -198,13 +199,13 @@ const Methodology: React.FC = () => {
           <div className="flex items-start gap-3">
             <span className="w-6 h-6 rounded-full bg-cyan-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
             <div>
-              <strong className="text-white">Define Target Mission Time ($t$):</strong> Determine the exact operational duration required (e.g. 720 hours for monthly campaign).
+              <strong className="text-white">Define Target Mission Time (<InlineMath math="t" />):</strong> Determine the exact operational duration required (e.g. 720 hours for monthly campaign).
             </div>
           </div>
           <div className="flex items-start gap-3">
             <span className="w-6 h-6 rounded-full bg-cyan-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
             <div>
-              <strong className="text-white">Collect Clean Operating Data per ISO 14224:</strong> Extract total operating hours ($T$) and count of unscheduled inherent breakdowns ($r$).
+              <strong className="text-white">Collect Clean Operating Data per ISO 14224:</strong> Extract total operating hours (<InlineMath math="T" />) and count of unscheduled inherent breakdowns (<InlineMath math="r" />).
             </div>
           </div>
           <div className="flex items-start gap-3">

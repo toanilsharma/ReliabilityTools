@@ -613,7 +613,7 @@ const AvailabilityCalculator: React.FC = () => {
             Worked Industrial Example: Continuous Refinery Fluid Catalytic Cracking Unit (FCCU)
           </h3>
           <p className="text-sm text-slate-700 dark:text-slate-300 mb-4">
-            A refinery operates an FCCU feed pump train continuously 24/7 (8,760 hours/year). Here is the availability audit calculating both Inherent ($A_i$) and Operational ($A_o$) availability along with financial risk:
+            A refinery operates an FCCU feed pump train continuously 24/7 (8,760 hours/year). Here is the availability audit calculating both Inherent (<InlineMath math="A_i" />) and Operational (<InlineMath math="A_o" />) availability along with financial risk:
           </p>
 
           <div className="space-y-4 text-xs">

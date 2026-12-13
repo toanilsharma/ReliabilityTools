@@ -1006,11 +1006,11 @@ const MttrCalculator: React.FC = () => {
           How MTTR Governs Plant Availability
         </h2>
         <p>
-          Availability ($A$) represents the probability that a system is up and running when needed. The relationship between MTBF and repair downtime is defined by two availability profiles:
+          Availability (<InlineMath math="A" />) represents the probability that a system is up and running when needed. The relationship between MTBF and repair downtime is defined by two availability profiles:
         </p>
         <div className="grid md:grid-cols-2 gap-6 my-6">
           <div className="p-5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl">
-            <h4 className="font-bold text-slate-800 dark:text-white mb-2">Inherent Availability ($A_i$)</h4>
+            <h4 className="font-bold text-slate-800 dark:text-white mb-2">Inherent Availability (<InlineMath math="A_i" />)</h4>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Assumes ideal logistical environments (only active repair time is counted). Governed strictly by design parameters:
             </p>
@@ -1020,7 +1020,7 @@ const MttrCalculator: React.FC = () => {
           </div>
 
           <div className="p-5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl">
-            <h4 className="font-bold text-slate-800 dark:text-white mb-2">Operational Availability ($A_o$)</h4>
+            <h4 className="font-bold text-slate-800 dark:text-white mb-2">Operational Availability (<InlineMath math="A_o" />)</h4>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Calculates real-world performance, including spares delivery bottlenecks and travel times:
             </p>
@@ -1157,4 +1157,4 @@ const MttrCalculator: React.FC = () => {
   );
 };
 
-export default MttrCalculator;
+export default MttrCalculator;

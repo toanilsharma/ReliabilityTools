@@ -66,7 +66,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.5,
     changefreq: 'monthly',
     schemaTypes: ['AboutPage', 'BreadcrumbList'],
-    titleTemplate: 'About Us - Industrial Reliability Experts | Reliability Tools',
+    titleTemplate: 'About Anil Sharma & Reliability Tools | ReliabilityTools',
     descriptionTemplate: 'Learn about Reliability Tools, built by industrial reliability experts to provide accessible, high-precision engineering calculators.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -94,7 +94,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.7,
     changefreq: 'monthly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering Templates & Files | Reliability Tools',
+    titleTemplate: 'Free Reliability Templates (Excel/CSV) | ReliabilityTools',
     descriptionTemplate: 'Download free reliability engineering templates, Excel spreadsheets, whitepapers, and asset maintenance planning files.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -122,7 +122,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.7,
     changefreq: 'monthly',
     schemaTypes: ['DefinedTermSet', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering Terminology Glossary | Reliability Tools',
+    titleTemplate: 'Reliability Engineering Glossary & Terms | ReliabilityTools',
     descriptionTemplate: 'Searchable glossary of 50+ industrial reliability engineering terms, formulas, failure distributions, and maintenance definitions.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -150,7 +150,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['EducationalWebPage', 'BreadcrumbList'],
-    titleTemplate: 'Free Reliability Engineering Teaching Resources | Reliability Tools',
+    titleTemplate: 'University Reliability Teaching Kit | ReliabilityTools',
     descriptionTemplate: 'Free university syllabus integration guide, downloadable formula cheat sheets, and LMS Canvas/Blackboard embed snippets for engineering educators.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -225,7 +225,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Weibull Analysis Calculator (2-Parameter) | Reliability Tools',
+    titleTemplate: 'Weibull Analysis Calculator (IEC 61649) | ReliabilityTools',
     descriptionTemplate: 'Free 2-parameter Weibull distribution analysis tool. Estimate shape (β) and scale (η) parameters with median rank regression.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -270,7 +270,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'MTTR Calculator & Maintainability Analysis | Reliability Tools',
+    titleTemplate: 'MTTR & Maintainability (IEC 60706) | ReliabilityTools',
     descriptionTemplate: 'Calculate Mean Time to Repair (MTTR), repair rate (μ), and maintainability probability M(t) with international benchmarks.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -300,7 +300,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Spare Parts Provisioning Calculator (Poisson) | Reliability Tools',
+    titleTemplate: 'Poisson Spares Calculator (ISO 14224) | ReliabilityTools',
     descriptionTemplate: 'Optimize critical spare parts stock levels using Poisson demand modeling, lead time, and targeted service levels.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -330,7 +330,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Overall Equipment Effectiveness (OEE) Calculator | Reliability Tools',
+    titleTemplate: 'OEE Calculator & Six Big Losses (SEMI E10)',
     descriptionTemplate: 'Calculate OEE, Availability, Performance, and Quality rates with Six Big Losses breakdown and world-class manufacturing targets.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -345,7 +345,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Demonstration Test (RDT) Planner | Reliability Tools',
+    titleTemplate: 'Reliability Test Planner (IEC 61124) | ReliabilityTools',
     descriptionTemplate: 'Plan zero-failure and failure-terminated reliability demonstration tests using binomial and Chi-Square distribution statistics.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -375,7 +375,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Units & Failure Rates Converter | Reliability Tools',
+    titleTemplate: 'MTBF & FITs Unit Converter | ReliabilityTools',
     descriptionTemplate: 'Convert between FIT (Failures in Time), failure rate (λ), MTBF (hours, years), and probability of failure instantaneously.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -390,7 +390,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Optimal Component Replacement Age Calculator | Reliability Tools',
+    titleTemplate: 'Optimal Component Replacement Age Calculator',
     descriptionTemplate: 'Calculate the exact economic replacement age that balances preventive overhaul costs against emergency failure downtime.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -405,7 +405,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Economic Order Quantity (EOQ) Spares Tool | Reliability Tools',
+    titleTemplate: 'EOQ Spare Parts Calculator | ReliabilityTools',
     descriptionTemplate: 'Determine optimal order size and reorder point (ROP) for spare parts to minimize total ordering and inventory holding costs.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -420,7 +420,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Safety Integrity Level (SIL) Verification Tool | Reliability Tools',
+    titleTemplate: 'SIL Verification PFDavg Calculator (IEC 61508)',
     descriptionTemplate: 'IEC 61508 / 61511 compliance: calculate Average Probability of Failure on Demand (PFDavg) and verify SIL 1 through SIL 4 targets.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -450,7 +450,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'MTBF Confidence Interval Calculator (Chi-Square) | Reliability Tools',
+    titleTemplate: 'MTBF Confidence Bounds (Chi-Square / IEC 60605)',
     descriptionTemplate: 'Calculate two-sided and one-sided statistical lower and upper confidence bounds for MTBF using Chi-Square distribution tables.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -495,7 +495,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'System Reliability Validator & Model Checker | Reliability Tools',
+    titleTemplate: 'System Reliability Validator & Model Checker',
     descriptionTemplate: 'Verify mathematical consistency of complex reliability models, failure rates, repair times, and availability predictions.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -540,7 +540,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Markov Chain Reliability & State Modeling | Reliability Tools',
+    titleTemplate: 'Markov Chain Reliability Calculator (IEC 61165)',
     descriptionTemplate: 'Model multi-state degradable systems with constant transition rates. Compute steady-state availability and state probabilities.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -555,7 +555,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Duane & Crow-AMSAA Reliability Growth Model | Reliability Tools',
+    titleTemplate: 'Crow-AMSAA Reliability Growth (IEC 61164)',
     descriptionTemplate: 'Track reliability improvements during testing phases. Fit Duane and Crow-AMSAA non-homogeneous Poisson process (NHPP) models.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -600,7 +600,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Industrial Gearbox Reliability & Life Calculator | Reliability Tools',
+    titleTemplate: 'Gearbox Reliability Calculator (AGMA 6013)',
     descriptionTemplate: 'AGMA safety factor verification: calculate contact stress, bending endurance limits, and predicted gear set service life.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -615,7 +615,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Lubricant Remaining Useful Life Optimizer | Reliability Tools',
+    titleTemplate: 'Lubricant Remaining Life Calculator | ReliabilityTools',
     descriptionTemplate: 'Estimate remaining useful lubricant life using Arrhenius temperature scaling, ISO 4406 cleanliness codes, and moisture levels.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -645,7 +645,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Bearing L10 & ISO 281 Rating Life Calculator | Reliability Tools',
+    titleTemplate: 'Bearing L10 Life Calculator (ISO 281) | ReliabilityTools',
     descriptionTemplate: 'Calculate L10 bearing fatigue life in hours and revolutions with ISO 281 lubrication viscosity and contamination adjustment factors.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -660,7 +660,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Vibration Severity Checker (ISO 10816 / 20816) | Reliability Tools',
+    titleTemplate: 'Vibration Severity Checker (ISO 20816) | ReliabilityTools',
     descriptionTemplate: 'Assess machine vibration velocity against ISO 10816 / 20816 vibration severity zones A (Good), B (Acceptable), C (Alert), and D (Danger).',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -705,7 +705,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Allocation Calculator (AGREE / ARINC) | Reliability Tools',
+    titleTemplate: 'Reliability Allocation (AGREE / ARINC / MIL-HDBK)',
     descriptionTemplate: 'Allocate overall system reliability targets down to sub-systems using AGREE, ARINC, and equal allocation engineering methods.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -720,7 +720,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Statistical Process Control (SPC) X-bar & R Chart | Reliability Tools',
+    titleTemplate: 'SPC X-bar R Chart & Cpk Calculator (ISO 22514)',
     descriptionTemplate: 'Generate X-bar and R control charts with Nelson run rules and Cp/Cpk capability index calculations for quality control.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -735,7 +735,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList'],
-    titleTemplate: 'Reliability-Centered Maintenance (RCM) Decision Tree | Reliability Tools',
+    titleTemplate: 'RCM Decision Tree Wizard (SAE JA1011 / JA1012)',
     descriptionTemplate: 'Navigate the JA1011 RCM logic decision diagram to assign failure modes to predictive, preventive, or run-to-failure strategies.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -780,7 +780,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: "Miner's Rule Fatigue Calculator – Free Online | Reliability Tools",
+    titleTemplate: "Miner's Rule Fatigue Calculator | ReliabilityTools",
     descriptionTemplate: 'Calculate cumulative fatigue damage and consumed structural life per ISO 12107 and ASTM E1049 using Palmgren-Miner linear damage accumulation cycle sums.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -795,7 +795,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'Error Budget SLO Calculator – Free Online | Reliability Tools',
+    titleTemplate: 'Error Budget & SLO Calculator | ReliabilityTools',
     descriptionTemplate: 'Calculate software reliability error budgets, burn rates, and allowable downtime per ISO 25010 and IEEE 730 site reliability engineering SLO benchmarks.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -810,7 +810,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'API 570 UT Remaining Life Calculator – Free Online | Reliability Tools',
+    titleTemplate: 'API 570 Piping Remaining Life Calculator (ASME)',
     descriptionTemplate: 'Calculate process piping corrosion rates, remaining life, and inspection intervals per API 570 and API 510 ultrasonic wall thickness UT inspection data.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -840,7 +840,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'Parts-Count MTBF Calculator – Free Online | Reliability Tools',
+    titleTemplate: 'Parts-Count MTBF Calculator (MIL-HDBK-217F)',
     descriptionTemplate: 'Predict electronic assembly reliability and failure rates using the MIL-HDBK-217F and Telcordia SR-332 parts-count method for early hardware system design.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -870,7 +870,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'P-F Interval Optimizer Calculator – Free Online | Reliability Tools',
+    titleTemplate: 'P-F Interval Optimizer (SAE JA1011 / ISO 13374)',
     descriptionTemplate: 'Determine optimal condition monitoring inspection frequencies along the P-F interval curve per SAE JA1011, SAE JA1012, and ISO 55000 asset management rules.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -905,7 +905,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'weekly',
     schemaTypes: ['ItemList', 'CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Play Hub – Reliability Engineering Games & Puzzles | Reliability Tools',
+    titleTemplate: 'Play Hub: Reliability Engineering Games | ReliabilityTools',
     descriptionTemplate: 'Master reliability physics, failure distributions, and terminology through daily puzzles, Weibull histogram estimation, and spaced repetition flashcards.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -919,7 +919,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'weekly',
     schemaTypes: ['Game', 'VideoGame', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'Uptime Tycoon – Free Plant Reliability Simulation Game | Reliability Tools',
+    titleTemplate: 'Uptime Tycoon: Plant Reliability Game | ReliabilityTools',
     descriptionTemplate: 'Command a 10-asset manufacturing plant across 24 simulated months. Master Weibull failure physics, solve P-F warnings, and maximize cumulative profit.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -934,7 +934,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'daily',
     schemaTypes: ['Game', 'VideoGame', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'Termle – Daily Reliability Engineering Word Guesser | Reliability Tools',
+    titleTemplate: 'Termle: Daily Reliability Word Game | ReliabilityTools',
     descriptionTemplate: 'Test your reliability engineering vocabulary daily. Guess the 4-to-7 letter reliability engineering term in 6 attempts with glossary clues.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -949,7 +949,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Game', 'VideoGame', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'Guess the Beta – Weibull Distribution Estimation Game | Reliability Tools',
+    titleTemplate: 'Guess the Beta: Weibull Distribution Game',
     descriptionTemplate: 'Estimate Weibull shape (β) and scale (η) parameters across 5 rounds of simulated equipment failure histograms with failure physics explanations.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -964,7 +964,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Game', 'VideoGame', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'RCA Detective – Root Cause Failure Investigation Game | Reliability Tools',
+    titleTemplate: 'RCA Detective: Failure Investigation Game',
     descriptionTemplate: 'Solve industrial equipment breakdown mysteries. Inspect SCADA trends, oil lab reports, and fractography to deduce physical and latent root causes.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -979,7 +979,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Game', 'VideoGame', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'Reliability Glossary Flashcards – Spaced Repetition Game | Reliability Tools',
+    titleTemplate: 'Reliability Glossary Flashcards (SM-2) | ReliabilityTools',
     descriptionTemplate: 'Master 50+ industrial reliability engineering terms with SuperMemo SM-2 spaced repetition flashcards and daily study streaks.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -994,7 +994,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.0,
     changefreq: 'weekly',
     schemaTypes: ['WebPage', 'BreadcrumbList'],
-    titleTemplate: 'Play Hub Leaderboard & High Scores (Local) | Reliability Tools',
+    titleTemplate: 'Play Hub Leaderboard & High Scores | ReliabilityTools',
     descriptionTemplate: 'Personal best scores, streaks, and achievements across Termle, Guess the Beta, RCA Detective, and Flashcards.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1013,7 +1013,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering Guides & Articles | Reliability Tools',
+    titleTemplate: 'Reliability Engineering Guides & Tutorials',
     descriptionTemplate: 'Comprehensive reliability engineering guides, tutorials, and case studies on Weibull analysis, MTBF, FMEA, and spare parts.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1055,7 +1055,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'What is MTBF? Complete Calculation Guide & Examples | Reliability Tools',
+    titleTemplate: 'What is MTBF? Formula & Examples (ISO 14224)',
     descriptionTemplate: 'Master Mean Time Between Failures calculation, its impact on maintenance scheduling, and how it differs from MTTF with practical industrial examples.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1070,7 +1070,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'Weibull Analysis Guide: Shape & Scale Parameters | Reliability Tools',
+    titleTemplate: 'Weibull Analysis Guide: Beta & Eta (IEC 61649)',
     descriptionTemplate: 'Learn how to interpret the Weibull shape parameter (β) to distinguish infant mortality, random failures, and wear-out degradation modes.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1085,7 +1085,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'FMEA Step-by-Step Guide with RPN Scoring Tables | Reliability Tools',
+    titleTemplate: 'FMEA Guide: AIAG-VDA AP & RPN Scoring Tables',
     descriptionTemplate: 'Execute a thorough Failure Mode and Effects Analysis. Learn how to score Severity, Occurrence, and Detection with AIAG-VDA risk priority tables.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1100,7 +1100,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'OEE Calculation Guide & Six Big Losses Elimination | Reliability Tools',
+    titleTemplate: 'OEE Guide: Formulas & Six Big Losses (SEMI E10)',
     descriptionTemplate: 'Comprehensive guide to calculating Overall Equipment Effectiveness (OEE) and eliminating the Six Big Losses in industrial manufacturing plants.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1130,7 +1130,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'MTBF vs MTTF vs MTTR: Differences & Formulas | Reliability Tools',
+    titleTemplate: 'MTBF vs MTTF vs MTTR: Formulas & Differences',
     descriptionTemplate: 'Clear comparison of MTBF, MTTF, and MTTR. Understand repairable vs non-repairable asset distinctions with practical engineering formulas.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1145,7 +1145,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'Weibull Analysis Case Study: Spinning Machines | Reliability Tools',
+    titleTemplate: 'Weibull Case Study: Spinning Machines | ReliabilityTools',
     descriptionTemplate: 'Real-world case study applying 2-parameter Weibull distribution analysis to textile spinning machines to prevent bearing race fatigue failures.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1160,7 +1160,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'Duval Triangle DGA Guide: Interpreting Transformer Gases | Reliability Tools',
+    titleTemplate: 'Duval Triangle DGA Guide (IEC 60599 / IEEE C57.104)',
     descriptionTemplate: 'Master IEC 60599 and IEEE C57.104 Duval Triangle 1 dissolved gas analysis (DGA) to classify transformer thermal, arcing, and discharge faults.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1175,7 +1175,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'Layer of Protection Analysis (LOPA) Guide | Reliability Tools',
+    titleTemplate: 'LOPA & SIL Determination Guide (IEC 61511)',
     descriptionTemplate: 'Learn how to perform semi-quantitative LOPA risk assessments and allocate target SIL levels per IEC 61511 and CCPS functional safety rules.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1190,7 +1190,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: "Palmgren-Miner's Rule Cumulative Fatigue Guide | Reliability Tools",
+    titleTemplate: "Palmgren-Miner's Rule Fatigue Guide | ReliabilityTools",
     descriptionTemplate: 'A complete guide to cumulative fatigue damage, S-N curve cycle summation, and remaining structural life calculations per ISO 12107 and ASTM E1049.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1220,7 +1220,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'API 570 Piping Inspection & UT Thickness Guide | Reliability Tools',
+    titleTemplate: 'API 570 Piping Inspection & UT Guide (ASME B31.3)',
     descriptionTemplate: 'Learn how to calculate process piping corrosion rates, remaining life, and half-life inspection intervals using ultrasonic thickness data per API 570.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1250,7 +1250,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'MIL-HDBK-217F Parts-Count Reliability Guide | Reliability Tools',
+    titleTemplate: 'MIL-HDBK-217F Parts-Count Guide | ReliabilityTools',
     descriptionTemplate: 'Predict electronic hardware failure rates, FITs, and MTBF using MIL-HDBK-217F and Telcordia SR-332 parts-count reliability models.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1266,7 +1266,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
     titleTemplate: 'IEEE 762 & NERC GADS EAF and EFOR Guide | Reliability Tools',
-    descriptionTemplate: 'Master power generation utility availability metrics: Equivalent Availability Factor (EAF), Equivalent Forced Outage Rate (EFOR), and derated hours per IEEE 762.',
+    descriptionTemplate: 'Master power plant availability metrics: Equivalent Availability Factor (EAF), Equivalent Forced Outage Rate (EFOR), and derated hours per IEEE 762.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Learning Center', path: '/learning/' },
@@ -1295,7 +1295,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'BreadcrumbList'],
-    titleTemplate: 'Critical Path Method (CPM) Turnaround Guide | Reliability Tools',
+    titleTemplate: 'CPM Plant Turnaround Guide (ISO 21500) | ReliabilityTools',
     descriptionTemplate: 'Optimize shutdown schedule logic, calculate total float, and identify critical path bottlenecks for plant turnarounds per ISO 21500 and PMI PMBOK.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1310,7 +1310,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'weekly',
     schemaTypes: ['Article', 'FAQPage', 'BreadcrumbList'],
-    titleTemplate: 'What is Reliability Engineering? Standards & Formulas | Reliability Tools',
+    titleTemplate: 'What is Reliability Engineering? Standards & Formulas',
     descriptionTemplate: 'Master reliability engineering: definition under IEC 60050-192 and ISO 14224, exponential & Weibull formulas, and 5-step equipment reliability calculation.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1329,7 +1329,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Industry-Specific Reliability Engineering Tools | Reliability Tools',
+    titleTemplate: 'Industry Reliability Suites | ReliabilityTools',
     descriptionTemplate: 'Explore targeted maintenance calculators and reliability tools tailored for Cement, Steel, Automotive, Pharma, FMCG, and Power Generation.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1343,7 +1343,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering for Cement & Building Materials | Reliability Tools',
+    titleTemplate: 'Cement & Kiln Reliability Tools | ReliabilityTools',
     descriptionTemplate: 'Calculators and maintenance tools for cement plants: L10 bearing life, clinker dust abrasion, kiln downtime cost, and gearbox reliability.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1358,7 +1358,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering for Steel & Primary Metals | Reliability Tools',
+    titleTemplate: 'Steel & Primary Metals Reliability | ReliabilityTools',
     descriptionTemplate: 'Calculators for steel plants: continuous caster bearing fatigue, hot strip mill downtime cost, hydraulic contamination, and OEE.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1373,7 +1373,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering for Automotive OEMs | Reliability Tools',
+    titleTemplate: 'Automotive OEM Reliability & FMEA | ReliabilityTools',
     descriptionTemplate: 'Automotive manufacturing tools: IATF 16949 FMEA worksheets, body shop line OEE, robotic cell MTTR, and downtime cost optimization.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1388,7 +1388,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering for Pharmaceuticals & Life Sciences | Reliability Tools',
+    titleTemplate: 'Pharma & Life Sciences Reliability | ReliabilityTools',
     descriptionTemplate: 'Pharma manufacturing tools: 21 CFR compliance, SIL verification, cleanroom HVAC uptime, lyophilizer PM scheduling, and FMEA.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1403,7 +1403,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering for FMCG Packaging | Reliability Tools',
+    titleTemplate: 'FMCG Packaging OEE & Reliability | ReliabilityTools',
     descriptionTemplate: 'FMCG packaging line tools: micro-stoppage OEE, MRO spares EOQ, changeover setup downtime, and optimal component replacement.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1418,7 +1418,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering for Power Generation & Utilities | Reliability Tools',
+    titleTemplate: 'Power Generation Reliability (IEEE 762) | ReliabilityTools',
     descriptionTemplate: 'Power generation tools: base-load grid availability, IEC 61511 SIL verification, turbine bearing L10 life, and K-out-of-N redundancy.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1437,7 +1437,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'weekly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList'],
-    titleTemplate: 'Industrial Reliability Engineering Solutions | Reliability Tools',
+    titleTemplate: 'Industrial Reliability Solutions | ReliabilityTools',
     descriptionTemplate: 'Explore comprehensive reliability solution workflows: Maintenance Optimization, Functional Safety (SIL), Manufacturing OEE, and Statistical Life Data Modeling.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1451,7 +1451,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'weekly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList', 'ItemList'],
-    titleTemplate: 'Plant Maintenance & Asset Availability Solutions | Reliability Tools',
+    titleTemplate: 'Plant Maintenance & Availability Suite | ReliabilityTools',
     descriptionTemplate: 'Master industrial maintenance scheduling, MTBF, MTTR, availability modeling, and spare part optimization per ISO 14224 and SMRP standards.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1466,7 +1466,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'weekly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList', 'ItemList'],
-    titleTemplate: 'Functional Safety & Process Risk Solutions (SIL / IEC 61508) | Reliability Tools',
+    titleTemplate: 'Functional Safety & SIL Suite (IEC 61508 / 61511)',
     descriptionTemplate: 'Verify Safety Integrity Levels (SIL), calculate PFDavg, perform LOPA and Fault Tree Analysis compliant with IEC 61508, IEC 61511, and API 570.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1481,7 +1481,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'weekly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList', 'ItemList'],
-    titleTemplate: 'Manufacturing OEE & Downtime Reduction Solutions | Reliability Tools',
+    titleTemplate: 'Manufacturing OEE & Downtime Suite | ReliabilityTools',
     descriptionTemplate: 'Eliminate production bottlenecks, quantify breakdown financial costs, and optimize Overall Equipment Effectiveness (OEE) per JIPM and ISO 22400.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1496,7 +1496,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.9,
     changefreq: 'weekly',
     schemaTypes: ['CollectionPage', 'BreadcrumbList', 'ItemList'],
-    titleTemplate: 'Statistical Life Data Analysis & Weibull Modeling Solutions | Reliability Tools',
+    titleTemplate: 'Life Data & Weibull Analysis Suite (IEC 61649)',
     descriptionTemplate: 'Perform Weibull 2P/3P regression, calculate MTBF confidence intervals, and model complex system reliability block diagrams per IEC 61649.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1515,7 +1515,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.5,
     changefreq: 'monthly',
     schemaTypes: ['Quiz', 'BreadcrumbList', 'FAQPage'],
-    titleTemplate: 'Reliability Engineer Mock Exam & Certification Quiz | Reliability Tools',
+    titleTemplate: 'Reliability Skill Test: CRE & CMRP Mock Exam',
     descriptionTemplate: 'Test your reliability engineering knowledge across Weibull analysis, MTBF calculations, FMEA, RBD, and maintenance strategy.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1529,7 +1529,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.0,
     changefreq: 'monthly',
     schemaTypes: ['Quiz', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering Mock Exam in Progress | Reliability Tools',
+    titleTemplate: 'Reliability Engineering Skill Test in Progress',
     descriptionTemplate: 'Take the interactive 20-question reliability engineering certification quiz and evaluate your diagnostic competence.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1544,7 +1544,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.0,
     changefreq: 'monthly',
     schemaTypes: ['Quiz', 'BreadcrumbList'],
-    titleTemplate: 'Reliability Engineering Mock Exam Results Scorecard | Reliability Tools',
+    titleTemplate: 'Reliability Skill Test Scorecard | ReliabilityTools',
     descriptionTemplate: 'View your reliability engineering quiz score, detailed answers breakdown, and personalized learning recommendations.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1612,7 +1612,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['ItemList', 'CollectionPage'],
-    titleTemplate: 'Industrial Failure Museum – Forensic Case Studies | Reliability Tools',
+    titleTemplate: 'Industrial Failure Museum | ReliabilityTools',
     descriptionTemplate: 'Explore forensic engineering case studies of historic industrial catastrophes, root causes, standards violated, and reliability lessons learned.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1626,8 +1626,8 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Space Shuttle Challenger STS-51-L Case Study | Reliability Tools',
-    descriptionTemplate: 'Forensic engineering investigation of the 1986 Space Shuttle Challenger SRB O-ring blow-by disaster, low-temperature elastomer glass transition, and NASA safety culture.',
+    titleTemplate: 'Space Shuttle Challenger STS-51-L Case Study',
+    descriptionTemplate: 'Forensic analysis of the 1986 Challenger SRB O-ring blow-by failure, low-temperature elastomer glass transition, and NASA safety culture.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Failure Museum', path: '/failure-museum/' },
@@ -1641,7 +1641,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Chernobyl Unit 4 Nuclear Disaster Case Study | Reliability Tools',
+    titleTemplate: 'Chernobyl Unit 4 Nuclear Case Study | ReliabilityTools',
     descriptionTemplate: 'Technical analysis of the 1986 Chernobyl Unit 4 disaster, positive void coefficient, RBMK control rod graphite displacer defects, and thermal steam explosion.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1656,8 +1656,8 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Deepwater Horizon Well Blowout Case Study | Reliability Tools',
-    descriptionTemplate: 'Forensic review of the 2010 Deepwater Horizon Macondo blowout, subsea blind shear ram drill pipe buckling, primary cement seal failure, and API 53 barrier integrity.',
+    titleTemplate: 'Deepwater Horizon Blowout Case Study | ReliabilityTools',
+    descriptionTemplate: 'Forensic review of the 2010 Deepwater Horizon blowout, blind shear ram buckling, primary cement seal failure, and API 53 barrier integrity.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Failure Museum', path: '/failure-museum/' },
@@ -1671,8 +1671,8 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'BP Texas City Refinery Explosion Case Study | Reliability Tools',
-    descriptionTemplate: 'Engineering root cause analysis of the 2005 BP Texas City raffinate splitter overfill, level transmitter false readings, atmospheric blowdown stack, and API 521.',
+    titleTemplate: 'BP Texas City Refinery Case Study | ReliabilityTools',
+    descriptionTemplate: 'Root cause analysis of the 2005 BP Texas City raffinate splitter overfill, false level readings, blowdown stack design, and API 521.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Failure Museum', path: '/failure-museum/' },
@@ -1686,8 +1686,8 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Hyatt Regency Walkway Collapse Case Study | Reliability Tools',
-    descriptionTemplate: 'Forensic structural analysis of the 1981 Kansas City Hyatt Regency walkway collapse, connection detail redesign doubling shear load on box beams, and AISC codes.',
+    titleTemplate: 'Hyatt Regency Walkway Collapse Case Study',
+    descriptionTemplate: 'Forensic structural analysis of the 1981 Hyatt Regency walkway collapse, box-beam hanger redesign doubling shear load, and AISC codes.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Failure Museum', path: '/failure-museum/' },
@@ -1701,8 +1701,8 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Bhopal Union Carbide Gas Tragedy Case Study | Reliability Tools',
-    descriptionTemplate: 'Process safety analysis of the 1984 Bhopal Methyl Isocyanate release, runaway exothermic trimerization, decommissioned chillers, and CCPS inherently safer design.',
+    titleTemplate: 'Bhopal Gas Tragedy Process Safety Case Study',
+    descriptionTemplate: 'Process safety analysis of the 1984 Bhopal MIC release, runaway trimerization, decommissioned chillers, and CCPS inherently safer design.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Failure Museum', path: '/failure-museum/' },
@@ -1716,7 +1716,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Aloha Airlines Flight 243 Decompression Case Study | Reliability Tools',
+    titleTemplate: 'Aloha Airlines Flight 243 Fatigue Case Study',
     descriptionTemplate: 'Investigation of Aloha Airlines Flight 243 explosive decompression, multi-site fatigue cracking (MSD), lap joint epoxy disbonding, and FAA damage tolerance.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1731,7 +1731,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Piper Alpha Offshore Platform Disaster Case Study | Reliability Tools',
+    titleTemplate: 'Piper Alpha Offshore Disaster Case Study',
     descriptionTemplate: 'Safety investigation of the 1988 North Sea Piper Alpha platform disaster, condensate pump safety valve removal, permit-to-work failures, and firewall collapse.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1746,8 +1746,8 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Fukushima Daiichi Station Blackout Case Study | Reliability Tools',
-    descriptionTemplate: 'Nuclear engineering analysis of the 2011 Fukushima Daiichi total station blackout (SBO), seawall overtopping, emergency diesel flooding, and hydrogen explosions.',
+    titleTemplate: 'Fukushima Daiichi Station Blackout Case Study',
+    descriptionTemplate: 'Nuclear safety analysis of the 2011 Fukushima Daiichi station blackout (SBO), seawall overtopping, diesel flooding, and hydrogen explosions.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Failure Museum', path: '/failure-museum/' },
@@ -1761,7 +1761,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Flixborough Chemical Plant Explosion Case Study | Reliability Tools',
+    titleTemplate: 'Flixborough Chemical Explosion Case Study',
     descriptionTemplate: 'Forensic investigation of the 1974 Flixborough Nypro disaster, temporary 20-inch bellows bypass pipe installation without calculations, squirm shear, and MOC.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1776,7 +1776,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Point Pleasant Silver Bridge Collapse Case Study | Reliability Tools',
+    titleTemplate: 'Silver Bridge Fracture Collapse Case Study',
     descriptionTemplate: 'Metallurgical failure analysis of the 1967 Point Pleasant Silver Bridge collapse, non-redundant eyebar stress-corrosion cracking, cleavage fracture, and NBIS.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1791,7 +1791,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Ariane 5 Flight 501 Software Overflow Case Study | Reliability Tools',
+    titleTemplate: 'Ariane 5 Flight 501 Overflow Case Study',
     descriptionTemplate: 'Software reliability review of the 1996 Ariane 501 launch failure, 64-bit to 16-bit integer conversion overflow in inertial reference system (SRI), and DO-178B.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1806,8 +1806,8 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: '2003 Northeast Blackout Cascading Grid Trip Case Study | Reliability Tools',
-    descriptionTemplate: 'Grid reliability analysis of the 2003 Northeast blackout, energy management software alarm race condition freeze, transmission line thermal tree contact, and NERC.',
+    titleTemplate: '2003 Northeast Blackout Grid Case Study',
+    descriptionTemplate: 'Grid reliability analysis of the 2003 Northeast blackout, EMS alarm race-condition freeze, transmission line sag, and NERC standards.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Failure Museum', path: '/failure-museum/' },
@@ -1821,7 +1821,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Article'],
-    titleTemplate: 'Buncefield Oil Storage Terminal Explosion Case Study | Reliability Tools',
+    titleTemplate: 'Buncefield Oil Terminal Explosion Case Study',
     descriptionTemplate: 'Forensic analysis of the 2005 Buncefield oil storage tank overfill, jammed servo gauge, high-level switch test pin defeat, vapor cloud explosion, and API 2350.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1836,7 +1836,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'weekly',
     schemaTypes: ['Event', 'CollectionPage'],
-    titleTemplate: 'Reliability Engineering Events & Conferences | Reliability Tools',
+    titleTemplate: 'Reliability Engineering Events & Conferences',
     descriptionTemplate: 'Global industrial reliability conferences, RAMS symposiums, SMRP expos, and free condition monitoring webinars with complimentary virtual access.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -1865,7 +1865,7 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
     sitemapPriority: 0.8,
     changefreq: 'monthly',
     schemaTypes: ['Dataset'],
-    titleTemplate: 'Industrial Reliability Benchmarks & Quartiles | Reliability Tools',
+    titleTemplate: 'Industrial Reliability Benchmarks & Quartiles',
     descriptionTemplate: 'Empirical maintenance and equipment reliability quartile benchmarks across 7 manufacturing sectors covering availability, MTBF, MTTR, and cost as % RAV.',
     breadcrumbs: [
       { name: 'Home', path: '/' },

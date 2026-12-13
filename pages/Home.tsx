@@ -187,16 +187,11 @@ const Home: React.FC = () => {
       "price": "0",
       "priceCurrency": "USD"
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "ratingCount": "1250",
-      "bestRating": "5",
-      "worstRating": "1"
-    },
     "author": {
       "@type": "Person",
-      "name": "Anil Sharma"
+      "name": "Anil Sharma",
+      "url": "https://www.linkedin.com/in/toanilsharma/",
+      "sameAs": ["https://www.linkedin.com/in/toanilsharma/"]
     }
   };
 
@@ -216,7 +211,7 @@ const Home: React.FC = () => {
   return (
     <div className="space-y-24 pb-12">
       <SEO
-        title="Free Reliability Engineering Tools | MTBF Calculator & Weibull Analysis"
+        title="Reliability Engineering Calculators | MTBF, Weibull & SIL"
         description={`Access ${TOOLS.length} free tools for engineers and students with no signup. Perform MTBF calculator runs, Weibull analysis, FMEA, OEE, and system reliability modeling.`}
         keywords="free MTBF calculator, Weibull analysis tool India, reliability engineering tools, FMEA calculator, OEE calculator, availability calculator, predictive maintenance, engineering interview preparation, reliability exam preparation"
         canonicalUrl="https://reliabilitytools.co.in/"

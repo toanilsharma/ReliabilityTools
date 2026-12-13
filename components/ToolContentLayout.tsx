@@ -91,8 +91,14 @@ const ToolContentLayout: React.FC<ToolContentLayoutProps> = ({
                 <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-6 leading-tight">
                     {title}
                 </h1>
-                <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+                <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
                     {description}
+                </p>
+                <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-6">
+                    Standards Verified &middot; Last Updated: Dec 2026 &middot; Author:{' '}
+                    <Link to="/about/" className="text-cyan-600 dark:text-cyan-400 hover:underline font-semibold">
+                        Anil Sharma
+                    </Link>
                 </p>
                 <div className="flex flex-wrap justify-center gap-3 sm:gap-4 no-print">
                     <button
