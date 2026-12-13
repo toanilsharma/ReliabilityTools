@@ -675,7 +675,22 @@ function generateStaticHtml(route, templateHtml) {
   }
 
   // 7. Inject Semantic Content into <noscript> and #root
-  if (route !== '/') {
+  if (route === '/') {
+    const rootLandingHtml = `
+      <div class="landing-shell-container" style="max-width:1100px;margin:1.5rem auto;padding:2rem;font-family:'Inter',system-ui,-apple-system,sans-serif;">
+        <h1>Analyze Failures, Quantify Risk, and Engineer Uptime with Precision</h1>
+        <p>${escapeHtml(seo.description)}</p>
+      </div>
+    `;
+    const rootShell = `
+  <div id="root">
+    <div class="initial-loader" style="display:none;" aria-hidden="true"></div>
+    ${rootLandingHtml}
+  </div>\n\n  `;
+    html = html.replace(/<div id="root">[\s\S]*?(?=\s*<noscript>)/i, rootShell);
+    const semanticNoscript = `<noscript><p style="max-width:1100px;margin:1rem auto;padding:1rem;font-family:system-ui,sans-serif;color:#475569;">JavaScript is required for interactive calculations; summary information is displayed above.</p></noscript>`;
+    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, semanticNoscript);
+  } else {
     const breadcrumbHtml = `
       <nav aria-label="Breadcrumb" style="font-size: 0.875rem; color: #64748b; margin-bottom: 1.5rem;">
         ${breadcrumbItems.map((c, idx) => {

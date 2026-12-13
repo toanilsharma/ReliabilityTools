@@ -2,7 +2,7 @@
 
 > Canonical Base URL: https://reliabilitytools.co.in
 > Total Indexable Resources: 118
-> Last Generated: 2026-12-12
+> Last Generated: 2026-12-13
 > Author / Maintainer: Anil Sharma (Reliability & Asset Management Engineer)
 
 This file provides the complete, canonical URL directory for all calculators, engineering solution hubs, technical articles, industry guides, failure forensics dossiers, and interactive simulators on ReliabilityTools.co.in. All tool URLs end with a trailing slash `/` and are pre-rendered as static HTML.

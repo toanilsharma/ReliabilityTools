@@ -10,6 +10,7 @@
     "build": "node scripts/seo-audit.js && vite build",
     "sitemap": "node scripts/generate-sitemap.js",
     "postbuild": "node scripts/generate-sitemap.js && node scripts/generate-llms-full.js && node scripts/prerender.js",
+    "indexnow": "node scripts/submit-indexnow.js",
     "preview": "vite preview",
     "test": "vitest"
   },

@@ -172,9 +172,9 @@ const Quiz: React.FC = () => {
               <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-0.5">
                 Question {currentIndex + 1} of {questions.length}
               </p>
-              <h2 className="text-base md:text-lg font-black text-slate-800 dark:text-slate-200 leading-none">
+              <h1 className="text-base md:text-lg font-black text-slate-800 dark:text-slate-200 leading-none">
                 {currentQ.difficulty === 'easy' ? 'Level 1: Essential' : currentQ.difficulty === 'difficult' ? 'Level 2: Advanced' : 'Level 3: Expert'}
-              </h2>
+              </h1>
             </div>
             <div className="text-right">
               <div className={`flex items-center justify-end gap-1 text-lg md:text-xl font-black tabular-nums leading-none transition-colors ${isTimeCritical && !isAnswered ? 'text-red-600 dark:text-red-500 animate-pulse' : 'text-slate-900 dark:text-white'}`}>
