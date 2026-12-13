@@ -4,8 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Prevent dark-mode CLS flash (Core Web Vitals: CLS fix) -->
+  <!-- Prevent dark-mode CLS flash & mark JS-enabled immediately before first paint -->
   <meta name="color-scheme" content="light dark" />
+  <script>document.documentElement.classList.add('js-enabled');</script>
   <title>Reliability Engineering Calculators | MTBF, Weibull &amp; SIL</title>
   <meta name="description"
     content="Access 47 free tools for engineers and students with no signup. Perform MTBF calculator runs, Weibull analysis, FMEA, OEE, and system reliability modeling." />
@@ -203,6 +204,23 @@
 
     .skip-to-main:focus {
       top: 0;
+    }
+
+    /* Keep prerendered SEO/GEO shell readable to non-JS crawlers, hidden in JS browsers to prevent raw HTML flash */
+    html.js-enabled .landing-shell-container {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    html:not(.js-enabled) .initial-loader {
+      display: none !important;
     }
 
     /* Instant-paint spinner */

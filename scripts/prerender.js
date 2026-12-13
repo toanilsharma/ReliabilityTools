@@ -1079,7 +1079,10 @@ function generateStaticHtml(route, templateHtml) {
     `;
     const rootShell = `
   <div id="root">
-    <div class="initial-loader" style="display:none;" aria-hidden="true"></div>
+    <div class="initial-loader" aria-label="Loading application">
+      <div class="initial-spinner"></div>
+      <p style="margin-top:12px;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#0891b2;font-family:Inter,system-ui,sans-serif;">ReliabilityTools</p>
+    </div>
     ${rootLandingHtml}
   </div>\n\n  `;
     html = html.replace(/<div id="root">[\s\S]*?(?=\s*<noscript>)/i, rootShell);
@@ -1125,7 +1128,10 @@ function generateStaticHtml(route, templateHtml) {
     // React replaces #root cleanly via createRoot upon client mount with zero hydration mismatch.
     const rootShell = `
   <div id="root">
-    <div class="initial-loader" style="display:none;" aria-hidden="true"></div>
+    <div class="initial-loader" aria-label="Loading application">
+      <div class="initial-spinner"></div>
+      <p style="margin-top:12px;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#0891b2;font-family:Inter,system-ui,sans-serif;">ReliabilityTools</p>
+    </div>
     ${fullLandingHtml}
   </div>\n\n  `;
     html = html.replace(/<div id="root">[\s\S]*?(?=\s*<noscript>)/i, rootShell);
