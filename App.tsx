@@ -90,6 +90,10 @@ const SkillTestLanding = lazy(() => import('./pages/SkillTest/Landing'));
 const SkillTestQuiz = lazy(() => import('./pages/SkillTest/Quiz'));
 const SkillTestResults = lazy(() => import('./pages/SkillTest/Results'));
 
+// Monthly Challenge & Hall of Fame
+const MonthlyChallenge = lazy(() => import('./pages/Challenge/MonthlyChallenge'));
+const HallOfFame = lazy(() => import('./pages/Challenge/HallOfFame'));
+
 // Play Hub & Games
 const PlayHub = lazy(() => import('./pages/Play/PlayHub'));
 const Termle = lazy(() => import('./pages/Play/Termle'));
@@ -215,6 +219,10 @@ const App: React.FC = () => {
               <Route path="skill-test" element={<SkillTestLanding />} />
               <Route path="skill-test/quiz" element={<SkillTestQuiz />} />
               <Route path="skill-test/results" element={<SkillTestResults />} />
+
+              {/* Monthly Challenge & Hall of Fame */}
+              <Route path="challenge" element={<MonthlyChallenge />} />
+              <Route path="hall-of-fame" element={<HallOfFame />} />
 
               {/* Community & Data Surfaces */}
               <Route path="failure-museum" element={<FailureMuseumHub />} />

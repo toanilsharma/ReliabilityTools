@@ -219,6 +219,15 @@ const Layout: React.FC = () => {
                 <Link to="/about/" className="hover:text-cyan-600 dark:hover:text-cyan-400 px-2.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap">About</Link>
               </div>
 
+              {/* Monthly Challenge CTA */}
+              <Link
+                to="/challenge/"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap shrink-0"
+              >
+                <span>Monthly Challenge</span>
+                <span className="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-mono font-extrabold tracking-tight">Dec &apos;26</span>
+              </Link>
+
               {/* Search Toggle */}
               <button
                 onClick={() => setIsSearchOpen(true)}
@@ -273,6 +282,15 @@ const Layout: React.FC = () => {
           <nav aria-label="Mobile navigation" className="md:hidden bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 shadow-lg max-h-[80vh] overflow-y-auto custom-scrollbar">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
               <Link to="/" onClick={closeMenu} className="block px-3 py-2 rounded-md text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-cyan-600 dark:hover:text-white">Home</Link>
+              <Link
+                to="/challenge/"
+                onClick={closeMenu}
+                className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-sm font-bold shadow-sm my-1"
+              >
+                <span>Monthly Challenge</span>
+                <span className="px-2 py-0.5 rounded bg-white/20 text-[11px] font-mono font-extrabold">Dec &apos;26</span>
+              </Link>
+              <Link to="/hall-of-fame/" onClick={closeMenu} className="block px-3 py-2 rounded-md text-base font-medium text-cyan-700 dark:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-700">Hall of Fame &amp; Results</Link>
 
               <div className="px-3 py-2 font-medium text-slate-500 dark:text-slate-400">Tools</div>
               {TOOLS.map((tool) => (

@@ -1,8 +1,8 @@
 # ReliabilityTools.co.in — Complete Machine-Readable Catalog (llms-full.txt)
 
 > Canonical Base URL: https://reliabilitytools.co.in
-> Total Indexable Resources: 118
-> Last Generated: 2026-12-13
+> Total Indexable Resources: 120
+> Last Generated: 2026-12-14
 > Author / Maintainer: Anil Sharma (Reliability & Asset Management Engineer)
 
 This file provides the complete, canonical URL directory for all calculators, engineering solution hubs, technical articles, industry guides, failure forensics dossiers, and interactive simulators on ReliabilityTools.co.in. All tool URLs end with a trailing slash `/` and are pre-rendered as static HTML.
@@ -152,8 +152,10 @@ This file provides the complete, canonical URL directory for all calculators, en
 
 ---
 
-## Events & Industry Conferences (2)
+## Events & Industry Conferences (4)
 
 - **[Reliability Engineering Events & Conferences](https://reliabilitytools.co.in/events/)**: Global industrial reliability conferences, RAMS symposiums, SMRP expos, and free condition monitoring webinars with complimentary virtual access.
 - **[Reliability Engineering Jobs Digest](https://reliabilitytools.co.in/events/jobs-digest/)**: Curated monthly industrial reliability, asset integrity, and maintenance engineering career opportunities from top energy and manufacturing companies.
+- **[Monthly Reliability Engineering Exam](https://reliabilitytools.co.in/challenge/)**: Take the proctored December 2026 Monthly Reliability Engineering Examination (20 questions, 25 min). Earn Distinction and Hall of Fame ranking.
+- **[Reliability Engineering Hall of Fame](https://reliabilitytools.co.in/hall-of-fame/)**: Check your sealed Monthly Reliability Exam scorecard, answer key, and verified Distinction certificates on the official Hall of Fame portal.
 

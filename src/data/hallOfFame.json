@@ -1,0 +1,14 @@
+{
+  "editions": [
+    {
+      "edition": "2026-12",
+      "title": "December 2026 — Core Reliability Engineering Examination",
+      "examId": "RT-EXAM-2026-12",
+      "status": "open",
+      "windowCloseIso": "2026-12-31T18:29:00Z",
+      "resultDayIso": "2027-01-01T16:30:00Z",
+      "resultDayLabel": "01 January 2027 at 10:00 PM IST (16:30 UTC)",
+      "winners": []
+    }
+  ]
+}

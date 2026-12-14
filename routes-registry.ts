@@ -1885,6 +1885,34 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
       { name: 'Home', path: '/' },
       { name: 'Developer API', path: '/api/docs/' }
     ]
+  },
+  {
+    path: '/challenge/',
+    type: 'event',
+    indexable: true,
+    sitemapPriority: 0.9,
+    changefreq: 'monthly',
+    schemaTypes: ['Quiz'],
+    titleTemplate: 'Monthly Reliability Engineering Exam | ReliabilityTools',
+    descriptionTemplate: 'Take the proctored December 2026 Monthly Reliability Engineering Examination (20 questions, 25 min). Earn Distinction and Hall of Fame ranking.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Monthly Challenge', path: '/challenge/' }
+    ]
+  },
+  {
+    path: '/hall-of-fame/',
+    type: 'event',
+    indexable: true,
+    sitemapPriority: 0.9,
+    changefreq: 'monthly',
+    schemaTypes: ['CollectionPage'],
+    titleTemplate: 'Reliability Engineering Hall of Fame | ReliabilityTools',
+    descriptionTemplate: 'Check your sealed Monthly Reliability Exam scorecard, answer key, and verified Distinction certificates on the official Hall of Fame portal.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Hall of Fame', path: '/hall-of-fame/' }
+    ]
   }
 ];
 /**
