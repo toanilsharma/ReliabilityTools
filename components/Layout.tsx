@@ -225,7 +225,10 @@ const Layout: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap shrink-0"
               >
                 <span>Monthly Challenge</span>
-                <span className="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-mono font-extrabold tracking-tight">Dec &apos;26</span>
+                <span className="inline-flex items-center gap-1 bg-slate-900/35 text-white text-[11px] font-semibold px-1.5 py-0.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Dec &apos;26</span>
+                </span>
               </Link>
 
               {/* Search Toggle */}
@@ -288,7 +291,10 @@ const Layout: React.FC = () => {
                 className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-sm font-bold shadow-sm my-1"
               >
                 <span>Monthly Challenge</span>
-                <span className="px-2 py-0.5 rounded bg-white/20 text-[11px] font-mono font-extrabold">Dec &apos;26</span>
+                <span className="inline-flex items-center gap-1 bg-slate-900/35 text-white text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Dec &apos;26</span>
+                </span>
               </Link>
               <Link to="/hall-of-fame/" onClick={closeMenu} className="block px-3 py-2 rounded-md text-base font-medium text-cyan-700 dark:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-700">Hall of Fame &amp; Results</Link>
 

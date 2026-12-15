@@ -648,15 +648,15 @@ const OeeCalculator: React.FC = () => {
               • Total Panels Stamped: <strong>360 panels</strong>.<br />
               • Rejected Scrap/Rework Panels: <strong>12 defective panels</strong> (draw wrinkles & dimensional split).<br />
               • Good Quality Panels = 360 − 12 = <strong>348 panels</strong>.<br />
-              • <strong>Quality Score:</strong> <code className="font-bold text-cyan-600">348 / 360 = 96.67%</code>
+              &bull; <strong>Quality Score:</strong> <InlineMath math="\frac{348}{360} = 96.67\%" />
             </p>
           </div>
 
           <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-xl border border-emerald-500/30">
-            <span className="font-bold text-emerald-700 dark:text-emerald-300 text-sm block mb-1">Final OEE Calculation & Loss Analysis</span>
-            <p className="text-slate-800 dark:text-slate-200 font-mono text-sm font-bold">
-              OEE = 90.0% (Availability) × 88.89% (Performance) × 96.67% (Quality) = 77.34%
-            </p>
+            <span className="font-bold text-emerald-700 dark:text-emerald-300 text-sm block mb-2">Final OEE Calculation &amp; Loss Analysis</span>
+            <div className="text-slate-800 dark:text-slate-200 overflow-x-auto">
+              <BlockMath math="\text{OEE} = 90.0\% \times 88.89\% \times 96.67\% = 77.34\%" />
+            </div>
             <p className="text-slate-600 dark:text-slate-400 text-xs mt-2">
               <strong>Root Cause Attribution:</strong> World-class benchmark is 85%. While Quality (96.67%) is high, 45 minutes of mechanical jamming (Availability loss) and 45 minutes of minor feed throttling (Performance loss) represent the primary capacity recovery opportunities under TPM Autonomous Maintenance.
             </p>

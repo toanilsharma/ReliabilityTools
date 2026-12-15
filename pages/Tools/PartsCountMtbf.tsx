@@ -420,7 +420,7 @@ const PartsCountMtbf: React.FC = () => {
           <strong>Step 1: Total System Failure Rate:</strong>
         </p>
         <div className="my-2">
-          <BlockMath math="\lambda_{\text{sys}} = 0.400 + 0.960 + 0.800 + 0.200 = 2.360 \text{ failures} / 10^6 \text{ hours}" />
+          <BlockMath math="\lambda_{\text{sys}} = 0.400 + 0.960 + 0.800 + 0.200 = 2.360 \times 10^{-6}\text{ failures/hour}" />
         </div>
         <p>
           <strong>Step 2: Predicted MTBF:</strong>

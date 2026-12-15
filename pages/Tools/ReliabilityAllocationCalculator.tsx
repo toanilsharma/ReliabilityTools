@@ -387,7 +387,7 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/reliabili
                 {method === 'equal' ? (
                   <>
                     <p>2. Equal Apportionment Reliability per Subsystem (<InlineMath math="R_i" />):</p>
-                    <BlockMath math={`R_i = R_s^{1/N} = (${calculationResults.Rs})^{1/${subsystems.length}} = ${(calculationResults.allocatedSubs[0].allocatedReliability * 100).toFixed(3)}\\%`} />
+                    <BlockMath math={`R_i = R_s^{\\frac{1}{N}} = (${calculationResults.Rs})^{\\frac{1}{${subsystems.length}}} = ${(calculationResults.allocatedSubs[0].allocatedReliability * 100).toFixed(3)}\\%`} />
                   </>
                 ) : (
                   <>

@@ -487,7 +487,7 @@ const Api570Calculator: React.FC = () => {
         </div>
         <p>
           <strong>Step 3: Next Inspection Due:</strong>
-          Applying the half-life rule: <InlineMath math="\text{Interval} = \min(15.0 / 2, 10) = \min(7.5, 10) = 7.5\text{ years}" />.
+          Applying the half-life rule: <InlineMath math="\text{Interval} = \min\!\left(\frac{15.0}{2},\, 10\right) = \min(7.5, 10) = 7.5\text{ years}" />.
           The next full thickness measurement inspection must occur no later than <strong>mid-2031</strong>.
         </p>
 

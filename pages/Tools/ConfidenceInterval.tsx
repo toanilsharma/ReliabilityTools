@@ -378,9 +378,9 @@ const ConfidenceInterval: React.FC = () => {
               <br />
               - <strong>Chi-Square probabilities:</strong>
               <br />
-              &nbsp;&nbsp;• For the lower limit, we evaluate the upper tail probability: <InlineMath math="1 - \alpha/2 = 1 - 0.05 = 0.95" />.
+              &nbsp;&nbsp;• For the lower limit, we evaluate the upper tail probability: <InlineMath math="1 - \frac{\alpha}{2} = 1 - 0.05 = 0.95" />.
               <br />
-              &nbsp;&nbsp;• For the upper limit, we evaluate the lower tail probability: <InlineMath math="\alpha/2 = 0.05" />.
+              &nbsp;&nbsp;• For the upper limit, we evaluate the lower tail probability: <InlineMath math="\frac{\alpha}{2} = 0.05" />.
             </p>
           </div>
 

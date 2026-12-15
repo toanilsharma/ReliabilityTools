@@ -6,8 +6,10 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
   Copy,
   Flag,
@@ -19,6 +21,7 @@ import {
   FileCheck2,
 } from 'lucide-react';
 import SEO from '../../components/SEO';
+import { InlineMath } from 'react-katex';
 import {
   ChallengeCategory,
   ChallengeQuestion,
@@ -105,7 +108,7 @@ function formatTimer(seconds: number): string {
 const SYLLABUS_DOMAINS = [
   {
     domain: '1. Statistical Reliability & Weibull',
-    standards: 'IEC 61649 · IEC 60605-4',
+    standards: 'IEC 61649 • IEC 60605-4',
     tools: [
       { name: 'Weibull Analysis', path: '/tools/weibull/' },
       { name: 'MTBF Confidence', path: '/tools/confidence-interval/' },
@@ -113,7 +116,7 @@ const SYLLABUS_DOMAINS = [
   },
   {
     domain: '2. Redundancy & Availability',
-    standards: 'ISO 14224 · IEC 61078',
+    standards: 'ISO 14224 • IEC 61078 • IEC 61165',
     tools: [
       { name: 'Availability', path: '/tools/availability/' },
       { name: 'RBD Builder', path: '/tools/rbd/' },
@@ -122,7 +125,7 @@ const SYLLABUS_DOMAINS = [
   },
   {
     domain: '3. Functional Safety & FTA',
-    standards: 'IEC 61508 · IEC 61511 · IEC 61025',
+    standards: 'IEC 61508 • IEC 61511 / CCPS • IEC 61025',
     tools: [
       { name: 'SIL Verification', path: '/tools/sil/' },
       { name: 'LOPA', path: '/tools/lopa/' },
@@ -131,7 +134,7 @@ const SYLLABUS_DOMAINS = [
   },
   {
     domain: '4. Equipment & Diagnostics',
-    standards: 'API 570 · IEEE C57.104 · ISO 281',
+    standards: 'API 570 • IEC 60599 • ISO 281 • ISO 20816-3',
     tools: [
       { name: 'API 570 Piping', path: '/tools/api-570-remaining-life/' },
       { name: 'Duval Triangle', path: '/tools/duval-triangle/' },
@@ -140,7 +143,7 @@ const SYLLABUS_DOMAINS = [
   },
   {
     domain: '5. RCM, FMEA & Spares',
-    standards: 'AIAG-VDA · SAE JA1011 · ISO 55000',
+    standards: 'AIAG-VDA • SAE JA1011 • Poisson / SPC',
     tools: [
       { name: 'FMEA (AP/RPN)', path: '/tools/fmea/' },
       { name: 'RCM Wizard', path: '/tools/rcm-decision/' },
@@ -148,6 +151,16 @@ const SYLLABUS_DOMAINS = [
     ],
   },
 ];
+
+function getWindowCountdown(targetIso: string): string {
+  const diffMs = Math.max(0, new Date(targetIso).getTime() - Date.now());
+  if (diffMs === 0) return 'Window Closed';
+  const totalMin = Math.floor(diffMs / 60000);
+  const d = Math.floor(totalMin / 1440);
+  const h = Math.floor((totalMin % 1440) / 60);
+  const m = totalMin % 60;
+  return `Closes in ${d}d ${h}h ${m}m`;
+}
 
 const MonthlyChallenge: React.FC = () => {
   // Stage: 'briefing' | 'exam' | 'receipt'
@@ -160,9 +173,14 @@ const MonthlyChallenge: React.FC = () => {
   const [location, setLocation] = useState('');
   const [linkedinUrl, setLinkedinUrl] = useState('');
   const [ackIntegrity, setAckIntegrity] = useState(false);
-  const [publishConsent, setPublishConsent] = useState(true);
+  const [publishConsent, setPublishConsent] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [windowCountdown, setWindowCountdown] = useState<string>(() =>
+    getWindowCountdown('2026-12-31T23:59:59+05:30')
+  );
+  const [showSampleQuestion, setShowSampleQuestion] = useState(false);
+  const [showSampleSolution, setShowSampleSolution] = useState(false);
 
   // Active Exam State
   const [session, setSession] = useState<StoredExamSession | null>(null);
@@ -176,6 +194,14 @@ const MonthlyChallenge: React.FC = () => {
   const [copiedRef, setCopiedRef] = useState(false);
 
   const autoSubmittedRef = useRef(false);
+
+  // Resume active session from sessionStorage if candidate refreshed mid-exam
+  useEffect(() => {
+    const t = setInterval(() => {
+      setWindowCountdown(getWindowCountdown('2026-12-31T23:59:59+05:30'));
+    }, 30000);
+    return () => clearInterval(t);
+  }, []);
 
   // Resume active session from sessionStorage if candidate refreshed mid-exam
   useEffect(() => {
@@ -798,25 +824,74 @@ const MonthlyChallenge: React.FC = () => {
       {/* Institutional Header Banner */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 dark:bg-white/10 text-white dark:text-cyan-300 text-xs font-mono font-bold">
-            <ShieldCheck className="w-4 h-4 text-cyan-400" />
-            EDITION {EDITION} &middot; {EXAM_ID}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 dark:bg-white/10 text-white dark:text-cyan-300 text-xs font-mono font-bold">
+              <ShieldCheck className="w-4 h-4 text-cyan-400" />
+              EDITION {EDITION} &middot; {EXAM_ID}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+              100% Free &bull; No Account Needed &bull; Server-Timed
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-mono font-bold">
+            <Clock className="w-3.5 h-3.5" />
+            {windowCountdown}
           </span>
-          <Link
-            to="/hall-of-fame/"
-            className="text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1"
-          >
-            <Award className="w-4 h-4" />
-            View Hall of Fame &amp; Check Sealed Scorecard &rarr;
-          </Link>
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
           Monthly Reliability Engineering Examination
         </h1>
-        <p className="text-base text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
-          An institution-grade, proctored 20-question assessment benchmarked against IEC, ISO, API, ASME, AIAG-VDA, and SAE standards. Earn Official Distinction (&ge;75%) and compete on verified Industry Professional and Engineering Student merit leaderboards.
+        <p className="text-base text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed mb-6">
+          An institution-grade, proctored 20-question assessment benchmarked against IEC, ISO, API, SAE, AIAG-VDA, and CCPS standards. Earn Official Distinction (&ge;75%) and compete on verified Industry Professional and Engineering Student merit leaderboards.
         </p>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={() =>
+              document.getElementById('candidate-registration')?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-sm font-extrabold shadow-md transition-all"
+          >
+            <span>Register &amp; Begin Exam &darr;</span>
+          </button>
+          <Link
+            to="/hall-of-fame/"
+            className="text-sm font-bold text-cyan-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1.5"
+          >
+            <Award className="w-4 h-4" />
+            <span>View Hall of Fame &amp; Check Sealed Scorecard &rarr;</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* What Every Candidate Receives */}
+      <section aria-label="What every candidate receives" className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
+          <div className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-1.5">
+            1. Official 5-Domain Scorecard
+          </div>
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            100-point Accuracy + Speed Merit breakdown released Jan 1 at 10:00 PM IST.
+          </p>
+        </div>
+        <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
+          <div className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-1.5">
+            2. Full Standards-Referenced Answer Key
+          </div>
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Complete worked solutions unlocked automatically on Jan 1.
+          </p>
+        </div>
+        <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
+          <div className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-1.5">
+            3. Verifiable PDF Distinction Certificate
+          </div>
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Unique Verification ID and Hall of Fame eligibility for &ge;75% accuracy.
+          </p>
+        </div>
       </section>
 
       {/* Official Examination Protocol Cards (Displayed BEFORE Registration) */}
@@ -857,15 +932,29 @@ const MonthlyChallenge: React.FC = () => {
           </div>
 
           <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl md:col-span-2">
-            <div className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-1.5">
+            <div className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-2.5">
               4. Official 100-Point Merit Formula
             </div>
-            <div className="text-xs sm:text-sm font-mono bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg p-3 space-y-1 text-slate-800 dark:text-slate-200 mb-2">
-              <div>Accuracy Score (Max 90.00 pts) = 90 &times; (Correct / 20)</div>
-              <div>Speed Efficiency Bonus (Max 10.00 pts) = 10 &times; (Correct / 20) &times; ((1500 &minus; TimeSeconds) / 1500)</div>
+            <div className="space-y-2 mb-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  Accuracy Score (Max 90.00 pts)
+                </span>
+                <span className="text-sm text-cyan-700 dark:text-cyan-300">
+                  <InlineMath math="90 \times \frac{\text{Correct}}{20}" />
+                </span>
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  Speed Efficiency Bonus (Max 10.00 pts)
+                </span>
+                <span className="text-sm text-cyan-700 dark:text-cyan-300">
+                  <InlineMath math="10 \times \frac{\text{Correct}}{20} \times \frac{1500 - T_{\text{sec}}}{1500}" />
+                </span>
+              </div>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Worked example: 17/20 correct in 15:00 (900s) = 76.50 + 3.40 = <strong>79.90 / 100.00 Merit Score</strong>.
+              Worked example: 17/20 in 15:00 (900s) = 76.50 + 3.40 = <strong>79.90 / 100.00</strong>.
             </p>
           </div>
 
@@ -926,8 +1015,75 @@ const MonthlyChallenge: React.FC = () => {
         </div>
       </section>
 
+      {/* Collapsible Retired Sample Question */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+        <button
+          type="button"
+          onClick={() => setShowSampleQuestion((v) => !v)}
+          aria-expanded={showSampleQuestion}
+          className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+        >
+          <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+            Preview Exam Difficulty &mdash; View 1 Retired Sample Question (Not in Live Paper)
+          </span>
+          {showSampleQuestion ? (
+            <ChevronUp className="w-5 h-5 text-cyan-600 dark:text-cyan-400 shrink-0" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" />
+          )}
+        </button>
+
+        {showSampleQuestion && (
+          <div className="px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-4">
+            <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+              Two identical independent units with constant failure rate (<InlineMath math="\lambda \cdot t = 0.20" />) are compared in Active Parallel vs. Cold Standby (assuming an ideal switch). Which configuration yields higher mission reliability?
+            </p>
+            <ul className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <strong>A)</strong> Active parallel is always higher regardless of switch reliability
+              </li>
+              <li className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <strong>B)</strong> Cold standby is higher (~98.2% vs. ~96.7%) because the standby unit does not age while idle
+              </li>
+              <li className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <strong>C)</strong> Both yield identical reliability (96.7%)
+              </li>
+              <li className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <strong>D)</strong> Cold standby yields 81.9%
+              </li>
+            </ul>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowSampleSolution((v) => !v)}
+                className="px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold hover:opacity-90 transition-opacity"
+              >
+                {showSampleSolution ? 'Hide Worked Solution' : 'Show Worked Solution'}
+              </button>
+              {showSampleSolution && (
+                <div className="mt-3 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-900 dark:text-emerald-100 leading-relaxed space-y-1.5">
+                  <div>
+                    <strong>Correct Answer: B.</strong> Single-unit reliability <InlineMath math="R = e^{-0.20} = 0.8187" />.
+                  </div>
+                  <div>
+                    Active Parallel: <InlineMath math="R_{\text{parallel}} = 1 - (1 - 0.8187)^2 = 0.9671\text{ (96.7\%)}" />.
+                  </div>
+                  <div>
+                    Cold Standby (ideal switch): <InlineMath math="R_{\text{standby}} = e^{-0.20}(1 + 0.20) = 0.9825\text{ (98.2\%)}" />.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
       {/* Candidate Registration Form */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-md">
+      <section
+        id="candidate-registration"
+        className="scroll-mt-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-md"
+      >
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-1">
           Candidate Registration — Edition {EDITION}
         </h2>
@@ -961,7 +1117,7 @@ const MonthlyChallenge: React.FC = () => {
 
             <div>
               <label htmlFor="cand-email" className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
-                Official Email Address *
+                EMAIL ADDRESS (FOR SCORECARD &amp; VERIFICATION) *
               </label>
               <input
                 id="cand-email"
@@ -969,11 +1125,11 @@ const MonthlyChallenge: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com or university.edu"
+                placeholder="e.g., priya.nair@gmail.com or company/college email"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none"
               />
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                Strictly 1 attempt per email &mdash; kept private.
+                Personal, work, or college email accepted. Strictly 1 attempt per email &mdash; kept private and never spammed.
               </p>
             </div>
 
@@ -1044,9 +1200,16 @@ const MonthlyChallenge: React.FC = () => {
                 className="mt-1 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
               />
               <span>
-                I consent to publish my Name, Location, Merit Score, Time, and LinkedIn link on the public Hall of Fame if I qualify for Distinction (&ge;75%).
+                I consent to publish my Name, Location, Merit Score, Time, and LinkedIn link on the public Hall of Fame if I qualify for Distinction (&ge;75%). (Optional &mdash; leave unchecked if you prefer a private scorecard only).
               </span>
             </label>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              <strong>Before clicking Begin:</strong> Keep a scientific calculator ready and ensure 25 uninterrupted minutes. The server timer starts immediately and your single attempt cannot be paused or reset.
+            </span>
           </div>
 
           <div className="pt-2">

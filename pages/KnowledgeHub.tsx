@@ -1,6 +1,7 @@
 
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { InlineMath } from 'react-katex';
 import {
   ResponsiveContainer,
   LineChart,
@@ -179,7 +180,9 @@ const KnowledgeHub: React.FC = () => {
                 <p className="mb-6">
                   Think about the math. A V-2 rocket had roughly 2,000 critical components. If each component is 99% reliable (which sounds good), the total system reliability is:
                   <br />
-                  <span className="font-mono text-sm bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">0.99<sup>2000</sup> ≈ 0.000000002</span>
+                  <span className="inline-block bg-slate-100 dark:bg-slate-900 px-2.5 py-1 rounded">
+                    <InlineMath math="0.99^{2000} \approx 2 \times 10^{-9}" />
+                  </span>
                 </p>
                 <p>
                   This realization changed engineering forever. It proved that complex systems require exponentially higher component quality to function.

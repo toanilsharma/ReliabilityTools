@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BlockMath, InlineMath } from 'react-katex';
 import { 
   ShieldCheck, 
   Clock, 
@@ -254,14 +255,14 @@ export const ReliabilityFundamentals: React.FC = () => {
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Constant Failure Rate (Useful Life)</span>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1 mb-3">Exponential Reliability</h3>
-                <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl font-mono text-center text-slate-900 dark:text-cyan-300 font-bold text-base mb-4 border border-slate-200 dark:border-slate-700">
-                  R(t) = e^(-t / MTBF) = e^(-λt)
+                <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl text-center text-slate-900 dark:text-cyan-300 font-bold text-base mb-4 border border-slate-200 dark:border-slate-700">
+                  <BlockMath math="R(t) = e^{-\frac{t}{\text{MTBF}}} = e^{-\lambda t}" />
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed space-y-2">
-                  Applies during the flat middle of the Bathtub Curve where failures occur at a constant random rate (λ = const). 
+                  Applies during the flat middle of the Bathtub Curve where failures occur at a constant random rate (<InlineMath math="\lambda = \text{const}" />). 
                 </p>
                 <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl text-xs text-amber-800 dark:text-amber-300">
-                  <strong>The 36.8% Rule:</strong> At t = MTBF, R(t) = e⁻¹ ≈ 36.8%. Over 63.2% of assets fail before reaching their MTBF!
+                  <strong>The 36.8% Rule:</strong> At <InlineMath math="t = \text{MTBF}" />, <InlineMath math="R(t) = e^{-1} \approx 36.8\%" />. Over 63.2% of assets fail before reaching their MTBF!
                 </div>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
@@ -275,16 +276,16 @@ export const ReliabilityFundamentals: React.FC = () => {
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Aging & Wear-Out Physics</span>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1 mb-3">2-Parameter Weibull</h3>
-                <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl font-mono text-center text-slate-900 dark:text-blue-300 font-bold text-base mb-4 border border-slate-200 dark:border-slate-700">
-                  R(t) = e^(-(t / η)^β)
+                <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl text-center text-slate-900 dark:text-blue-300 font-bold text-base mb-4 border border-slate-200 dark:border-slate-700">
+                  <BlockMath math="R(t) = \exp\!\left[-\left(\frac{t}{\eta}\right)^\beta\right]" />
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
-                  Models variable hazard rates under IEC 61649. Shape parameter β dictates the physical failure mechanism:
+                  Models variable hazard rates under IEC 61649. Shape parameter <InlineMath math="\beta" /> dictates the physical failure mechanism:
                 </p>
                 <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-1 list-disc list-inside">
-                  <li><strong>β &lt; 1:</strong> Infant mortality (early manufacturing defects)</li>
-                  <li><strong>β = 1:</strong> Constant random failure rate (exponential)</li>
-                  <li><strong>β &gt; 1:</strong> Mechanical wear-out, fatigue, and aging</li>
+                  <li><strong><InlineMath math="\beta < 1" />:</strong> Infant mortality (early manufacturing defects)</li>
+                  <li><strong><InlineMath math="\beta = 1" />:</strong> Constant random failure rate (exponential)</li>
+                  <li><strong><InlineMath math="\beta > 1" />:</strong> Mechanical wear-out, fatigue, and aging</li>
                 </ul>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
@@ -341,17 +342,17 @@ export const ReliabilityFundamentals: React.FC = () => {
 
               <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative">
                 <span className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 font-extrabold text-sm flex items-center justify-center mb-3">3</span>
-                <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">Compute Failure Rate (λ) &amp; MTBF</h4>
+                <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">Compute Failure Rate (<InlineMath math="\lambda" />) &amp; MTBF</h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Calculate failure rate: λ = r / T. Compute Mean Time Between Failures: MTBF = 1 / λ = T / r.
+                  Calculate failure rate <InlineMath math="\lambda = \frac{r}{T}" /> and <InlineMath math="\text{MTBF} = \frac{1}{\lambda} = \frac{T}{r}" />.
                 </p>
               </div>
 
               <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative">
                 <span className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/60 text-purple-600 dark:text-purple-400 font-extrabold text-sm flex items-center justify-center mb-3">4</span>
-                <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">Calculate Reliability R(t)</h4>
+                <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">Calculate Reliability <InlineMath math="R(t)" /></h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Evaluate R(t) = e^(-λt). Compute Unreliability F(t) = 1 - R(t) to assess the probability of mission failure.
+                  Evaluate <InlineMath math="R(t) = e^{-\lambda t}" /> and Unreliability <InlineMath math="F(t) = 1 - R(t)" /> to assess mission failure probability.
                 </p>
               </div>
 
@@ -359,7 +360,7 @@ export const ReliabilityFundamentals: React.FC = () => {
                 <span className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 font-extrabold text-sm flex items-center justify-center mb-3">5</span>
                 <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">Apply Mitigation &amp; RBD</h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  If survival confidence fails target SLA, install active parallel redundancy (1 - (1-R)²) or optimize condition monitoring (PdM).
+                  If survival confidence fails target SLA, install active parallel redundancy <InlineMath math="1 - (1 - R)^2" /> or optimize condition monitoring (PdM).
                 </p>
               </div>
             </div>
@@ -383,13 +384,13 @@ export const ReliabilityFundamentals: React.FC = () => {
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="text-xs font-bold uppercase text-blue-600 dark:text-blue-400">A: Availability</span>
                 <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mt-1">Uptime Percentage (A)</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Is the equipment ready to perform when called upon? A = MTBF / (MTBF + MTTR).</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Is the equipment ready to perform when called upon? <InlineMath math="A = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}}" />.</p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="text-xs font-bold uppercase text-purple-600 dark:text-purple-400">M: Maintainability</span>
-                <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mt-1">Repair Velocity M(t)</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">How rapidly can technicians diagnose and restore the asset? M(t) = 1 - e^(-t/MTTR).</p>
+                <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mt-1">Repair Velocity <InlineMath math="M(t)" /></p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">How rapidly can technicians restore the asset? <InlineMath math="M(t) = 1 - e^{-t/\text{MTTR}}" />.</p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">

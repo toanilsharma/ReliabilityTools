@@ -316,7 +316,7 @@ const EaforCalculator: React.FC = () => {
         </div>
         <p>
           If a 500 MW generator is restricted to 400 MW (a 100 MW de-rating) for 24 hours due to a cooling fan outage, it experiences:
-          <InlineMath math="\text{EFDH} = (100 \times 24) / 500 = 4.8\text{ Equivalent Forced Derated Hours}" />. This mathematically prevents utilities from masking partial degradation as 100% available uptime.
+          <InlineMath math="\text{EFDH} = \frac{100 \times 24}{500} = 4.8\text{ Equivalent Forced Derated Hours}" />. This mathematically prevents utilities from masking partial degradation as 100% available uptime.
         </p>
 
         <h2 id="math" className="text-3xl font-extrabold text-slate-900 dark:text-white mt-12 mb-6">

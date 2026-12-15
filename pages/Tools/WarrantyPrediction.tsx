@@ -181,6 +181,7 @@ const WarrantyPrediction: React.FC = () => {
         <TheoryBlock 
           title="Cohort Superposition"
           icon={<ShieldAlert className="w-5 h-5" />}
+          formula="N_{\text{claims}}(t) = N_{\text{units}} \cdot \left[1 - \exp\!\left(-\left(\frac{t}{\eta}\right)^\beta\right)\right]"
           delay={0.1}
         >
           <p>

@@ -235,7 +235,7 @@ const OptimalReplacement: React.FC = () => {
             The optimization engine calculates the expected cost rate per unit time <InlineMath math="C(t_p)" /> using the renewal reward theorem formula:
             <BlockMath math="C(t_p) = \frac{C_p \cdot R(t_p) + C_f \cdot [1 - R(t_p)]}{\int_{0}^{t_p} R(t) dt}" />
             Where <InlineMath math="R(t)" /> represents the reliability function over time modeled using Weibull statistics:
-            <BlockMath math="R(t) = e^{-(t/\eta)^\beta}" />
+            <BlockMath math="R(t) = \exp\!\left[-\left(\frac{t}{\eta}\right)^\beta\right]" />
           </p>
         </TheoryBlock>
 
@@ -274,7 +274,7 @@ const OptimalReplacement: React.FC = () => {
         <div>
           <span className="font-bold text-cyan-600 dark:text-cyan-400">Step 2: Understand the Economic Trade-Off</span>
           <p className="mt-1">
-            Unplanned failure is 10 times more expensive than planned maintenance (<InlineMath math="C_f/C_p = 10" />). If we replace the motor too early, we waste its remaining life; if we replace it too late, we risk a catastrophic $5,000 breakdown.
+            Unplanned failure is 10 times more expensive than planned maintenance (<InlineMath math="\frac{C_f}{C_p} = 10" />). If we replace the motor too early, we waste its remaining life; if we replace it too late, we risk a catastrophic $5,000 breakdown.
           </p>
         </div>
 

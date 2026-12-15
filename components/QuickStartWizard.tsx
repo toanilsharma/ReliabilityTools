@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BlockMath } from 'react-katex';
 import {
   Sparkles,
   ArrowRight,
@@ -148,7 +149,7 @@ const QuickStartWizard: React.FC = () => {
           secondaryLabel: 'Failure Rate (\u03BB)',
           status: mtbf > 4000 ? 'High Reliability' : mtbf > 1000 ? 'Moderate Reliability' : 'Requires Attention',
           statusColor: mtbf > 4000 ? 'emerald' : mtbf > 1000 ? 'amber' : 'rose',
-          formula: 'MTBF = Operating Hours / Total Failures',
+          formula: '\\text{MTBF} = \\frac{\\text{Operating Hours}}{\\text{Total Failures}}',
           summaryText: `MTBF Analysis: Operating Hours = ${hrs}, Failures = ${fails}. Calculated MTBF = ${mtbf.toFixed(1)} hrs (\u03BB = ${failureRate.toExponential(4)} failures/hr).`
         };
       }
@@ -164,7 +165,7 @@ const QuickStartWizard: React.FC = () => {
           secondaryLabel: 'Estimated Annual Downtime',
           status: availPct >= 99.9 ? 'Class-3 (Three Nines)' : availPct >= 99 ? 'High Availability' : 'Sub-Optimal Availability',
           statusColor: availPct >= 99 ? 'emerald' : 'amber',
-          formula: 'Availability = MTBF / (MTBF + MTTR)',
+          formula: 'A_i = \\frac{\\text{MTBF}}{\\text{MTBF} + \\text{MTTR}}',
           summaryText: `Availability Analysis: MTBF = ${mtbf} hrs, MTTR = ${mttr} hrs. Availability = ${availPct.toFixed(3)}% (Downtime = ${downtimeYr.toFixed(1)} hrs/yr).`
         };
       }
@@ -178,7 +179,7 @@ const QuickStartWizard: React.FC = () => {
             secondaryLabel: 'Shape \u03B2',
             status: 'Input Error',
             statusColor: 'rose',
-            formula: 'R(t) = exp(-(t/\u03B7)^\u03B2)',
+            formula: 'R(t) = \\exp\\!\\left[-\\left(\\frac{t}{\\eta}\\right)^\\beta\\right]',
             summaryText: 'Weibull Analysis: Invalid input points.'
           };
         }
@@ -191,7 +192,7 @@ const QuickStartWizard: React.FC = () => {
           secondaryLabel: 'B10 Life (90% Reliability)',
           status: phase,
           statusColor: weibResult.beta > 1.2 ? 'amber' : weibResult.beta < 0.9 ? 'rose' : 'emerald',
-          formula: 'Weibull Distribution: F(t) = 1 - exp(-(t/\u03B7)^\u03B2)',
+          formula: 'F(t) = 1 - \\exp\\!\\left[-\\left(\\frac{t}{\\eta}\\right)^\\beta\\right]',
           summaryText: `Weibull Analysis: Data points = ${points.join(', ')}. Shape \u03B2 = ${weibResult.beta.toFixed(2)}, Scale \u03B7 = ${weibResult.eta.toFixed(1)} hrs, B10 Life = ${weibResult.b10.toFixed(1)} hrs.`
         };
       }
@@ -208,7 +209,7 @@ const QuickStartWizard: React.FC = () => {
           secondaryLabel: 'Input Scores (Scale 1-10)',
           status: actionReq,
           statusColor: rpn >= 200 ? 'rose' : rpn >= 100 ? 'amber' : 'emerald',
-          formula: 'RPN = Severity \u00D7 Occurrence \u00D7 Detection',
+          formula: '\\text{RPN} = \\text{Severity} \\times \\text{Occurrence} \\times \\text{Detection}',
           summaryText: `FMEA Analysis: Severity = ${s}, Occurrence = ${o}, Detection = ${d}. RPN = ${rpn} (${actionReq}).`
         };
       }
@@ -225,7 +226,7 @@ const QuickStartWizard: React.FC = () => {
           secondaryLabel: 'Component Breakdown',
           status: rating,
           statusColor: oee >= 85 ? 'emerald' : oee >= 70 ? 'blue' : 'amber',
-          formula: 'OEE = Availability \u00D7 Performance \u00D7 Quality',
+          formula: '\\text{OEE} = \\text{Availability} \\times \\text{Performance} \\times \\text{Quality}',
           summaryText: `OEE Analysis: Availability = ${(a*100).toFixed(0)}%, Performance = ${(p*100).toFixed(0)}%, Quality = ${(q*100).toFixed(0)}%. Calculated OEE = ${oee.toFixed(2)}%.`
         };
       }
@@ -250,7 +251,7 @@ const QuickStartWizard: React.FC = () => {
           secondaryLabel: 'Single Component Reliability',
           status: sysR > r ? 'Redundancy Gain Active' : 'No Redundancy Benefit',
           statusColor: 'emerald',
-          formula: 'R_sys = \u2211 [n! / (i!(n-i)!)] \u00D7 R^i \u00D7 (1-R)^(n-i)',
+          formula: 'R_{\\text{sys}} = \\sum_{i=K}^{N} \\binom{N}{i} R^i (1 - R)^{N - i}',
           summaryText: `K-out-of-N Analysis: N = ${n}, K = ${k}, Unit R = ${r}. System Reliability = ${(sysR * 100).toFixed(3)}%.`
         };
       }
@@ -697,9 +698,9 @@ const QuickStartWizard: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 font-mono text-xs text-slate-300">
-                  <span className="text-slate-500 block mb-1 font-sans font-semibold">Standard Engineering Formula:</span>
-                  <code>{results.formula}</code>
+                <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 text-xs text-slate-200 overflow-x-auto">
+                  <span className="text-slate-400 block mb-1.5 font-sans font-semibold">Standard Engineering Formula:</span>
+                  <BlockMath math={results.formula} />
                 </div>
               </div>
 

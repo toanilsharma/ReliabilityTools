@@ -241,6 +241,7 @@ const TestPlanner: React.FC = () => {
         <TheoryBlock 
           title="MTBF Demonstration"
           icon={<Clock className="w-5 h-5" />}
+          formula="T = -\text{MTBF}_{\text{target}} \cdot \ln(1 - \text{CL})"
           delay={0.1}
         >
           <p>
@@ -251,6 +252,7 @@ const TestPlanner: React.FC = () => {
         <TheoryBlock 
           title="Mission Reliability %"
           icon={<Target className="w-5 h-5" />}
+          formula="n = \frac{\ln(1 - \text{CL})}{\ln(R_{\text{target}})}"
           delay={0.2}
         >
           <p>

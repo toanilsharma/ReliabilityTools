@@ -130,13 +130,13 @@ const Methodology: React.FC = () => {
             <Activity className="w-5 h-5 text-cyan-600" /> Exponential Reliability (Constant Failure Rate)
           </h3>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-            During the useful operating life of repairable equipment, the failure rate is constant (&lambda; = 1 / MTBF). Reliability follows an exponential decay:
+            During the useful operating life of repairable equipment, the failure rate is constant (<InlineMath math="\lambda = \frac{1}{\text{MTBF}}" />). Reliability follows an exponential decay:
           </p>
-          <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl text-center font-mono text-cyan-600 dark:text-cyan-400 font-bold text-xl mb-4 border border-slate-200 dark:border-slate-700">
-            R(t) = e^{"^{-\\lambda t}"} = e^{"^{-(t / MTBF)}"}
+          <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl text-center text-cyan-600 dark:text-cyan-400 font-bold text-xl mb-4 border border-slate-200 dark:border-slate-700">
+            <BlockMath math="R(t) = e^{-\lambda t} = e^{-\frac{t}{\text{MTBF}}}" />
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            <strong>Key Insight:</strong> When operating time equals MTBF (t = MTBF), R(t) = e⁻¹ &asymp; 36.8%. Over 63.2% of assets fail before reaching their MTBF!
+            <strong>Key Insight:</strong> When operating time equals MTBF (<InlineMath math="t = \text{MTBF}" />), <InlineMath math="R(t) = e^{-1} \approx 36.8\%" />. Over 63.2% of assets fail before reaching their MTBF!
           </p>
         </div>
 
@@ -181,11 +181,11 @@ const Methodology: React.FC = () => {
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
             Productivity is quantified through the universal ISO 22400 standard of OEE:
           </p>
-          <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl text-center font-mono text-amber-600 dark:text-amber-400 font-bold text-xl mb-4 border border-slate-200 dark:border-slate-700">
-            OEE = Availability × Performance × Quality
+          <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl text-center text-amber-600 dark:text-amber-400 font-bold text-xl mb-4 border border-slate-200 dark:border-slate-700">
+            <BlockMath math="\text{OEE} = \text{Availability} \times \text{Performance} \times \text{Quality}" />
           </div>
-          <div className="bg-slate-100 dark:bg-slate-800 p-3 rounded-xl text-center font-mono text-xs text-slate-700 dark:text-slate-300">
-            Availability = MTBF / (MTBF + MTTR)
+          <div className="bg-slate-100 dark:bg-slate-800 p-3 rounded-xl text-center text-sm text-slate-700 dark:text-slate-300">
+            <InlineMath math="\text{Availability} = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}}" />
           </div>
         </div>
       </div>
