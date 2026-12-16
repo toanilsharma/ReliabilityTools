@@ -9,6 +9,8 @@ import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
+import { useShareableState } from '../../hooks/useShareableState';
+import ReactECharts from 'echarts-for-react';
 
 interface SubsystemData {
   id: string;
@@ -32,7 +34,7 @@ const DEFAULT_SUBSYSTEMS: SubsystemData[] = [
 ];
 
 const ReliabilityAllocationCalculator: React.FC = () => {
-  const [state, setState] = useState<AllocationState>({
+  const [state, setState, shareUrl] = useShareableState<AllocationState>({
     targetReliability: '0.95',
     missionTime: '1000',
     method: 'agree',
@@ -213,6 +215,15 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/reliabili
                 className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-bold text-sm outline-none focus:ring-2 focus:ring-cyan-500/50"
               />
               {errors.targetReliability && <p className="text-rose-500 text-xs mt-1 font-semibold">{errors.targetReliability}</p>}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 pb-1">
+              <button type="button" onClick={() => setState({ targetReliability: '0.95', missionTime: '1000', method: 'agree', subsystems: DEFAULT_SUBSYSTEMS })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Industrial PLC (R=95%)</button>
+              <button type="button" onClick={() => setState({ targetReliability: '0.99', missionTime: '8760', method: 'agree', subsystems: [
+                { id: '1', name: 'Power Bus', importance: 1.0, complexity: 60 },
+                { id: '2', name: 'Sensor Array', importance: 0.9, complexity: 120 },
+                { id: '3', name: 'Final Valve', importance: 1.0, complexity: 40 }
+              ] })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">1-Yr Safety Loop (99%)</button>
             </div>
 
             <div>
@@ -399,9 +410,27 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/reliabili
               </div>
             </div>
 
+            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl h-56">
+              <div className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                Allocated Subsystem Failure Rate Budget (FPMH)
+              </div>
+              <ReactECharts
+                option={{
+                  animation: false,
+                  grid: { left: '14%', right: '6%', top: '12%', bottom: '22%' },
+                  tooltip: { trigger: 'axis' },
+                  xAxis: { type: 'category', data: calculationResults.allocatedSubs.map(s => s.name.split('(')[0].trim()), axisLabel: { color: '#94a3b8', fontSize: 10 } },
+                  yAxis: { type: 'value', name: '/10⁶ hrs', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+                  series: [{ type: 'bar', data: calculationResults.allocatedSubs.map(s => Number((s.allocatedLambda * 1e6).toFixed(2))), itemStyle: { color: '#06b6d4', borderRadius: [4, 4, 0, 0] } }]
+                }}
+                style={{ height: 'calc(100% - 24px)', width: '100%' }}
+                opts={{ renderer: 'svg' }}
+              />
+            </div>
+
             <ShareAndExport
               toolName="Reliability Allocation Calculator"
-              shareUrl="https://reliabilitytools.co.in/tools/reliability-allocation/"
+              shareUrl={shareUrl}
               resultSummary={`System Target: ${(calculationResults.Rs * 100).toFixed(2)}% over ${missionTime} hrs`}
             />
             <CalculationProofDrawer

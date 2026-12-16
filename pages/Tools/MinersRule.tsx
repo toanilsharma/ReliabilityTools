@@ -18,6 +18,7 @@ import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
+import ReactECharts from 'echarts-for-react';
 
 interface StressBlock {
   id: string;
@@ -288,6 +289,24 @@ const MinersRule: React.FC = () => {
           </span>
           <span className="text-[11px] text-slate-400">fatigue endurance left</span>
         </div>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-56">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          Cumulative Fatigue Damage Contribution by Stress Bin (%)
+        </div>
+        <ReactECharts
+          option={{
+            animation: false,
+            grid: { left: '12%', right: '6%', top: '12%', bottom: '20%' },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: evaluatedBlocks.map(b => `${b.stressMpa} MPa`), axisLabel: { color: '#94a3b8' } },
+            yAxis: { type: 'value', name: 'Damage (n/N)', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+            series: [{ type: 'bar', data: evaluatedBlocks.map(b => Number(b.damage.toFixed(4))), itemStyle: { color: '#06b6d4', borderRadius: [4, 4, 0, 0] } }]
+          }}
+          style={{ height: 'calc(100% - 24px)', width: '100%' }}
+          opts={{ renderer: 'svg' }}
+        />
       </div>
 
       <ShareAndExport

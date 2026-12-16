@@ -14,23 +14,36 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 const SilVerification: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/sil/';
-  const [lambdaDU, setLambdaDU] = useState<string>('1.5e-6');
-
-  const [testInterval, setTestInterval] = useState<string>('8760');
-  const [arch, setArch] = useState<'1oo1' | '1oo2' | '2oo2' | '2oo3'>('1oo1');
-  const [betaCcfPct, setBetaCcfPct] = useState<string>('5');
-  const [ptcPct, setPtcPct] = useState<string>('95');
-  const [lambdaDD, setLambdaDD] = useState<string>('0');
-  const [mttrHours, setMttrHours] = useState<string>('8');
-  const [deviceType, setDeviceType] = useState<'A' | 'B'>('B');
-  const [sffPct, setSffPct] = useState<string>('92');
-  const [enableSifLoop, setEnableSifLoop] = useState<boolean>(false);
-  const [otherSubsystemsPfd, setOtherSubsystemsPfd] = useState<string>('2.0e-3');
+  const [silState, setSilState, shareUrl] = useShareableState({
+    lambdaDU: '1.5e-6',
+    testInterval: '8760',
+    arch: '1oo1' as '1oo1' | '1oo2' | '2oo2' | '2oo3',
+    betaCcfPct: '5',
+    ptcPct: '95',
+    lambdaDD: '0',
+    mttrHours: '8',
+    deviceType: 'B' as 'A' | 'B',
+    sffPct: '92',
+    enableSifLoop: false,
+    otherSubsystemsPfd: '2.0e-3',
+  });
+  const { lambdaDU, testInterval, arch, betaCcfPct, ptcPct, lambdaDD, mttrHours, deviceType, sffPct, enableSifLoop, otherSubsystemsPfd } = silState;
+  const setLambdaDU = (v: string) => setSilState(s => ({ ...s, lambdaDU: v }));
+  const setTestInterval = (v: string) => setSilState(s => ({ ...s, testInterval: v }));
+  const setArch = (v: '1oo1' | '1oo2' | '2oo2' | '2oo3') => setSilState(s => ({ ...s, arch: v }));
+  const setBetaCcfPct = (v: string) => setSilState(s => ({ ...s, betaCcfPct: v }));
+  const setPtcPct = (v: string) => setSilState(s => ({ ...s, ptcPct: v }));
+  const setLambdaDD = (v: string) => setSilState(s => ({ ...s, lambdaDD: v }));
+  const setMttrHours = (v: string) => setSilState(s => ({ ...s, mttrHours: v }));
+  const setDeviceType = (v: 'A' | 'B') => setSilState(s => ({ ...s, deviceType: v }));
+  const setSffPct = (v: string) => setSilState(s => ({ ...s, sffPct: v }));
+  const setEnableSifLoop = (v: boolean) => setSilState(s => ({ ...s, enableSifLoop: v }));
+  const setOtherSubsystemsPfd = (v: string) => setSilState(s => ({ ...s, otherSubsystemsPfd: v }));
   const [mode, setMode] = useState<'wizard' | 'expert'>('wizard');
   const [isCalculating, setIsCalculating] = useState(false);
 

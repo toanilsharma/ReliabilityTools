@@ -7,10 +7,12 @@ import TheoryBlock from '../../components/TheoryBlock';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { useToast } from '../../context/ToastContext';
 import 'katex/dist/katex.min.css';
 import { InlineMath } from 'react-katex';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 // Simple Gaussian Elimination to solve linear systems A * x = B
@@ -96,20 +98,26 @@ const calculateSteadyState = (Q: number[][]) => {
 const MarkovChainTool: React.FC = () => {
   const { showToast } = useToast();
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/markov/';
-  const [states, setStates] = useState<{id: string, name: string}[]>([
-
-    { id: 'S1', name: 'Working (OK)' },
-    { id: 'S2', name: 'Degraded' },
-    { id: 'S3', name: 'Failed (Repair)' }
-  ]);
-
-  // Rates matrix format: Record<fromId, Record<toId, rate>>
-  const [rates, setRates] = useState<Record<string, Record<string, number>>>({
-    'S1': { 'S2': 0.005, 'S3': 0.001 },
-    'S2': { 'S1': 0.010, 'S3': 0.008 },
-    'S3': { 'S1': 0.050, 'S2': 0.000 }
+  const [mcState, setMcState, shareUrl] = useShareableState<{
+    states: { id: string; name: string }[];
+    rates: Record<string, Record<string, number>>;
+  }>({
+    states: [
+      { id: 'S1', name: 'Working (OK)' },
+      { id: 'S2', name: 'Degraded' },
+      { id: 'S3', name: 'Failed (Repair)' }
+    ],
+    rates: {
+      'S1': { 'S2': 0.005, 'S3': 0.001 },
+      'S2': { 'S1': 0.010, 'S3': 0.008 },
+      'S3': { 'S1': 0.050, 'S2': 0.000 }
+    }
   });
+  const { states, rates } = mcState;
+  const setStates = (next: { id: string; name: string }[]) => setMcState(s => ({ ...s, states: next }));
+  const setRates = (updater: Record<string, Record<string, number>> | ((prev: Record<string, Record<string, number>>) => Record<string, Record<string, number>>)) => {
+    setMcState(s => ({ ...s, rates: typeof updater === 'function' ? updater(s.rates) : updater }));
+  };
 
   const addState = () => {
     const newId = `S${Math.max(0, ...states.map(s => parseInt(s.id.replace('S', '')) || 0)) + 1}`;
@@ -368,6 +376,19 @@ const MarkovChainTool: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="CTMC Steady-State Equilibrium Audit"
+          standard="IEC 61165"
+          standardClause="Continuous-Time Markov Chain"
+          steps={[
+            {
+              name: 'Generator Matrix Equilibrium',
+              formula: '\\pi \\cdot Q = 0, \\qquad \\sum_{i=1}^{n} \\pi_i = 1',
+              substitution: `n = ${states.length}\\text{ states}`,
+              result: `A_{\\text{steady}} = ${(availability * 100).toFixed(4)}\\%`
+            }
+          ]}
+        />
       </div>
     </div>
   );

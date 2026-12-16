@@ -7,6 +7,7 @@ import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
 import { trackToolCalculation } from '../../utils/analytics';
 import { Link } from 'react-router-dom';
+import { useShareableState } from '../../hooks/useShareableState';
 
 interface Question {
   id: number;
@@ -61,9 +62,19 @@ const RCM_QUESTIONS: Question[] = [
 ];
 
 const RcmDecisionWizard: React.FC = () => {
-  const [currentStep, setCurrentStep] = useState<number>(1);
-  const [answers, setAnswers] = useState<Record<number, boolean>>({});
-  const [assetName, setAssetName] = useState<string>('Centrifugal Pump P-101 (Bearing Overheating)');
+  const [rcmState, setRcmState, shareUrl] = useShareableState<{
+    currentStep: number;
+    answers: Record<number, boolean>;
+    assetName: string;
+  }>({
+    currentStep: 1,
+    answers: {},
+    assetName: 'Centrifugal Pump P-101 (Bearing Overheating)',
+  });
+  const { currentStep, answers, assetName } = rcmState;
+  const setCurrentStep = (v: number) => setRcmState(s => ({ ...s, currentStep: v }));
+  const setAnswers = (v: Record<number, boolean>) => setRcmState(s => ({ ...s, answers: v }));
+  const setAssetName = (v: string) => setRcmState(s => ({ ...s, assetName: v }));
   const [copiedTrail, setCopiedTrail] = useState(false);
   const toolRef = useRef<HTMLDivElement>(null);
 
@@ -321,7 +332,7 @@ Generated via Reliability Tools: https://reliabilitytools.co.in/tools/rcm-decisi
 
                 <ShareAndExport
                   toolName="RCM Decision Wizard"
-                  shareUrl="https://reliabilitytools.co.in/tools/rcm-decision/"
+                  shareUrl={shareUrl}
                   resultSummary={`Asset: ${assetName} - Recommendation: ${decisionResult.taskType}`}
                 />
               </div>

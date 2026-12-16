@@ -6,9 +6,11 @@ import HelpTooltip from '../../components/HelpTooltip';
 import AnimatedContainer from '../../components/AnimatedContainer';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import BulkPasteButton from '../../components/BulkPasteButton';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
+import { useShareableState } from '../../hooks/useShareableState';
 import { trackToolCalculation } from '../../utils/analytics';
 
 interface ParetoItem {
@@ -26,8 +28,15 @@ const DEFAULT_PARETO_ITEMS: ParetoItem[] = [
 ];
 
 const ParetoChartTool: React.FC = () => {
-  const [items, setItems] = useState<ParetoItem[]>(DEFAULT_PARETO_ITEMS);
-  const [metricType, setMetricType] = useState<'count' | 'hours' | 'cost'>('count');
+  const [pState, setPState, shareUrl] = useShareableState({
+    items: DEFAULT_PARETO_ITEMS,
+    metricType: 'count' as 'count' | 'hours' | 'cost',
+  });
+  const { items, metricType } = pState;
+  const setItems = (updater: ParetoItem[] | ((prev: ParetoItem[]) => ParetoItem[])) => {
+    setPState(prev => ({ ...prev, items: typeof updater === 'function' ? updater(prev.items) : updater }));
+  };
+  const setMetricType = (v: 'count' | 'hours' | 'cost') => setPState(prev => ({ ...prev, metricType: v }));
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [error, setError] = useState('');
   const toolRef = useRef<HTMLDivElement>(null);
@@ -296,8 +305,21 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/pareto/`;
 
             <ShareAndExport
               toolName="Pareto Chart Tool"
-              shareUrl="https://reliabilitytools.co.in/tools/pareto/"
+              shareUrl={shareUrl}
               resultSummary={paretoAnalysis.insightSentence}
+            />
+            <CalculationProofDrawer
+              title="80/20 Pareto Cumulative Impact Audit"
+              standard="Juran 80/20 Principle / ISO 9001"
+              standardClause="Vital Few Bad-Actor Ranking"
+              steps={[
+                {
+                  name: 'Cumulative Impact Share',
+                  formula: '\\text{Cum}\\%_k = \\frac{\\sum_{i=1}^k x_{(i)}}{\\sum_{i=1}^n x_{(i)}} \\times 100',
+                  substitution: `\\text{Total} = ${paretoAnalysis.totalCount},\\; \\text{Vital Few Modes} = ${paretoAnalysis.vitalFewCount}`,
+                  result: `${paretoAnalysis.insightSentence}`
+                }
+              ]}
             />
           </div>
         </AnimatedContainer>

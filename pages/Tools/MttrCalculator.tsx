@@ -27,6 +27,7 @@ import { trackToolCalculation } from '../../utils/analytics';
 import RelatedTools from '../../components/RelatedTools';
 import AnimatedContainer from '../../components/AnimatedContainer';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
@@ -924,6 +925,21 @@ const MttrCalculator: React.FC = () => {
             { Parameter: "Logistics Revenue Penalty ($/yr)", Value: logisticsPenaltyCost }
           ] : undefined}
         />
+        {mttrResult !== null && (
+          <CalculationProofDrawer
+            title="MTTR & Mean Down Time (MDT) Audit"
+            standard="IEC 60706 / ISO 14224"
+            standardClause="Maintainability & Wrench Efficiency"
+            steps={[
+              {
+                name: 'Active Repair vs. Total Downtime',
+                formula: mode === 'STANDARD' ? '\\text{MTTR} = \\frac{T_{\\text{repair}}}{N_{\\text{repairs}}}' : '\\text{MTTR} = T_{\\text{detect}} + T_{\\text{active}} + T_{\\text{test}},\\; \\text{MDT} = \\text{MTTR} + T_{\\text{logistics}}',
+                substitution: mode === 'STANDARD' ? `\\frac{${totalHours}}{${repairs}}` : `${detectTime} + ${activeRepairTime} + ${testTime}\\; (+${logisticsTime}\\text{ log.})`,
+                result: `\\text{MTTR} = ${mttrResult.toFixed(2)}\\text{ hrs},\\; A_i = ${availabilityInherent.toFixed(3)}\\%`
+              }
+            ]}
+          />
+        )}
       </div>
     </div>
   );

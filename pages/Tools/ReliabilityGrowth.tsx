@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 
 import { TrendingUp, TrendingDown, Minus, AlertCircle, LineChart, ShieldCheck } from 'lucide-react';
@@ -10,11 +11,15 @@ import HelpTooltip from '../../components/HelpTooltip';
 import TheoryBlock from '../../components/TheoryBlock';
 import { BlockMath } from 'react-katex';
 import 'katex/dist/katex.min.css';
+import { useShareableState } from '../../hooks/useShareableState';
 
 const ReliabilityGrowth: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  const [inputData, setInputData] = useState<string>('12.5\n28.0\n49.5\n75.2\n118.0\n185.0\n270.0');
+  const [rgState, setRgState, shareUrl] = useShareableState({
+    inputData: '12.5\n28.0\n49.5\n75.2\n118.0\n185.0\n270.0'
+  });
+  const { inputData } = rgState;
+  const setInputData = (v: string) => setRgState({ inputData: v });
 
 
   const { points, beta, lambda, fitLine, outliers } = useMemo(() => {
@@ -227,6 +232,19 @@ const ReliabilityGrowth: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="Crow-AMSAA (NHPP) Reliability Growth Audit"
+          standard="IEC 61164 / MIL-HDBK-189C"
+          standardClause="Power Law NHPP Estimation"
+          steps={[
+            {
+              name: 'Cumulative Failure Intensity N(t)',
+              formula: 'N(t) = \\lambda t^{\\beta}, \\qquad \\text{MTBF}_{inst}(t) = \\frac{1}{\\lambda \\beta t^{\\beta - 1}}',
+              substitution: `\\text{Events} = ${points.length},\\; \\beta = ${beta.toFixed(3)},\\; \\lambda = ${lambda.toFixed(4)}`,
+              result: beta < 1 ? `\\beta < 1\\text{ (Reliability Improving)}` : `\\beta \\ge 1\\text{ (Deteriorating / Constant)}`
+            }
+          ]}
+        />
       </div>
     </div>
   );

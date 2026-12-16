@@ -6,6 +6,8 @@ import RelatedTools from '../../components/RelatedTools';
 import AnimatedContainer from '../../components/AnimatedContainer';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
+import ReactECharts from 'echarts-for-react';
 import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -346,10 +348,48 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/downtime-
               </div>
             </div>
 
+            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl h-48">
+              <div className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                Outage Financial Loss Breakdown ($)
+              </div>
+              <ReactECharts
+                option={{
+                  animation: false,
+                  grid: { left: '16%', right: '6%', top: '12%', bottom: '20%' },
+                  tooltip: { trigger: 'axis' },
+                  xAxis: { type: 'category', data: ['Lost Production', 'Labor & Overhead', 'Total Loss'], axisLabel: { color: '#94a3b8' } },
+                  yAxis: { type: 'value', axisLabel: { color: '#94a3b8', formatter: (v: number) => `$${Math.round(v / 1000)}k` }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+                  series: [{
+                    type: 'bar',
+                    data: [
+                      { value: Math.round(calculationResults.lostRevenueProfit), itemStyle: { color: '#f59e0b' } },
+                      { value: Math.round(calculationResults.laborOverheadCost), itemStyle: { color: '#06b6d4' } },
+                      { value: Math.round(calculationResults.totalFinancialLoss), itemStyle: { color: '#ef4444' } }
+                    ]
+                  }]
+                }}
+                style={{ height: 'calc(100% - 24px)', width: '100%' }}
+                opts={{ renderer: 'svg' }}
+              />
+            </div>
+
             <ShareAndExport
               toolName="Downtime Cost Calculator"
               shareUrl="https://reliabilitytools.co.in/tools/downtime-cost/"
               resultSummary={`Total Loss: $${calculationResults.totalFinancialLoss.toFixed(2)}`}
+            />
+            <CalculationProofDrawer
+              title="Unplanned Downtime Financial Loss Audit"
+              standard="SMRP Metric 5.1 / OEE Loss Model"
+              standardClause="Lost Production + Unabsorbed Overhead"
+              steps={[
+                {
+                  name: 'Total Outage Financial Impact',
+                  formula: 'L_{\\text{total}} = (D \\cdot R_{\\text{prod}} \\cdot M_{\\text{unit}}) + (D \\cdot C_{\\text{labor}})',
+                  substitution: `(${duration} \\cdot ${productionRate} \\cdot ${profitPerUnit}) + (${duration} \\cdot ${laborCost})`,
+                  result: `\\$${calculationResults.totalFinancialLoss.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+                }
+              ]}
             />
           </div>
         </AnimatedContainer>

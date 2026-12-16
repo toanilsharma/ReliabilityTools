@@ -7,6 +7,7 @@ import HelpTooltip from '../../components/HelpTooltip';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { calculateOptimalReplacementAge } from '../../services/reliabilityMath';
 import ReactECharts from 'echarts-for-react';
@@ -297,6 +298,19 @@ const PmScheduler: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="Weibull Age-Based PM Interval Audit"
+          standard="IEC 60300 / Barlow-Hunter"
+          standardClause="Cost-Optimal Preventive Replacement"
+          steps={[
+            {
+              name: 'Expected Renewal Cost Rate',
+              formula: 'C(t) = \\frac{C_p R(t) + C_f (1 - R(t))}{\\int_0^t R(x)\\,dx}',
+              substitution: `\\beta=${weibullBeta},\\; \\eta=${weibullEta}\\text{h},\\; C_p=\\$${pmCostCp},\\; C_f=\\$${failCostCf}`,
+              result: optimalWeibull ? `t^* = ${Math.round(optimalWeibull.optimalTime)}\\text{ hrs} \\; (${Math.round(optimalWeibull.optimalTime / 24)}\\text{ days})` : '\\text{Run-to-Failure / CBM (}\\beta \\le 1\\text{)}'
+            }
+          ]}
+        />
       </div>
     </div>
 

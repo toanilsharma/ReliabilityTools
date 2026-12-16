@@ -8,6 +8,7 @@ import TheoryBlock from '../../components/TheoryBlock';
 import { Settings, Users, Hammer, Ruler, Waves, Microscope } from 'lucide-react';
 import ShareAndExport from '../../components/ShareAndExport';
 import RcaCapaMatrix, { CapaItem } from '../../components/RcaCapaMatrix';
+import { useShareableState } from '../../hooks/useShareableState';
 
 interface Bone {
     category: string;
@@ -63,18 +64,26 @@ const DEFAULT_FISHBONE_CAPAS: CapaItem[] = [
 
 const FishboneDiagramGenerator: React.FC = () => {
     const toolRef = useRef<HTMLDivElement>(null);
-    const shareUrl = window.location.href;
-    const [problem, setProblem] = useState('Motor Vibration High');
-    const [capas, setCapas] = useState<CapaItem[]>(DEFAULT_FISHBONE_CAPAS);
-
-    const [bones, setBones] = useState<Bone[]>([
-        { category: 'Machine', causes: ['Misalignment', 'Unbalance', 'Bearing Defect'] },
-        { category: 'Method', causes: ['No Alignment Procedure', 'Wrong Lubrication Schedule'] },
-        { category: 'Material', causes: ['Poor Quality Grease', 'Soft Foot'] },
-        { category: 'Man (People)', causes: ['Lack of Training', 'Haste'] },
-        { category: 'Measurement', causes: ['Sensor loose', 'Wrong Calibration'] },
-        { category: 'Environment', causes: ['High Ambient Temp', 'Dust Ingress'] }
-    ]);
+    const [fbState, setFbState, shareUrl] = useShareableState<{
+        problem: string;
+        capas: CapaItem[];
+        bones: Bone[];
+    }>({
+        problem: 'Motor Vibration High',
+        capas: DEFAULT_FISHBONE_CAPAS,
+        bones: [
+            { category: 'Machine', causes: ['Misalignment', 'Unbalance', 'Bearing Defect'] },
+            { category: 'Method', causes: ['No Alignment Procedure', 'Wrong Lubrication Schedule'] },
+            { category: 'Material', causes: ['Poor Quality Grease', 'Soft Foot'] },
+            { category: 'Man (People)', causes: ['Lack of Training', 'Haste'] },
+            { category: 'Measurement', causes: ['Sensor loose', 'Wrong Calibration'] },
+            { category: 'Environment', causes: ['High Ambient Temp', 'Dust Ingress'] }
+        ],
+    });
+    const { problem, capas, bones } = fbState;
+    const setProblem = (v: string) => setFbState(s => ({ ...s, problem: v }));
+    const setCapas = (updater: CapaItem[] | ((p: CapaItem[]) => CapaItem[])) => setFbState(s => ({ ...s, capas: typeof updater === 'function' ? updater(s.capas) : updater }));
+    const setBones = (updater: Bone[] | ((p: Bone[]) => Bone[])) => setFbState(s => ({ ...s, bones: typeof updater === 'function' ? updater(s.bones) : updater }));
 
     const [newCause, setNewCause] = useState('');
     const [activeCategory, setActiveCategory] = useState<string | null>(null);

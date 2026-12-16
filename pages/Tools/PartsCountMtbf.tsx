@@ -19,6 +19,7 @@ import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
+import ReactECharts from 'echarts-for-react';
 
 interface BomPart {
   id: string;
@@ -336,6 +337,24 @@ const PartsCountMtbf: React.FC = () => {
           </span>
           <span className="text-[11px] text-slate-400">Survival at {missionT} Hours</span>
         </div>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-56">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          BOM Failure Rate Risk Contribution (/10⁶ hrs)
+        </div>
+        <ReactECharts
+          option={{
+            animation: false,
+            grid: { left: '16%', right: '6%', top: '12%', bottom: '22%' },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: evaluatedParts.map(p => p.category.slice(0, 14)), axisLabel: { color: '#94a3b8', fontSize: 10 } },
+            yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+            series: [{ type: 'bar', data: evaluatedParts.map(p => Number(p.failureRate.toFixed(4))), itemStyle: { color: '#8b5cf6', borderRadius: [4, 4, 0, 0] } }]
+          }}
+          style={{ height: 'calc(100% - 24px)', width: '100%' }}
+          opts={{ renderer: 'svg' }}
+        />
       </div>
 
       <ShareAndExport

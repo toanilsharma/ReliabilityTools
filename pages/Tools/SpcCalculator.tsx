@@ -10,6 +10,7 @@ import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { InlineMath } from 'react-katex';
+import { useShareableState } from '../../hooks/useShareableState';
 
 interface SpcState {
   meansInput: string; // Comma separated subgroup means
@@ -24,7 +25,7 @@ const A2_FACTOR = 0.577;
 const D2_FACTOR = 2.326;
 
 const SpcCalculator: React.FC = () => {
-  const [state, setState] = useState<SpcState>({
+  const [state, setState, shareUrl] = useShareableState<SpcState>({
     meansInput: '10.02, 10.05, 9.98, 10.01, 10.04, 10.03, 9.99, 10.02',
     rangesInput: '0.12, 0.15, 0.10, 0.14, 0.11, 0.13, 0.09, 0.12',
     usl: '10.30',
@@ -298,7 +299,7 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/spc/`;
 
               <ShareAndExport
                 toolName="SPC & Process Capability Calculator"
-                shareUrl="https://reliabilitytools.co.in/tools/spc/"
+                shareUrl={shareUrl}
                 resultSummary={`Cpk: ${spcResults.Cpk.toFixed(2)} - ${spcResults.statusTitle}`}
               />
               <CalculationProofDrawer

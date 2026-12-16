@@ -9,26 +9,25 @@ import { BlockMath } from 'react-katex';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 const LubricantLifeOptimizer: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  // Inputs
-  const [baseLife, setBaseLife] = useState<string>('10000');
-
-  
-  // Temp inputs
-  const [baseTemp, setBaseTemp] = useState<string>('60');
-  const [actualTemp, setActualTemp] = useState<string>('80');
-
-  // Contamination inputs
-  const [isoCurrent, setIsoCurrent] = useState<string>('21/18');
-  const [isoTarget, setIsoTarget] = useState<string>('16/13');
-  
-  const [waterCurrent, setWaterCurrent] = useState<string>('1000');
-  const [waterTarget, setWaterTarget] = useState<string>('200');
+  const [lubState, setLubState, shareUrl] = useShareableState({
+    baseLife: '10000', baseTemp: '60', actualTemp: '80',
+    isoCurrent: '21/18', isoTarget: '16/13', waterCurrent: '1000', waterTarget: '200'
+  });
+  const { baseLife, baseTemp, actualTemp, isoCurrent, isoTarget, waterCurrent, waterTarget } = lubState;
+  const setBaseLife = (v: string) => setLubState(s => ({ ...s, baseLife: v }));
+  const setBaseTemp = (v: string) => setLubState(s => ({ ...s, baseTemp: v }));
+  const setActualTemp = (v: string) => setLubState(s => ({ ...s, actualTemp: v }));
+  const setIsoCurrent = (v: string) => setLubState(s => ({ ...s, isoCurrent: v }));
+  const setIsoTarget = (v: string) => setLubState(s => ({ ...s, isoTarget: v }));
+  const setWaterCurrent = (v: string) => setLubState(s => ({ ...s, waterCurrent: v }));
+  const setWaterTarget = (v: string) => setLubState(s => ({ ...s, waterTarget: v }));
 
   // Outputs
   const [tempMultiplier, setTempMultiplier] = useState<number>(1);
@@ -129,6 +128,10 @@ const LubricantLifeOptimizer: React.FC = () => {
 
         {/* Current State Card */}
         <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm border-l-4 border-l-red-500">
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" onClick={() => setLubState({ baseLife: '10000', baseTemp: '60', actualTemp: '80', isoCurrent: '21/18', isoTarget: '16/13', waterCurrent: '1000', waterTarget: '200' })} className="px-2 py-1 text-[10px] font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Hydraulic ISO 46</button>
+            <button type="button" onClick={() => setLubState({ baseLife: '20000', baseTemp: '65', actualTemp: '75', isoCurrent: '19/16', isoTarget: '15/12', waterCurrent: '500', waterTarget: '100' })} className="px-2 py-1 text-[10px] font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">PAO Synthetic Gear</button>
+          </div>
           <h3 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-widest mb-4">Current Condition</h3>
           <div className="grid grid-cols-3 gap-3">
             <div>
@@ -291,6 +294,19 @@ const LubricantLifeOptimizer: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="Arrhenius & ISO 4406 Lubricant Life Audit"
+          standard="Arrhenius 10°C Rule / ISO 4406"
+          standardClause="Thermal & Contamination Multipliers"
+          steps={[
+            {
+              name: 'Thermal Oxidation & Cleanliness Extension',
+              formula: 'L_{\\text{actual}} = L_{\\text{base}} \\cdot 0.5^{(T - T_0)/10} \\cdot f_{\\text{ISO}} \\cdot f_{\\text{water}}',
+              substitution: `\\text{Temp Mult}=${tempMultiplier.toFixed(2)},\\; \\text{Particle Mult}=${particleMultiplier.toFixed(2)},\\; \\text{Water Mult}=${waterMultiplier.toFixed(2)}`,
+              result: `\\text{Current RUL}=${Math.round(rulCurrent).toLocaleString()}\\text{h},\\; \\text{Target RUL}=${Math.round(rulTarget).toLocaleString()}\\text{h}`
+            }
+          ]}
+        />
       </div>
     </div>
   );

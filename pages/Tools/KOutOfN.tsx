@@ -12,16 +12,19 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { RbdSeriesParallelDiagram } from '../../components/TheoryVisuals';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 const KOutOfN: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  const [n, setN] = useState<string>('3');
-
-  const [k, setK] = useState<string>('2');
-  const [componentRel, setComponentRel] = useState<string>('95');
-  const [time, setTime] = useState<string>('8760');
+  const [knState, setKnState, shareUrl] = useShareableState({
+    n: '3', k: '2', componentRel: '95', time: '8760'
+  });
+  const { n, k, componentRel, time } = knState;
+  const setN = (v: string) => setKnState(s => ({ ...s, n: v }));
+  const setK = (v: string) => setKnState(s => ({ ...s, k: v }));
+  const setComponentRel = (v: string) => setKnState(s => ({ ...s, componentRel: v }));
+  const setTime = (v: string) => setKnState(s => ({ ...s, time: v }));
 
   const rel = parseFloat(componentRel) / 100;
   const result = calculateKOutOfN(

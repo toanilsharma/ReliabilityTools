@@ -12,6 +12,7 @@ import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
+import { useShareableState } from '../../hooks/useShareableState';
 
 function poissonCdf(c: number, mu: number): number {
   let sum = 0;
@@ -58,18 +59,21 @@ function solveBinomialSampleSize(rel: number, conf: number, c: number): number {
 
 const TestPlanner: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  const [mode, setMode] = useState<'MTBF' | 'Reliability'>('MTBF');
-
-
-  // MTBF Inputs
-  const [targetMtbf, setTargetMtbf] = useState<string>('5000');
-  const [confidence, setConfidence] = useState<string>('90');
-  const [allowedFailures, setAllowedFailures] = useState<string>('0');
-
-  // Reliability Inputs
-  const [targetReliability, setTargetReliability] = useState<string>('90');
-  const [numUnits, setNumUnits] = useState<string>('10');
+  const [tpState, setTpState, shareUrl] = useShareableState({
+    mode: 'MTBF' as 'MTBF' | 'Reliability',
+    targetMtbf: '5000',
+    confidence: '90',
+    allowedFailures: '0',
+    targetReliability: '90',
+    numUnits: '10',
+  });
+  const { mode, targetMtbf, confidence, allowedFailures, targetReliability, numUnits } = tpState;
+  const setMode = (v: 'MTBF' | 'Reliability') => setTpState(s => ({ ...s, mode: v }));
+  const setTargetMtbf = (v: string) => setTpState(s => ({ ...s, targetMtbf: v }));
+  const setConfidence = (v: string) => setTpState(s => ({ ...s, confidence: v }));
+  const setAllowedFailures = (v: string) => setTpState(s => ({ ...s, allowedFailures: v }));
+  const setTargetReliability = (v: string) => setTpState(s => ({ ...s, targetReliability: v }));
+  const setNumUnits = (v: string) => setTpState(s => ({ ...s, numUnits: v }));
 
   // Results
   const [resultTime, setResultTime] = useState<number | null>(null);
@@ -132,6 +136,10 @@ const TestPlanner: React.FC = () => {
 
       {/* Input */}
       <div className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-700">
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          <button type="button" onClick={() => setTpState({ mode: 'MTBF', targetMtbf: '5000', confidence: '90', allowedFailures: '0', targetReliability: '90', numUnits: '10' })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">5k MTBF (0-Fail)</button>
+          <button type="button" onClick={() => setTpState({ mode: 'Reliability', targetMtbf: '5000', confidence: '90', allowedFailures: '0', targetReliability: '95', numUnits: '10' })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">R95C90 Bogey</button>
+        </div>
         <div className="flex gap-2 mb-6">
           <button
             onClick={() => { setMode('MTBF'); setResultTime(null); setResultSamples(null); }}

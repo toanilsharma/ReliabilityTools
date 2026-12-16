@@ -14,6 +14,8 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
+import ReactECharts from 'echarts-for-react';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
@@ -353,6 +355,28 @@ const CpmTurnaround: React.FC = () => {
         </div>
       </div>
 
+      {/* CPM Activity Gantt & Critical Path Chart */}
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-64">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          Turnaround Activity Duration &amp; Critical Path (Red = Zero Float)
+        </div>
+        <ReactECharts
+          option={{
+            animation: false,
+            grid: { left: '14%', right: '6%', top: '10%', bottom: '20%' },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'value', name: 'Duration (Days)', nameLocation: 'middle', nameGap: 24, axisLabel: { color: '#94a3b8' } },
+            yAxis: { type: 'category', data: nodes.map(n => n.code), axisLabel: { color: '#94a3b8' } },
+            series: [{
+              type: 'bar',
+              data: nodes.map(n => ({ value: n.dur, itemStyle: { color: n.isCritical ? '#ef4444' : '#06b6d4' } }))
+            }]
+          }}
+          style={{ height: 'calc(100% - 24px)', width: '100%' }}
+          opts={{ renderer: 'svg' }}
+        />
+      </div>
+
       <ShareAndExport
         toolName="CPM Turnaround & Shutdown Calculator"
         shareUrl="https://reliabilitytools.co.in/tools/cpm-turnaround/"
@@ -379,6 +403,19 @@ const CpmTurnaround: React.FC = () => {
           Total_Float_Days: n.float,
           Critical: n.isCritical ? "YES" : "NO"
         }))}
+      />
+      <CalculationProofDrawer
+        title="Critical Path Method (CPM) Schedule Audit"
+        standard="ISO 21500 / PMI PMBOK"
+        standardClause="Forward & Backward Pass Float"
+        steps={[
+          {
+            name: 'Critical Path & Total Duration',
+            formula: '\\text{Total Float} = LS - ES = LF - EF\\quad (\\text{Critical: } TF = 0)',
+            substitution: `\\text{Critical Chain: } ${criticalPath.join(' \\to ')}`,
+            result: `T_{\\text{outage}} = ${totalDuration}\\text{ days},\\; \\text{Loss} = \\$${Math.round(totalOutageCost).toLocaleString()}`
+          }
+        ]}
       />
     </div>
   );

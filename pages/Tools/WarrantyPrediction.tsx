@@ -2,22 +2,26 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 
 import ReactECharts from 'echarts-for-react';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
+import { useShareableState } from '../../hooks/useShareableState';
 
 const WarrantyPrediction: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  const [beta, setBeta] = useState<number>(1.5);
-
-  const [eta, setEta] = useState<number>(24);
-  const [salesPerMonth, setSalesPerMonth] = useState<number>(1000);
-  const [monthsOfSales, setMonthsOfSales] = useState<number>(12);
-  const [warrantyLength, setWarrantyLength] = useState<number>(12);
-  const [costPerReturn, setCostPerReturn] = useState<number>(250);
+  const [wState, setWState, shareUrl] = useShareableState({
+    beta: 1.5, eta: 24, salesPerMonth: 1000, monthsOfSales: 12, warrantyLength: 12, costPerReturn: 250
+  });
+  const { beta, eta, salesPerMonth, monthsOfSales, warrantyLength, costPerReturn } = wState;
+  const setBeta = (v: number) => setWState(s => ({ ...s, beta: v }));
+  const setEta = (v: number) => setWState(s => ({ ...s, eta: v }));
+  const setSalesPerMonth = (v: number) => setWState(s => ({ ...s, salesPerMonth: v }));
+  const setMonthsOfSales = (v: number) => setWState(s => ({ ...s, monthsOfSales: v }));
+  const setWarrantyLength = (v: number) => setWState(s => ({ ...s, warrantyLength: v }));
+  const setCostPerReturn = (v: number) => setWState(s => ({ ...s, costPerReturn: v }));
 
   const { forecast, summary } = useMemo(() => {
     const forecastData = [] as Array<{ month: number; failures: number; cost: number }>;
@@ -95,6 +99,10 @@ const WarrantyPrediction: React.FC = () => {
 
       <div className="lg:col-span-1 space-y-4">
         <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-xl space-y-4">
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" onClick={() => setWState({ beta: 1.5, eta: 24, salesPerMonth: 1000, monthsOfSales: 12, warrantyLength: 12, costPerReturn: 250 })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">12-Mo Industrial Pump</button>
+            <button type="button" onClick={() => setWState({ beta: 0.8, eta: 48, salesPerMonth: 2500, monthsOfSales: 18, warrantyLength: 24, costPerReturn: 180 })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Infant Mortality Electronics</button>
+          </div>
           <h3 className="font-bold text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-800 pb-2">Product Reliability</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -166,6 +174,19 @@ const WarrantyPrediction: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="Weibull Cohort Warranty Liability Audit"
+          standard="IEC 61649 / Nelson Cohort Superposition"
+          standardClause="Monthly Return & Financial Reserve"
+          steps={[
+            {
+              name: 'Cohort Superposition Return Forecast',
+              formula: 'N_{\\text{claims}} = \\sum_{c} N_c \\cdot \\left[F(t_{\\text{end}}) - F(t_{\\text{start}})\\right]',
+              substitution: `\\beta=${beta},\\; \\eta=${eta}\\text{ mo},\\; \\text{Sales}=${salesPerMonth}/\\text{mo},\\; W=${warrantyLength}\\text{ mo}`,
+              result: `${Math.round(summary.totalFailures).toLocaleString()}\\text{ returns} \\; (\\$${Math.round(summary.liability).toLocaleString()})`
+            }
+          ]}
+        />
       </div>
     </div>
 

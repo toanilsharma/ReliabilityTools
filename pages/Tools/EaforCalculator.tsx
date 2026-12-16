@@ -12,6 +12,8 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
+import ReactECharts from 'echarts-for-react';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
@@ -258,6 +260,32 @@ const EaforCalculator: React.FC = () => {
         </div>
       </div>
 
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-56">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          IEEE 762 Availability &amp; Forced Outage Metrics (%)
+        </div>
+        <ReactECharts
+          option={{
+            animation: false,
+            grid: { left: '12%', right: '6%', top: '12%', bottom: '20%' },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: ['EAF (%)', 'AF (%)', 'EFOR (%)', 'FOR (%)'], axisLabel: { color: '#94a3b8' } },
+            yAxis: { type: 'value', max: 100, axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+            series: [{
+              type: 'bar',
+              data: [
+                { value: Number(eaf.toFixed(2)), itemStyle: { color: '#10b981' } },
+                { value: Number(af.toFixed(2)), itemStyle: { color: '#06b6d4' } },
+                { value: Number(eforRate.toFixed(2)), itemStyle: { color: '#ef4444' } },
+                { value: Number(forRate.toFixed(2)), itemStyle: { color: '#f59e0b' } }
+              ]
+            }]
+          }}
+          style={{ height: 'calc(100% - 24px)', width: '100%' }}
+          opts={{ renderer: 'svg' }}
+        />
+      </div>
+
       <ShareAndExport
         toolName="IEEE 762 EAF & EFOR Calculator"
         shareUrl="https://reliabilitytools.co.in/tools/eafor/"
@@ -287,6 +315,19 @@ const EaforCalculator: React.FC = () => {
           { Parameter: "FOR (%)", Value: forRate.toFixed(2) },
           { Parameter: "FOH", Value: numFoh },
           { Parameter: "SH", Value: numSh }
+        ]}
+      />
+      <CalculationProofDrawer
+        title="IEEE 762 Generating Unit EAF & EFOR Audit"
+        standard="IEEE Std 762 / NERC GADS"
+        standardClause="Equivalent Availability & Forced Outage Rate"
+        steps={[
+          {
+            name: 'Equivalent Availability & Forced Outage Rate',
+            formula: '\\text{EAF} = \\frac{\\text{AH} - \\text{EPDH} - \\text{EFDH}}{\\text{PH}},\\quad \\text{EFOR} = \\frac{\\text{FOH} + \\text{EFDH}}{\\text{SH} + \\text{FOH} + \\text{EFDH}_{\\text{RS}}}',
+            substitution: `\\text{PH}=${numPh},\\; \\text{SH}=${numSh},\\; \\text{FOH}=${numFoh},\\; \\text{POH}=${numPoh}`,
+            result: `\\text{EAF} = ${eaf.toFixed(2)}\\%,\\; \\text{EFOR} = ${eforRate.toFixed(2)}\\%`
+          }
         ]}
       />
     </div>

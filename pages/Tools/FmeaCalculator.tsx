@@ -13,6 +13,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
+import { useShareableState } from '../../hooks/useShareableState';
 import { motion } from 'framer-motion';
 
 interface FmeaRow {
@@ -56,22 +57,28 @@ function getActionPriority(s: number, o: number, d: number): { level: 'H' | 'M' 
 }
 
 const FmeaCalculator: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'calculator' | 'worksheet'>('worksheet');
+  const [fmeaState, setFmeaState, shareUrl] = useShareableState({
+    activeTab: 'worksheet' as 'calculator' | 'worksheet',
+    severity: 5,
+    occurrence: 5,
+    detection: 5,
+    rows: [
+      { id: generateId(), item: 'Pump Assembly', failureMode: 'Seal Leak', effect: 'Loss of pressure', s: 7, cause: 'Worn O-ring', o: 5, control: 'Visual Inspection', d: 4 },
+      { id: generateId(), item: 'Control Board', failureMode: 'Short Circuit', effect: 'System shutdown', s: 8, cause: 'Moisture ingress', o: 3, control: 'Conformal Coating', d: 2 },
+    ] as FmeaRow[],
+  });
+  const { activeTab, severity, occurrence, detection } = fmeaState;
+  const setActiveTab = (v: 'calculator' | 'worksheet') => setFmeaState(s => ({ ...s, activeTab: v }));
+  const setSeverity = (v: number) => setFmeaState(s => ({ ...s, severity: v }));
+  const setOccurrence = (v: number) => setFmeaState(s => ({ ...s, occurrence: v }));
+  const setDetection = (v: number) => setFmeaState(s => ({ ...s, detection: v }));
 
-  const [severity, setSeverity] = useState(5);
-  const [occurrence, setOccurrence] = useState(5);
-  const [detection, setDetection] = useState(5);
-
-  const [historyStack, setHistoryStack] = useState<FmeaRow[][]>([[
-    { id: generateId(), item: 'Pump Assembly', failureMode: 'Seal Leak', effect: 'Loss of pressure', s: 7, cause: 'Worn O-ring', o: 5, control: 'Visual Inspection', d: 4 },
-    { id: generateId(), item: 'Control Board', failureMode: 'Short Circuit', effect: 'System shutdown', s: 8, cause: 'Moisture ingress', o: 3, control: 'Conformal Coating', d: 2 },
-  ]]);
+  const [historyStack, setHistoryStack] = useState<FmeaRow[][]>([fmeaState.rows]);
   const [historyStep, setHistoryStep] = useState(0);
 
   const currentRows = historyStack[historyStep] || [];
   const { theme } = useTheme();
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/fmea/';
 
 
   const chartColors = {

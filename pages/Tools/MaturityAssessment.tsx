@@ -8,6 +8,7 @@ import ShareAndExport from '../../components/ShareAndExport';
 import { useRef } from 'react';
 import { BlockMath } from 'react-katex';
 import { MaturityStepLadder } from '../../components/TheoryVisuals';
+import { useShareableState } from '../../hooks/useShareableState';
 
 interface Question {
   id: number;
@@ -32,10 +33,15 @@ const CATEGORIES = ['Strategy', 'Data', 'Analysis', 'Execution', 'Culture'];
 
 const MaturityAssessment: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/assessment/';
-  const [scores, setScores] = useState<Record<number, number>>({});
-
-  const [showResult, setShowResult] = useState(false);
+  const [maState, setMaState, shareUrl] = useShareableState<{ scores: Record<number, number>; showResult: boolean }>({
+    scores: {},
+    showResult: false,
+  });
+  const { scores, showResult } = maState;
+  const setScores = (updater: Record<number, number> | ((p: Record<number, number>) => Record<number, number>)) => {
+    setMaState(s => ({ ...s, scores: typeof updater === 'function' ? updater(s.scores) : updater }));
+  };
+  const setShowResult = (v: boolean) => setMaState(s => ({ ...s, showResult: v }));
 
   const handleScoreChange = (id: number, val: number) => {
     setScores(prev => ({ ...prev, [id]: val }));

@@ -9,15 +9,18 @@ import ReactECharts from 'echarts-for-react';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
 import { BlockMath, InlineMath } from 'react-katex';
+import { useShareableState } from '../../hooks/useShareableState';
 
 const CostRiskOptimization: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  const [beta, setBeta] = useState<number>(2.5);
-
-  const [eta, setEta] = useState<number>(1000);
-  const [cPM, setCPM] = useState<number>(500);
-  const [cCM, setCCM] = useState<number>(5000);
+  const [crState, setCrState, shareUrl] = useShareableState({
+    beta: 2.5, eta: 1000, cPM: 500, cCM: 5000
+  });
+  const { beta, eta, cPM, cCM } = crState;
+  const setBeta = (v: number) => setCrState(s => ({ ...s, beta: v }));
+  const setEta = (v: number) => setCrState(s => ({ ...s, eta: v }));
+  const setCPM = (v: number) => setCrState(s => ({ ...s, cPM: v }));
+  const setCCM = (v: number) => setCrState(s => ({ ...s, cCM: v }));
 
   const { data, optimalTime, minCost } = useMemo(() => {
     if (beta <= 1) return { data: [], optimalTime: null as number | null, minCost: null as number | null };
@@ -96,6 +99,10 @@ const CostRiskOptimization: React.FC = () => {
     <div className="grid lg:grid-cols-3 gap-8" ref={toolRef}>
 
       <div className="lg:col-span-1 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900 p-6 space-y-6">
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" onClick={() => setCrState({ beta: 2.5, eta: 1000, cPM: 500, cCM: 5000 })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">10:1 Failure Penalty</button>
+          <button type="button" onClick={() => setCrState({ beta: 3.2, eta: 8000, cPM: 1200, cCM: 9500 })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Turbine Bearing</button>
+        </div>
         <div>
           <h3 className="font-bold text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700 pb-2 mb-4">Component Reliability</h3>
           <div className="space-y-4">

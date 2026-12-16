@@ -11,6 +11,7 @@ import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
 import ReactECharts from 'echarts-for-react';
+import { useShareableState } from '../../hooks/useShareableState';
 
 interface BearingLifeState {
   dynamicLoadC: string;
@@ -32,7 +33,7 @@ const A1_FACTORS: Record<BearingLifeState['reliabilityLevel'], { a1: number; lab
 };
 
 const BearingLifeCalculator: React.FC = () => {
-  const [state, setState] = useState<BearingLifeState>({
+  const [state, setState, shareUrl] = useShareableState<BearingLifeState>({
     dynamicLoadC: '28.1',
     equivalentLoadP: '4.2',
     speedRpm: '1750',
@@ -464,7 +465,7 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/bearing-l
 
             <ShareAndExport
               toolName="L10 Bearing Life Calculator (ISO 281)"
-              shareUrl="https://reliabilitytools.co.in/tools/bearing-life/"
+              shareUrl={shareUrl}
               resultSummary={`L10h: ${calculationResults.l10Hours.toFixed(0)} hours`}
             />
 

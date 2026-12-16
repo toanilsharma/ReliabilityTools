@@ -13,15 +13,18 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { EoqInventorySawtooth } from '../../components/TheoryVisuals';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 const EoqCalculator: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  const [demand, setDemand] = useState<string>('1000');
-
-  const [orderingCost, setOrderingCost] = useState<string>('50');
-  const [holdingCost, setHoldingCost] = useState<string>('2.5');
+  const [eoqState, setEoqState, shareUrl] = useShareableState({
+    demand: '1000', orderingCost: '50', holdingCost: '2.5'
+  });
+  const { demand, orderingCost, holdingCost } = eoqState;
+  const setDemand = (v: string) => setEoqState(s => ({ ...s, demand: v }));
+  const setOrderingCost = (v: string) => setEoqState(s => ({ ...s, orderingCost: v }));
+  const setHoldingCost = (v: string) => setEoqState(s => ({ ...s, holdingCost: v }));
 
   const eoq = calculateEOQ(parseFloat(demand) || 0, parseFloat(orderingCost) || 0, parseFloat(holdingCost) || 0);
   const ordersPerYear = (parseFloat(demand) || 0) / (eoq || 1);

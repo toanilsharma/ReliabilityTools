@@ -8,6 +8,7 @@ import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
 import { useRef } from 'react';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 const AUDIT_TEMPLATES: Record<string, Array<{ id: number; category: string; text: string; checked: boolean; note?: string }>> = {
@@ -40,9 +41,15 @@ const AUDIT_TEMPLATES: Record<string, Array<{ id: number; category: string; text
 
 const SystemReliabilityValidator: React.FC = () => {
     const toolRef = useRef<HTMLDivElement>(null);
-    const shareUrl = window.location.href;
-    const [activeTemplate, setActiveTemplate] = useState<string>('Design Review Gate');
-    const [checklist, setChecklist] = useState(AUDIT_TEMPLATES['Design Review Gate']);
+    const [svState, setSvState, shareUrl] = useShareableState({
+        activeTemplate: 'Design Review Gate',
+        checklist: AUDIT_TEMPLATES['Design Review Gate'],
+    });
+    const { activeTemplate, checklist } = svState;
+    const setActiveTemplate = (v: string) => setSvState(s => ({ ...s, activeTemplate: v }));
+    const setChecklist = (updater: typeof checklist | ((p: typeof checklist) => typeof checklist)) => {
+        setSvState(s => ({ ...s, checklist: typeof updater === 'function' ? updater(s.checklist) : updater }));
+    };
 
     const switchTemplate = (tplName: string) => {
         setActiveTemplate(tplName);

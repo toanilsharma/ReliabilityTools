@@ -8,6 +8,8 @@ import ShareAndExport from '../../components/ShareAndExport';
 import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
+import { useShareableState } from '../../hooks/useShareableState';
+import ReactECharts from 'echarts-for-react';
 
 interface VibrationState {
   rmsVelocity: string;
@@ -22,7 +24,7 @@ const MACHINE_GROUPS = [
 ];
 
 const VibrationSeverityChecker: React.FC = () => {
-  const [state, setState] = useState<VibrationState>({
+  const [state, setState, shareUrl] = useShareableState<VibrationState>({
     rmsVelocity: '3.2',
     machineGroup: 'group2'
   });
@@ -148,6 +150,11 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/vibration
             <h3 className="font-black text-slate-900 dark:text-white uppercase tracking-wider text-sm flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
               <Activity className="w-4 h-4 text-cyan-500" /> Vibration Inputs
             </h3>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" onClick={() => setState({ rmsVelocity: '1.1', machineGroup: 'group2' })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Healthy Motor (1.1)</button>
+              <button type="button" onClick={() => setState({ rmsVelocity: '3.2', machineGroup: 'group2' })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Alert Pump (3.2)</button>
+              <button type="button" onClick={() => setState({ rmsVelocity: '8.5', machineGroup: 'group3' })} className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Trip Danger (8.5)</button>
+            </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
@@ -246,9 +253,35 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/vibration
               </p>
             </div>
 
+            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl h-44">
+              <div className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                ISO 20816 Zone Threshold Comparison (mm/s RMS)
+              </div>
+              <ReactECharts
+                option={{
+                  animation: false,
+                  grid: { left: '12%', right: '6%', top: '12%', bottom: '20%' },
+                  tooltip: { trigger: 'axis' },
+                  xAxis: { type: 'category', data: ['Zone A Max', 'Zone B Max', 'Zone C Max', 'Measured'], axisLabel: { color: '#94a3b8' } },
+                  yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+                  series: [{
+                    type: 'bar',
+                    data: [
+                      { value: evaluationResult.limits.zoneA, itemStyle: { color: '#10b981' } },
+                      { value: evaluationResult.limits.zoneB, itemStyle: { color: '#eab308' } },
+                      { value: evaluationResult.limits.zoneC, itemStyle: { color: '#f97316' } },
+                      { value: parseFloat(rmsVelocity) || 0, itemStyle: { color: '#06b6d4' } }
+                    ]
+                  }]
+                }}
+                style={{ height: 'calc(100% - 24px)', width: '100%' }}
+                opts={{ renderer: 'svg' }}
+              />
+            </div>
+
             <ShareAndExport
               toolName="Vibration Severity Checker"
-              shareUrl="https://reliabilitytools.co.in/tools/vibration-severity/"
+              shareUrl={shareUrl}
               resultSummary={`${rmsVelocity} mm/s - ${evaluationResult.zoneTitle}`}
             />
           </div>

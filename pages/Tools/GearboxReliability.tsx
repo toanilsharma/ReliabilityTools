@@ -11,22 +11,25 @@ import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 const GearboxReliability: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  // Base Inputs
-  const [calcStress, setCalcStress] = useState<string>('120000'); // Sc or St in psi
-
-  const [allowStress, setAllowStress] = useState<string>('150000'); // Sac or Sat in psi
-  const [cycles, setCycles] = useState<string>('10000000'); // N cycles
-  const [stressType, setStressType] = useState<'contact' | 'bending'>('contact');
-  const [stressUnit, setStressUnit] = useState<'psi' | 'MPa'>('psi');
-  const [overloadFactor, setOverloadFactor] = useState<string>('1.0');
-  
-  // Modification Factors
-  const [tempFactor, setTempFactor] = useState<string>('1.0'); // Kt
+  const [gbState, setGbState, shareUrl] = useShareableState({
+    calcStress: '120000', allowStress: '150000', cycles: '10000000',
+    stressType: 'contact' as 'contact' | 'bending',
+    stressUnit: 'psi' as 'psi' | 'MPa',
+    overloadFactor: '1.0', tempFactor: '1.0'
+  });
+  const { calcStress, allowStress, cycles, stressType, stressUnit, overloadFactor, tempFactor } = gbState;
+  const setCalcStress = (v: string) => setGbState(s => ({ ...s, calcStress: v }));
+  const setAllowStress = (v: string) => setGbState(s => ({ ...s, allowStress: v }));
+  const setCycles = (v: string) => setGbState(s => ({ ...s, cycles: v }));
+  const setStressType = (v: 'contact' | 'bending') => setGbState(s => ({ ...s, stressType: v }));
+  const setStressUnit = (v: 'psi' | 'MPa') => setGbState(s => ({ ...s, stressUnit: v }));
+  const setOverloadFactor = (v: string) => setGbState(s => ({ ...s, overloadFactor: v }));
+  const setTempFactor = (v: string) => setGbState(s => ({ ...s, tempFactor: v }));
   
   // Outputs
   const [requiredKr, setRequiredKr] = useState<number | null>(null);
@@ -108,6 +111,10 @@ const GearboxReliability: React.FC = () => {
 
       <div className="space-y-6">
         <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            <button type="button" onClick={() => setGbState({ calcStress: '120000', allowStress: '150000', cycles: '10000000', stressType: 'contact', stressUnit: 'psi', overloadFactor: '1.0', tempFactor: '1.0' })} className="px-2 py-1 text-[10px] font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Carburized Pitting</button>
+            <button type="button" onClick={() => setGbState({ calcStress: '42000', allowStress: '65000', cycles: '50000000', stressType: 'bending', stressUnit: 'psi', overloadFactor: '1.25', tempFactor: '1.0' })} className="px-2 py-1 text-[10px] font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500">Heavy Shock Bending</button>
+          </div>
           <h3 className="font-black text-slate-900 dark:text-white text-xs uppercase tracking-widest mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">Gear Stress Parameters</h3>
           
           <div className="mb-4">

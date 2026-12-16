@@ -8,6 +8,7 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { FaultTreeVisual } from '../../components/TheoryVisuals';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 type NodeType = 'AND' | 'OR' | 'K_OF_N' | 'EVENT';
@@ -128,21 +129,23 @@ function extractMinimalCutSets(node: FTANode): string[][] {
 
 const FaultTreeAnalysis: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/fta/';
-  const [tree, setTree] = useState<FTANode>({
-
-    id: generateId(),
-    type: 'OR',
-    name: 'Top Event',
-    probability: 0,
-    children: [
-      { id: generateId(), type: 'EVENT', name: 'Software Failure', probability: 0.05, children: [] },
-      { id: generateId(), type: 'AND', name: 'Hardware Failure', probability: 0, children: [
-          { id: generateId(), type: 'EVENT', name: 'Primary Pump Fails', probability: 0.1, children: [] },
-          { id: generateId(), type: 'EVENT', name: 'Backup Pump Fails', probability: 0.1, children: [] }
-      ]}
-    ]
+  const [ftaState, setFtaState, shareUrl] = useShareableState<{ tree: FTANode }>({
+    tree: {
+      id: generateId(),
+      type: 'OR',
+      name: 'Top Event',
+      probability: 0,
+      children: [
+        { id: generateId(), type: 'EVENT', name: 'Software Failure', probability: 0.05, children: [] },
+        { id: generateId(), type: 'AND', name: 'Hardware Failure', probability: 0, children: [
+            { id: generateId(), type: 'EVENT', name: 'Primary Pump Fails', probability: 0.1, children: [] },
+            { id: generateId(), type: 'EVENT', name: 'Backup Pump Fails', probability: 0.1, children: [] }
+        ]}
+      ]
+    }
   });
+  const { tree } = ftaState;
+  const setTree = (nextTree: FTANode) => setFtaState({ tree: nextTree });
 
   // Math
   const calculateProbability = (node: FTANode, override?: { id: string; prob: number }): number => {

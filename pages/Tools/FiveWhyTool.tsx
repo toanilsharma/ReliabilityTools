@@ -7,6 +7,7 @@ import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
 import RcaCapaMatrix, { CapaItem } from '../../components/RcaCapaMatrix';
 import { trackToolCalculation } from '../../utils/analytics';
+import { useShareableState } from '../../hooks/useShareableState';
 
 interface WhyRow {
   id: string;
@@ -70,9 +71,19 @@ const DEFAULT_CAPAS: CapaItem[] = [
 ];
 
 const FiveWhyTool: React.FC = () => {
-  const [problemStatement, setProblemStatement] = useState<string>('Unplanned outage on Line 2 due to pump P-101 failure.');
-  const [whys, setWhys] = useState<WhyRow[]>(DEFAULT_WHYS);
-  const [capas, setCapas] = useState<CapaItem[]>(DEFAULT_CAPAS);
+  const [fwState, setFwState, shareUrl] = useShareableState<{
+    problemStatement: string;
+    whys: WhyRow[];
+    capas: CapaItem[];
+  }>({
+    problemStatement: 'Unplanned outage on Line 2 due to pump P-101 failure.',
+    whys: DEFAULT_WHYS,
+    capas: DEFAULT_CAPAS,
+  });
+  const { problemStatement, whys, capas } = fwState;
+  const setProblemStatement = (v: string) => setFwState(s => ({ ...s, problemStatement: v }));
+  const setWhys = (updater: WhyRow[] | ((p: WhyRow[]) => WhyRow[])) => setFwState(s => ({ ...s, whys: typeof updater === 'function' ? updater(s.whys) : updater }));
+  const setCapas = (updater: CapaItem[] | ((p: CapaItem[]) => CapaItem[])) => setFwState(s => ({ ...s, capas: typeof updater === 'function' ? updater(s.capas) : updater }));
   const [copiedReport, setCopiedReport] = useState(false);
   const [errors, setErrors] = useState<string>('');
   const toolRef = useRef<HTMLDivElement>(null);
@@ -291,7 +302,7 @@ Generated via Reliability Tools: https://reliabilitytools.co.in/tools/5-why/`;
 
             <ShareAndExport
               toolName="5-Why RCA Builder"
-              shareUrl="https://reliabilitytools.co.in/tools/5-why/"
+              shareUrl={shareUrl}
               resultSummary={`Root Cause: ${formattedReport.rootCause}`}
             />
           </div>

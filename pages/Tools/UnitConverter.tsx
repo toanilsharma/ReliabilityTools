@@ -8,7 +8,9 @@ import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
 import { InlineMath, BlockMath } from 'react-katex';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
+import { useShareableState } from '../../hooks/useShareableState';
 
 
 // Helper for card styling
@@ -70,28 +72,25 @@ const InputGroup = ({
 
 const UnitConverter: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
-  const shareUrl = window.location.href;
-  // Time State
-  const [hours, setHours] = useState<string>('8760');
-
-  const [years, setYears] = useState<string>('1');
-  const [days, setDays] = useState<string>('365');
-
-  // Temp State
-  const [celsius, setCelsius] = useState<string>('100');
-  const [fahrenheit, setFahrenheit] = useState<string>('212');
-
-  // Pressure State
-  const [psi, setPsi] = useState<string>('100');
-  const [bar, setBar] = useState<string>('6.89');
-
-  // Power State
-  const [kw, setKw] = useState<string>('75');
-  const [hp, setHp] = useState<string>('100');
-
-  // Vibration State
-  const [ips, setIps] = useState<string>('0.15');
-  const [mms, setMms] = useState<string>('3.81');
+  const [ucState, setUcState, shareUrl] = useShareableState({
+    hours: '8760', years: '1', days: '365',
+    celsius: '100', fahrenheit: '212',
+    psi: '100', bar: '6.89',
+    kw: '75', hp: '100',
+    ips: '0.15', mms: '3.81'
+  });
+  const { hours, years, days, celsius, fahrenheit, psi, bar, kw, hp, ips, mms } = ucState;
+  const setHours = (v: string) => setUcState(s => ({ ...s, hours: v }));
+  const setYears = (v: string) => setUcState(s => ({ ...s, years: v }));
+  const setDays = (v: string) => setUcState(s => ({ ...s, days: v }));
+  const setCelsius = (v: string) => setUcState(s => ({ ...s, celsius: v }));
+  const setFahrenheit = (v: string) => setUcState(s => ({ ...s, fahrenheit: v }));
+  const setPsi = (v: string) => setUcState(s => ({ ...s, psi: v }));
+  const setBar = (v: string) => setUcState(s => ({ ...s, bar: v }));
+  const setKw = (v: string) => setUcState(s => ({ ...s, kw: v }));
+  const setHp = (v: string) => setUcState(s => ({ ...s, hp: v }));
+  const setIps = (v: string) => setUcState(s => ({ ...s, ips: v }));
+  const setMms = (v: string) => setUcState(s => ({ ...s, mms: v }));
 
   // Flow State
   const [gpm, setGpm] = useState<string>('100');
@@ -374,6 +373,19 @@ const UnitConverter: React.FC = () => {
           ]}
         />
       </div>
+      <CalculationProofDrawer
+        title="Reliability & Engineering Unit Conversion Factors"
+        standard="SI / ISO 80000"
+        standardClause="Exact Conversion Identities"
+        steps={[
+          {
+            name: 'Time, Pressure, Power & Vibration Identities',
+            formula: '1\\text{ yr} = 8760\\text{ hrs},\\; 1\\text{ bar} = 14.5038\\text{ psi},\\; 1\\text{ HP} = 0.7457\\text{ kW},\\; 1\\text{ in/s} = 25.4\\text{ mm/s}',
+            substitution: `${hours}\\text{ hrs},\\; ${psi}\\text{ psi},\\; ${kw}\\text{ kW},\\; ${mms}\\text{ mm/s}`,
+            result: `${years}\\text{ yrs},\\; ${bar}\\text{ bar},\\; ${hp}\\text{ HP},\\; ${ips}\\text{ in/s}`
+          }
+        ]}
+      />
     </div>
 
   );

@@ -17,6 +17,7 @@ import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
+import ReactECharts from 'echarts-for-react';
 
 interface IPLItem {
   id: string;
@@ -326,6 +327,31 @@ const LopaCalculator: React.FC = () => {
             {residualRiskGap > 1 ? `Requires RRF of ${Math.ceil(residualRiskGap)}` : 'Risk is ALARP'}
           </span>
         </div>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-56">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          LOPA Risk-Reduction Log10 Waterfall (Events / Year)
+        </div>
+        <ReactECharts
+          option={{
+            animation: false,
+            grid: { left: '14%', right: '6%', top: '12%', bottom: '20%' },
+            tooltip: { trigger: 'axis', formatter: (p: any) => `${p[0].name}: ${Number(p[0].value).toExponential(2)} /yr` },
+            xAxis: { type: 'category', data: ['Unmitigated', 'Mitigated', 'Target'], axisLabel: { color: '#94a3b8' } },
+            yAxis: { type: 'log', axisLabel: { color: '#94a3b8', formatter: (v: number) => v.toExponential(0) }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+            series: [{
+              type: 'bar',
+              data: [
+                { value: Math.max(1e-9, unmitigatedFreq), itemStyle: { color: '#ef4444' } },
+                { value: Math.max(1e-9, mitigatedFreq), itemStyle: { color: '#06b6d4' } },
+                { value: Math.max(1e-9, numTarget), itemStyle: { color: '#10b981' } }
+              ]
+            }]
+          }}
+          style={{ height: 'calc(100% - 24px)', width: '100%' }}
+          opts={{ renderer: 'svg' }}
+        />
       </div>
 
       <ShareAndExport
