@@ -10,6 +10,7 @@ import { BlockMath, InlineMath } from 'react-katex';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { EoqInventorySawtooth } from '../../components/TheoryVisuals';
 
@@ -214,6 +215,25 @@ const EoqCalculator: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="Wilson EOQ Optimization Derivation"
+          standard="ISO 55000 / Spare Parts Inventory"
+          standardClause="Economic Order Quantity"
+          steps={[
+            {
+              name: 'Optimal Order Quantity (EOQ)',
+              formula: 'Q^* = \\sqrt{\\frac{2 \\cdot D \\cdot S}{H}}',
+              substitution: `Q^* = \\sqrt{\\frac{2 \\cdot ${demand} \\cdot ${orderingCost}}{${holdingCost}}}`,
+              result: `Q^* = ${Math.round(eoq).toLocaleString()}\\text{ units}`
+            },
+            {
+              name: 'Annual Replenishment Orders',
+              formula: 'N = \\frac{D}{Q^*}',
+              substitution: `N = \\frac{${demand}}{${Math.round(eoq) || 1}}`,
+              result: `${ordersPerYear.toFixed(2)}\\text{ orders/year}`
+            }
+          ]}
+        />
       </div>
     </div>
 

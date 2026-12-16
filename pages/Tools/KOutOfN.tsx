@@ -9,6 +9,7 @@ import { InlineMath, BlockMath } from 'react-katex';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { RbdSeriesParallelDiagram } from '../../components/TheoryVisuals';
 
@@ -202,6 +203,25 @@ const KOutOfN: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="K-out-of-N Binomial Voting Derivation"
+          standard="IEC 61078 / IEEE 493"
+          standardClause="Active Parallel Partial Redundancy"
+          steps={[
+            {
+              name: 'Binomial Survival Sum',
+              formula: 'R_{sys} = \\sum_{i=K}^{N} \\binom{N}{i} R^i (1 - R)^{N-i}',
+              substitution: `N = ${parseInt(n) || 0},\\ K = ${parseInt(k) || 0},\\ R = ${(rel || 0).toFixed(4)}`,
+              result: `R_{sys} = ${(result * 100).toFixed(4)}\\%`
+            },
+            {
+              name: 'System Unreliability (Probability of Failure)',
+              formula: 'Q_{sys} = 1 - R_{sys}',
+              substitution: `Q_{sys} = 1 - ${result.toFixed(6)}`,
+              result: `Q_{sys} = ${((1 - result) * 100).toFixed(4)}\\%`
+            }
+          ]}
+        />
       </div>
     </div>
 

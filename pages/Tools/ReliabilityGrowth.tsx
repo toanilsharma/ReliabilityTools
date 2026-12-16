@@ -125,6 +125,22 @@ const ReliabilityGrowth: React.FC = () => {
 
       <div className="lg:col-span-1 space-y-6">
         <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-xl">
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            <button
+              type="button"
+              onClick={() => setInputData('12.5\n28.0\n49.5\n75.2\n118.0\n185.0\n270.0')}
+              className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500 text-slate-600 dark:text-slate-300"
+            >
+              Improving Fleet (β &lt; 1)
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputData('50\n92\n125\n151\n172\n190\n205')}
+              className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500 text-slate-600 dark:text-slate-300"
+            >
+              Wear-Out Fleet (β &gt; 1)
+            </button>
+          </div>
           <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
             Cumulative Test Times
             <HelpTooltip 

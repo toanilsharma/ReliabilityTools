@@ -32,7 +32,7 @@ import AnimatedNumber from '../../components/AnimatedNumber';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer } from 'recharts';
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
 
 const CURRENCIES = [
@@ -363,6 +363,32 @@ const LccCalculator: React.FC = () => {
       "Option B (Premium)": Math.round(analysisB.cumulativeData[idx]?.cost || 0)
     }));
   }, [analysisA, analysisB]);
+
+  const tornadoData = useMemo(() => {
+    const baseDiff = analysisA.npv - analysisB.npv;
+    const calcDiff = (ov: Partial<LccState>) => {
+      const s = { ...state, ...ov };
+      const a = calculateLCCLocal({
+        capex: s.costA, installation: showAdvanced ? s.installationA : 0, energy: s.energyA, maint: s.maintA,
+        downtimeHours: s.downtimeA, downtimeCostPerHour: s.downtimeCost, overhaul: showAdvanced ? s.overhaulA : 0,
+        overhaulYear: showAdvanced ? s.overhaulYearA : 0, disposal: showAdvanced ? s.disposalA : 0,
+        years: s.lifespan, residual: showAdvanced ? s.residualA : 0, discountRate: s.discountRate, inflationRate: s.inflationRate
+      });
+      const b = calculateLCCLocal({
+        capex: s.costB, installation: showAdvanced ? s.installationB : 0, energy: s.energyB, maint: s.maintB,
+        downtimeHours: s.downtimeB, downtimeCostPerHour: s.downtimeCost, overhaul: showAdvanced ? s.overhaulB : 0,
+        overhaulYear: showAdvanced ? s.overhaulYearB : 0, disposal: showAdvanced ? s.disposalB : 0,
+        years: s.lifespan, residual: showAdvanced ? s.residualB : 0, discountRate: s.discountRate, inflationRate: s.inflationRate
+      });
+      return Math.round((a.npv - b.npv) - baseDiff);
+    };
+    return [
+      { driver: 'Energy (±20%)', impact: Math.abs(calcDiff({ energyA: state.energyA * 1.2, energyB: state.energyB * 1.2 }) - calcDiff({ energyA: state.energyA * 0.8, energyB: state.energyB * 0.8 })) },
+      { driver: 'Downtime Cost (±20%)', impact: Math.abs(calcDiff({ downtimeCost: state.downtimeCost * 1.2 }) - calcDiff({ downtimeCost: state.downtimeCost * 0.8 })) },
+      { driver: 'Maintenance (±20%)', impact: Math.abs(calcDiff({ maintA: state.maintA * 1.2, maintB: state.maintB * 1.2 }) - calcDiff({ maintA: state.maintA * 0.8, maintB: state.maintB * 0.8 })) },
+      { driver: 'CapEx Delta (±20%)', impact: Math.abs(calcDiff({ costA: state.costA * 1.2, costB: state.costB * 1.2 }) - calcDiff({ costA: state.costA * 0.8, costB: state.costB * 0.8 })) },
+    ].sort((a, b) => b.impact - a.impact);
+  }, [state, showAdvanced, analysisA.npv, analysisB.npv]);
 
   // Compute break-even year
   const breakevenYear = useMemo(() => {
@@ -826,6 +852,29 @@ const LccCalculator: React.FC = () => {
               <Line type="monotone" dataKey="Option B (Premium)" stroke="#06b6d4" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>
+        </div>
+
+        {/* Tornado Sensitivity Chart */}
+        <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Tornado Sensitivity: ±20% Driver Impact on NPV Savings ({curSymbol})
+            </h4>
+            <span className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400">
+              {breakevenYear !== null ? `Payback: Year ${breakevenYear}` : 'No Breakeven'}
+            </span>
+          </div>
+          <div className="h-44 w-full text-xs">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart layout="vertical" data={tornadoData} margin={{ top: 5, right: 20, bottom: 5, left: 30 }}>
+                <CartesianGrid stroke="#334155" strokeDasharray="3 3" horizontal={false} opacity={0.2} />
+                <XAxis type="number" stroke="#64748b" tickFormatter={(v) => `${curSymbol}${Math.round(v / 1000)}k`} />
+                <YAxis type="category" dataKey="driver" stroke="#64748b" width={115} tick={{ fontSize: 11 }} />
+                <RechartsTooltip formatter={(v: any) => [`${curSymbol}${Number(v).toLocaleString()} swing`, 'NPV Impact']} contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '10px', color: '#f8fafc' }} />
+                <Bar dataKey="impact" fill="#06b6d4" radius={[0, 6, 6, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
 

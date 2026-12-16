@@ -23,29 +23,60 @@ const SilVerification: React.FC = () => {
 
   const [testInterval, setTestInterval] = useState<string>('8760');
   const [arch, setArch] = useState<'1oo1' | '1oo2' | '2oo2' | '2oo3'>('1oo1');
+  const [betaCcfPct, setBetaCcfPct] = useState<string>('5');
+  const [ptcPct, setPtcPct] = useState<string>('95');
+  const [lambdaDD, setLambdaDD] = useState<string>('0');
+  const [mttrHours, setMttrHours] = useState<string>('8');
+  const [deviceType, setDeviceType] = useState<'A' | 'B'>('B');
+  const [sffPct, setSffPct] = useState<string>('92');
+  const [enableSifLoop, setEnableSifLoop] = useState<boolean>(false);
+  const [otherSubsystemsPfd, setOtherSubsystemsPfd] = useState<string>('2.0e-3');
   const [mode, setMode] = useState<'wizard' | 'expert'>('wizard');
   const [isCalculating, setIsCalculating] = useState(false);
 
   const l = parseFloat(lambdaDU);
   const t = parseFloat(testInterval);
+  const betaCcf = Math.min(1, Math.max(0, (parseFloat(betaCcfPct) || 0) / 100));
+  const ptc = Math.min(1, Math.max(0, (parseFloat(ptcPct) || 100) / 100));
+  const ldd = Math.max(0, parseFloat(lambdaDD) || 0);
+  const mttr = Math.max(0, parseFloat(mttrHours) || 8);
   const isValid = !isNaN(l) && !isNaN(t) && l > 0 && t > 0;
 
-  const [computed, setComputed] = useState(() => isValid ? calculateSIL(l, t, arch) : null);
+  const silOptions = { betaCcf, ptc, lambdaDD: ldd, mttrHours: mttr };
+  const [computed, setComputed] = useState(() => isValid ? calculateSIL(l, t, arch, silOptions) : null);
 
   const runCalculation = () => {
     if (!isValid) return;
     setIsCalculating(true);
     setTimeout(() => {
-      setComputed(calculateSIL(l, t, arch));
+      setComputed(calculateSIL(l, t, arch, { betaCcf, ptc, lambdaDD: ldd, mttrHours: mttr }));
       setIsCalculating(false);
     }, 300);
   };
 
   React.useEffect(() => {
     if (mode === 'expert') runCalculation();
-  }, [lambdaDU, testInterval, arch, mode]);
+  }, [lambdaDU, testInterval, arch, betaCcfPct, ptcPct, lambdaDD, mttrHours, mode]);
 
   const result = computed;
+
+  // IEC 61508-2 Route 1H Architectural Constraint (HFT & SFF)
+  const hft = (arch === '1oo2' || arch === '2oo3') ? 1 : 0;
+  const sffVal = Math.min(100, Math.max(0, parseFloat(sffPct) || 0));
+  const archMaxSil = (() => {
+    if (deviceType === 'A') {
+      if (hft === 0) return sffVal < 60 ? 1 : sffVal < 90 ? 2 : 3;
+      return sffVal < 60 ? 2 : sffVal < 90 ? 3 : 4;
+    } else {
+      if (hft === 0) return sffVal < 60 ? 0 : sffVal < 90 ? 1 : sffVal < 99 ? 2 : 3;
+      return sffVal < 60 ? 1 : sffVal < 90 ? 2 : sffVal < 99 ? 3 : 4;
+    }
+  })();
+
+  const otherPfdVal = enableSifLoop ? Math.max(0, parseFloat(otherSubsystemsPfd) || 0) : 0;
+  const totalLoopPfd = result ? Math.min(1, result.pfd + otherPfdVal) : 0;
+  const loopSilByPfd = totalLoopPfd > 0 && totalLoopPfd < 1e-4 ? 4 : totalLoopPfd < 1e-3 ? 3 : totalLoopPfd < 1e-2 ? 2 : totalLoopPfd < 1e-1 ? 1 : 0;
+  const effectiveSil = result ? Math.min(enableSifLoop ? loopSilByPfd : result.silLevel, archMaxSil) : 0;
 
   const getSilColor = (level: number) => {
     if (level === 4) return 'bg-purple-600';
@@ -174,6 +205,47 @@ const SilVerification: React.FC = () => {
               </button>
             ))}
           </div>
+          <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">CCF β-Factor (%)</label>
+              <input type="number" min="0" max="50" step="0.5" value={betaCcfPct} onChange={e => setBetaCcfPct(e.target.value)} className="w-full p-2 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" />
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Proof Test Cov. (%)</label>
+              <input type="number" min="10" max="100" step="1" value={ptcPct} onChange={e => setPtcPct(e.target.value)} className="w-full p-2 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" />
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Device Type (IEC 61508)</label>
+              <select value={deviceType} onChange={e => setDeviceType(e.target.value as 'A' | 'B')} className="w-full p-2 text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg">
+                <option value="A">Type A (Simple)</option>
+                <option value="B">Type B (Smart/Complex)</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">SFF (%)</label>
+              <input type="number" min="0" max="99.9" step="0.5" value={sffPct} onChange={e => setSffPct(e.target.value)} className="w-full p-2 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">λDD (/hr)</label>
+              <input type="text" value={lambdaDD} onChange={e => setLambdaDD(e.target.value)} className="w-full p-2 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" />
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">MTTR (hrs)</label>
+              <input type="number" min="0" value={mttrHours} onChange={e => setMttrHours(e.target.value)} className="w-full p-2 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 pt-2 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" checked={enableSifLoop} onChange={e => setEnableSifLoop(e.target.checked)} className="rounded text-cyan-600" />
+            Include Sensor + Logic Solver PFD (Full SIF Loop)
+          </label>
+          {enableSifLoop && (
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Other Subsystems Combined PFDavg</label>
+              <input type="text" value={otherSubsystemsPfd} onChange={e => setOtherSubsystemsPfd(e.target.value)} className="w-full p-2 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" placeholder="2.0e-3" />
+            </div>
+          )}
         </div>
       )
     }
@@ -217,7 +289,7 @@ const SilVerification: React.FC = () => {
     const lVal = parseFloat(p.lambdaDU);
     const tVal = parseFloat(p.testInterval);
     if (!isNaN(lVal) && !isNaN(tVal) && lVal > 0 && tVal > 0) {
-      setComputed(calculateSIL(lVal, tVal, p.arch));
+      setComputed(calculateSIL(lVal, tVal, p.arch, silOptions));
     }
   };
 
@@ -328,23 +400,29 @@ const SilVerification: React.FC = () => {
               <div className="relative z-10">
                 <div className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-6">Achieved Performance</div>
 
-                <div className={`inline-flex items-center justify-center w-40 h-40 rounded-full ${getSilColor(result.silLevel)} text-white shadow-2xl mb-8 ring-4 ring-white dark:ring-slate-800`}>
+                <div className={`inline-flex items-center justify-center w-40 h-40 rounded-full ${getSilColor(effectiveSil)} text-white shadow-2xl mb-8 ring-4 ring-white dark:ring-slate-800`}>
                   <div className="flex flex-col items-center">
-                    <div className="text-5xl font-black tracking-tighter">SIL {result.silLevel}</div>
-                    {result.silLevel === 0 && <div className="text-xs opacity-80 mt-1 font-bold">Unrated</div>}
+                    <div className="text-5xl font-black tracking-tighter">SIL {effectiveSil}</div>
+                    {effectiveSil === 0 && <div className="text-xs opacity-80 mt-1 font-bold">Unrated</div>}
+                    <div className="text-[10px] opacity-90 mt-1 font-bold">Arch Cap: SIL {archMaxSil}</div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 border-t border-slate-200 dark:border-slate-700 pt-6">
                   <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-lg border border-slate-100 dark:border-slate-700 shadow-sm">
-                    <div className="text-[10px] text-slate-400 dark:text-slate-550 uppercase font-bold mb-1">PFD (Avg)</div>
-                    <div className="text-lg font-mono font-bold text-slate-800 dark:text-slate-200">{result.pfd.toExponential(2)}</div>
+                    <div className="text-[10px] text-slate-400 dark:text-slate-550 uppercase font-bold mb-1">{enableSifLoop ? 'Loop PFD (Avg)' : 'PFD (Avg)'}</div>
+                    <div className="text-lg font-mono font-bold text-slate-800 dark:text-slate-200">{(enableSifLoop ? totalLoopPfd : result.pfd).toExponential(2)}</div>
                   </div>
                   <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-lg border border-slate-100 dark:border-slate-700 shadow-sm">
                     <div className="text-[10px] text-slate-400 dark:text-slate-550 uppercase font-bold mb-1">RRF</div>
-                    <div className="text-lg font-mono font-bold text-slate-800 dark:text-slate-200">{Math.round(result.rrf).toLocaleString()}</div>
+                    <div className="text-lg font-mono font-bold text-slate-800 dark:text-slate-200">{Math.round(enableSifLoop && totalLoopPfd > 0 ? 1 / totalLoopPfd : result.rrf).toLocaleString()}</div>
                   </div>
                 </div>
+                {archMaxSil < (enableSifLoop ? loopSilByPfd : result.silLevel) && (
+                  <div className="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700/60 text-left text-xs text-rose-800 dark:text-rose-300">
+                    <strong>Architectural Constraint Limit (IEC 61508 Route 1H):</strong> PFDavg meets SIL {enableSifLoop ? loopSilByPfd : result.silLevel}, but Type {deviceType} with HFT={hft} and SFF={sffVal}% caps achievable safety integrity at <strong>SIL {archMaxSil}</strong>.
+                  </div>
+                )}
                 {result.approximationWarning && (
                   <div className="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 text-left text-xs text-amber-800 dark:text-amber-300">
                     <strong>IEC 61508 Regime Warning:</strong> <InlineMath math="\lambda_{DU} \cdot T_I > 0.1" />. Simplified linear PFD approximations lose accuracy at high failure-rate-interval products; shorten proof test interval <InlineMath math="T_I" /> or use Markov modeling.

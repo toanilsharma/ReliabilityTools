@@ -12,6 +12,8 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
+import BulkPasteButton from '../../components/BulkPasteButton';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
@@ -157,12 +159,29 @@ const MinersRule: React.FC = () => {
           <h4 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Layers className="w-5 h-5 text-cyan-500" /> Variable Amplitude Stress Spectrum
           </h4>
-          <button
-            onClick={addBlock}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
-          >
-            <Plus className="w-4 h-4" /> Add Stress Bin
-          </button>
+          <div className="flex items-center gap-2">
+            <BulkPasteButton
+              hint="Paste 3 columns: Stress (MPa), Applied Cycles (n_i), Allowable Cycles (N_i)."
+              placeholder={"180\t45000\t150000\n140\t220000\t800000"}
+              onImport={(rows) => {
+                const imported = rows
+                  .map((r, i) => ({
+                    id: String(Date.now() + i),
+                    stressMpa: String(parseFloat(r[0]) || 100),
+                    appliedCycles: String(Math.max(0, parseFloat(r[1]) || 0)),
+                    allowableCycles: String(Math.max(1, parseFloat(r[2]) || 1000000)),
+                  }))
+                  .filter((b) => parseFloat(b.appliedCycles) > 0);
+                if (imported.length > 0) setState({ ...state, blocks: imported });
+              }}
+            />
+            <button
+              onClick={addBlock}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
+            >
+              <Plus className="w-4 h-4" /> Add Stress Bin
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -291,6 +310,25 @@ const MinersRule: React.FC = () => {
           Allowable_Cycles: b.allowableCycles,
           Partial_Damage: b.damage.toFixed(6)
         }))}
+      />
+      <CalculationProofDrawer
+        title="Palmgren-Miner Cumulative Fatigue Audit"
+        standard="ASTM E1049 / BS 7608"
+        standardClause="Linear Cumulative Damage Hypothesis"
+        steps={[
+          {
+            name: 'Cumulative Damage Sum (D)',
+            formula: 'D = \\sum_{i=1}^{k} \\frac{n_i}{N_i}',
+            substitution: `\\text{Blocks} = ${evaluatedBlocks.length},\\; D_{crit} = ${criticalDamage}`,
+            result: `D = ${totalDamage.toFixed(4)}\\; (${percentLifeConsumed.toFixed(2)}\\%\\text{ consumed})`
+          },
+          {
+            name: 'Remaining Fatigue Safety Factor',
+            formula: 'SF_{fatigue} = \\frac{D_{crit}}{D}',
+            substitution: `SF_{fatigue} = \\frac{${criticalDamage}}{${totalDamage > 0 ? totalDamage.toFixed(4) : '0.0001'}}`,
+            result: `${remainingLifeFactor.toFixed(2)}\\times`
+          }
+        ]}
       />
     </div>
   );

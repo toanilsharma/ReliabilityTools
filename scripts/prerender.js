@@ -446,6 +446,86 @@ function generateStaticHtml(route, templateHtml) {
         { q: 'Why should inspection frequency be at most half the P-F interval?', a: 'Inspecting at ≤ 1/2 of the P-F interval ensures at least two opportunities to detect an incipient failure before functional breakdown.' }
       ]
     },
+    'jackknife-diagram': {
+      summary: 'The Jackknife Diagram plots failure frequency against Mean Time To Repair (MTTR) on log-log axes to classify Chronic, Acute, and Critical Bad Actors against iso-availability contours.',
+      formula: 'D_total = N_failures × MTTR; log(MTTR) = log(D_total) - log(N_failures)',
+      standards: ['Knights (2001) Jackknife Method', 'ISO 14224'],
+      faqs: [
+        { q: 'What is a Critical Bad Actor in a Jackknife diagram?', a: 'Assets exceeding both the fleet average failure frequency (Chronic) and average MTTR (Acute) sit in the top-right quadrant and dominate plant downtime.' }
+      ]
+    },
+    'bearing-fault-frequencies': {
+      summary: 'Calculates rolling-element bearing kinematic defect frequencies (BPFO, BPFI, BSF, and FTF) in Hz, CPM, and shaft orders from RPM, ball count, pitch diameter, and contact angle.',
+      formula: 'BPFO = (Nb/2)·fr·(1 - (Bd/Pd)·cos α); BPFI = (Nb/2)·fr·(1 + (Bd/Pd)·cos α)',
+      standards: ['ISO 13373-1', 'ISO 18436-2 Vibration Diagnostics'],
+      faqs: [
+        { q: 'What is the difference between BPFO and BPFI?', a: 'BPFO is the outer race ball pass frequency (fixed load zone), while BPFI is the inner race ball pass frequency which often shows 1X shaft speed sidebands.' }
+      ]
+    },
+    'api-510-remaining-life': {
+      summary: 'Calculates ASME Section VIII Div. 1 minimum required shell thickness (t_min), MAWP at actual thickness, governing corrosion rate, and API 510 half-life inspection intervals for pressure vessels.',
+      formula: 't_min = (P·R) / (S·E - 0.6·P); RL = (t_actual - t_min) / CR_gov',
+      standards: ['API 510', 'ASME BPVC Section VIII Div. 1 UG-27'],
+      faqs: [
+        { q: 'What is the API 510 maximum internal inspection interval?', a: 'Half of the remaining corrosion life or 10 years, whichever is less.' }
+      ]
+    },
+    'mcf-repairable-systems': {
+      summary: 'Computes the non-parametric Nelson-Aalen Mean Cumulative Function M(t) for repairable asset fleets with staggered censoring to reveal whether recurrence rates are improving or wearing out.',
+      formula: 'M(t) = Σ (d_i / n(t_i)) for t_i ≤ t',
+      standards: ['Nelson (2003) Recurrent Events', 'IEC 60300-3-5'],
+      faqs: [
+        { q: 'When should MCF be used instead of Weibull?', a: 'Use MCF for repairable systems experiencing multiple sequential failures over time where the as-good-as-new renewal assumption does not hold.' }
+      ]
+    },
+    'pump-affinity-laws': {
+      summary: 'Calculates centrifugal pump flow (Q), head (H), and cubic brake power (P) changes across VFD speed or impeller trim adjustments with HI 9.6.3 BEP Preferred Operating Region screening.',
+      formula: 'Q2/Q1 = N2·D2/(N1·D1); H2/H1 = (N2·D2/(N1·D1))^2; P2/P1 = (N2·D2/(N1·D1))^3',
+      standards: ['HI 9.6.3', 'ISO 9906'],
+      faqs: [
+        { q: 'What is the Preferred Operating Region (POR)?', a: 'HI 9.6.3 defines 70% to 120% of Best Efficiency Point (BEP) flow as the Preferred Operating Region.' }
+      ]
+    },
+    'iec-61508-hft-sff': {
+      summary: 'Computes Safe Failure Fraction (SFF) from safe and dangerous failure rates and checks maximum achievable SIL under IEC 61508-2 Route 1H Hardware Fault Tolerance (HFT) tables.',
+      formula: 'SFF = (λS + λDD) / (λS + λDD + λDU)',
+      standards: ['IEC 61508-2 Table 2 & Table 3', 'IEC 61511'],
+      faqs: [
+        { q: 'What is HFT in IEC 61508?', a: 'Hardware Fault Tolerance (HFT) is the ability of a functional unit to continue performing a required function in the presence of faults.' }
+      ]
+    },
+    'control-valve-cv': {
+      summary: 'Sizes liquid control valve Cv and Kv flow coefficients per ANSI/ISA-75.01.01 and screens for choked flow and cavitation using liquid pressure recovery factor FL.',
+      formula: 'Cv = Q_gpm · sqrt(Gf / min(ΔP, FL^2 · (P1 - FF · Pv)))',
+      standards: ['ANSI/ISA-75.01.01', 'IEC 60534-2-1'],
+      faqs: [
+        { q: 'How do Cv and Kv relate?', a: 'Kv (m³/h at 1 bar ΔP) = 0.865 × Cv (US GPM at 1 psi ΔP).' }
+      ]
+    },
+    'heat-exchanger-fouling': {
+      summary: 'Calculates Log Mean Temperature Difference (LMTD), dirty overall heat transfer coefficient (U_dirty), TEMA fouling factor (Rf), and thermal cleanliness percentage.',
+      formula: 'Rf = 1/U_dirty - 1/U_clean; U_dirty = Q / (A · LMTD)',
+      standards: ['TEMA Standards', 'ASME PTC 12.5'],
+      faqs: [
+        { q: 'When should a heat exchanger be cleaned?', a: 'Cleaning is typically economical when measured Rf exceeds 2x the TEMA design fouling allowance or cleanliness falls below 75-80%.' }
+      ]
+    },
+    'multi-echelon-spares': {
+      summary: 'Models two-echelon repairable rotable spare parts pools across a Central Depot and Site Stores using Sherbrooke METRIC and Palm Theorem.',
+      formula: 'μ_site = λ · T_transit + EBO_depot(s0)',
+      standards: ['Sherbrooke METRIC', 'ISO 14224'],
+      faqs: [
+        { q: 'What is Palm Theorem?', a: 'Steady-state number of units in repair under Poisson demand follows a Poisson distribution with mean equal to demand rate times repair turnaround time.' }
+      ]
+    },
+    'weibull-bayesian': {
+      summary: 'Combines prior fleet reliability knowledge with zero-failure or small-sample field test hours using conjugate Bayesian updating to derive posterior MTBF and credible bounds.',
+      formula: 'θ_post = (α0 · θ0 + T) / (α0 + r)',
+      standards: ['IEC 61649', 'NASA Bayesian Reliability Guide'],
+      faqs: [
+        { q: 'Why use Bayesian updating?', a: 'It formally blends engineering prior history with limited or zero-failure field tests when classical bounds are overly conservative.' }
+      ]
+    },
     'assessment': {
       summary: 'The Maintenance Maturity Assessment benchmarks plant reliability practices across Strategy, CMMS Data, RCA/Analysis, Execution, and Culture against ISO 55000 and SMRP best practices.',
       formula: 'Maturity Score (%) = Σ Category Scores / Max Possible Score × 100',

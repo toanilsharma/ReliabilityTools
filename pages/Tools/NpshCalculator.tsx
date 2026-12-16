@@ -11,10 +11,12 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
+import ReactECharts from 'echarts-for-react';
 
 interface NpshState {
   pumpTag: string;
@@ -292,6 +294,41 @@ const NpshCalculator: React.FC = () => {
         </div>
       </div>
 
+      {/* NPSHa vs NPSHr Flow-Margin Curve */}
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-72">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          NPSHa vs. NPSHr Cavitation Margin Curve (% of Rated Flow)
+        </div>
+        <ReactECharts
+          option={{
+            animation: false,
+            grid: { left: '10%', right: '5%', top: '14%', bottom: '20%' },
+            tooltip: { trigger: 'axis', backgroundColor: 'rgba(15,23,42,0.92)', textStyle: { color: '#f8fafc' } },
+            legend: { data: ['NPSHa (m)', 'NPSHr (m)'], textStyle: { color: '#94a3b8', fontSize: 11 }, top: 0 },
+            xAxis: { type: 'value', name: 'Flow (% of BEP)', nameLocation: 'middle', nameGap: 24, min: 60, max: 130, axisLabel: { color: '#94a3b8', formatter: '{value}%' } },
+            yAxis: { type: 'value', name: 'Head (m)', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+            series: [
+              {
+                name: 'NPSHa (m)',
+                type: 'line',
+                showSymbol: false,
+                data: [60, 70, 80, 90, 100, 110, 120, 130].map(q => [q, Number((npshA + (parseFloat(frictionLossMeters) || 0) * (1 - Math.pow(q / 100, 2))).toFixed(2))]),
+                lineStyle: { width: 3, color: '#06b6d4' }
+              },
+              {
+                name: 'NPSHr (m)',
+                type: 'line',
+                showSymbol: false,
+                data: [60, 70, 80, 90, 100, 110, 120, 130].map(q => [q, Number((npshR * Math.pow(q / 100, 1.8)).toFixed(2))]),
+                lineStyle: { width: 3, color: '#ef4444' }
+              }
+            ]
+          }}
+          style={{ height: 'calc(100% - 24px)', width: '100%' }}
+          opts={{ renderer: 'svg' }}
+        />
+      </div>
+
       <ShareAndExport
         toolName="NPSH Cavitation Calculator"
         shareUrl="https://reliabilitytools.co.in/tools/npsh-cavitation/"
@@ -320,6 +357,25 @@ const NpshCalculator: React.FC = () => {
           { Parameter: "Net Delta (m)", Value: marginDelta.toFixed(2) },
           { Parameter: "Service", Value: pumpService },
           { Parameter: "Status", Value: statusText }
+        ]}
+      />
+      <CalculationProofDrawer
+        title="NPSH Available & Cavitation Margin Audit"
+        standard="HI 9.6.1 / ISO 5199"
+        standardClause="Suction Head & Margin Verification"
+        steps={[
+          {
+            name: 'Net Positive Suction Head Available (NPSHa)',
+            formula: 'NPSH_A = \\frac{P_s - P_v}{\\rho \\cdot g} \\times 1000 + h_z - h_f',
+            substitution: `NPSH_A = \\frac{(${suctionPressureKpa} - ${vaporPressureKpa}) \\times 1000}{${liquidDensity} \\times 9.81} + ${staticHeadMeters} - ${frictionLossMeters}`,
+            result: `NPSH_A = ${npshA.toFixed(2)}\\text{ m}`
+          },
+          {
+            name: 'Cavitation Margin Ratio & Net Delta',
+            formula: '\\text{Ratio} = \\frac{NPSH_A}{NPSH_R}, \\quad \\Delta = NPSH_A - NPSH_R',
+            substitution: `\\text{Ratio} = \\frac{${npshA.toFixed(2)}}{${npshR.toFixed(2)}}, \\quad \\Delta = ${npshA.toFixed(2)} - ${npshR.toFixed(2)}`,
+            result: `${marginRatio.toFixed(2)}\\times\\; (\\Delta = ${marginDelta.toFixed(2)}\\text{ m})`
+          }
         ]}
       />
     </div>

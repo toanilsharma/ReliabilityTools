@@ -430,6 +430,96 @@ export const TOOLS: ToolDefinition[] = [
     category: 'Planning',
     iconName: 'GitCommit',
     colorTheme: 'rose'
+  },
+  {
+    id: 'jackknife-diagram',
+    name: 'Jackknife Bad-Actor Plot',
+    description: 'Classify chronic vs. acute bad actors on a log-log scatter plot with iso-availability contours from CMMS logs.',
+    path: '/tools/jackknife-diagram/',
+    category: 'Planning',
+    iconName: 'Target',
+    colorTheme: 'rose'
+  },
+  {
+    id: 'bearing-fault-frequencies',
+    name: 'Bearing Fault Frequencies',
+    description: 'Calculate BPFO, BPFI, BSF, and FTF vibration defect frequencies in Hz, CPM, and orders per ISO 13373.',
+    path: '/tools/bearing-fault-frequencies/',
+    category: 'Calculator',
+    iconName: 'Activity',
+    colorTheme: 'cyan'
+  },
+  {
+    id: 'api-510-remaining-life',
+    name: 'API 510 Vessel Remaining Life',
+    description: 'ASME Section VIII Div 1 t_min, MAWP, corrosion rate, and API 510 half-life inspection intervals.',
+    path: '/tools/api-510-remaining-life/',
+    category: 'Calculator',
+    iconName: 'Shield',
+    colorTheme: 'amber'
+  },
+  {
+    id: 'mcf-repairable-systems',
+    name: 'Mean Cumulative Function (MCF)',
+    description: 'Non-parametric Nelson-Aalen M(t) recurrence analysis for repairable asset fleets with censoring.',
+    path: '/tools/mcf-repairable-systems/',
+    category: 'Analysis',
+    iconName: 'TrendingUp',
+    colorTheme: 'purple'
+  },
+  {
+    id: 'pump-affinity-laws',
+    name: 'Pump Affinity Laws & BEP',
+    description: 'Scale centrifugal pump flow, head, and cubic power across VFD speed or impeller trim with HI 9.6.3 BEP check.',
+    path: '/tools/pump-affinity-laws/',
+    category: 'Calculator',
+    iconName: 'Activity',
+    colorTheme: 'cyan'
+  },
+  {
+    id: 'iec-61508-hft-sff',
+    name: 'IEC 61508 HFT & SFF Checker',
+    description: 'Compute Safe Failure Fraction (SFF) and verify Route 1H Hardware Fault Tolerance max SIL limits.',
+    path: '/tools/iec-61508-hft-sff/',
+    category: 'Analysis',
+    iconName: 'Shield',
+    colorTheme: 'emerald'
+  },
+  {
+    id: 'control-valve-cv',
+    name: 'Control Valve Cv & Cavitation',
+    description: 'Size liquid control valve Cv/Kv and screen for choked flow and cavitation per ANSI/ISA-75.01.',
+    path: '/tools/control-valve-cv/',
+    category: 'Calculator',
+    iconName: 'Sliders',
+    colorTheme: 'blue'
+  },
+  {
+    id: 'heat-exchanger-fouling',
+    name: 'Heat Exchanger Fouling (Rf)',
+    description: 'Calculate TEMA fouling resistance Rf, LMTD, and thermal cleanliness to schedule exchanger cleaning.',
+    path: '/tools/heat-exchanger-fouling/',
+    category: 'Analysis',
+    iconName: 'Flame',
+    colorTheme: 'amber'
+  },
+  {
+    id: 'multi-echelon-spares',
+    name: 'Multi-Echelon Spares (METRIC)',
+    description: 'Optimize two-echelon repairable rotable spare pools across Central Depot and Site Stores.',
+    path: '/tools/multi-echelon-spares/',
+    category: 'Planning',
+    iconName: 'Layers',
+    colorTheme: 'indigo'
+  },
+  {
+    id: 'weibull-bayesian',
+    name: 'Weibull-Bayesian Updating',
+    description: 'Blend prior fleet reliability with zero-failure or small-sample field tests for posterior MTBF.',
+    path: '/tools/weibull-bayesian/',
+    category: 'Analysis',
+    iconName: 'BarChart2',
+    colorTheme: 'purple'
   }
 ];
 

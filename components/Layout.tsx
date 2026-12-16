@@ -93,6 +93,8 @@ const Layout: React.FC = () => {
                             { name: 'Test Planner', path: '/tools/test-planner/' },
                             { name: 'K-out-of-N', path: '/tools/k-out-of-n/' },
                             { name: 'Allocation', path: '/tools/reliability-allocation/' },
+                            { name: 'MCF Fleet Recurrence', path: '/tools/mcf-repairable-systems/' },
+                            { name: 'Weibull-Bayesian', path: '/tools/weibull-bayesian/' },
                           ].map((item) => (
                             <Link key={item.path} to={item.path} className="block px-2 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                               {item.name}
@@ -116,6 +118,8 @@ const Layout: React.FC = () => {
                             { name: 'Life Cycle Cost', path: '/tools/lcc/' },
                             { name: 'RCM Decision (JA1011)', path: '/tools/rcm-decision/' },
                             { name: 'P-F Interval', path: '/tools/pf-interval-optimizer/' },
+                            { name: 'Jackknife Bad-Actor', path: '/tools/jackknife-diagram/' },
+                            { name: 'Multi-Echelon Spares', path: '/tools/multi-echelon-spares/' },
                           ].map((item) => (
                             <Link key={item.path} to={item.path} className="block px-2 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                               {item.name}
@@ -131,12 +135,16 @@ const Layout: React.FC = () => {
                         <div className="space-y-1">
                           {[
                             { name: 'SIL Verification (IEC)', path: '/tools/sil/' },
+                            { name: 'IEC 61508 HFT & SFF', path: '/tools/iec-61508-hft-sff/' },
                             { name: 'LOPA & SIL', path: '/tools/lopa/' },
                             { name: 'Fault Tree (FTA)', path: '/tools/fta/' },
                             { name: 'API 570 Piping Life', path: '/tools/api-570-remaining-life/' },
+                            { name: 'API 510 Vessel Life', path: '/tools/api-510-remaining-life/' },
                             { name: 'Duval Triangle (DGA)', path: '/tools/duval-triangle/' },
                             { name: 'NPSH Cavitation', path: '/tools/npsh-cavitation/' },
+                            { name: 'Pump Affinity & BEP', path: '/tools/pump-affinity-laws/' },
                             { name: 'Bearing L10 (ISO 281)', path: '/tools/bearing-life/' },
+                            { name: 'Bearing Fault Freqs', path: '/tools/bearing-fault-frequencies/' },
                             { name: 'Vibration (ISO 20816)', path: '/tools/vibration-severity/' },
                             { name: 'Gearbox (AGMA)', path: '/tools/gearbox/' },
                           ].map((item) => (
@@ -162,6 +170,8 @@ const Layout: React.FC = () => {
                             { name: 'Downtime Cost', path: '/tools/downtime-cost/' },
                             { name: 'Maturity Assessment', path: '/tools/assessment/' },
                             { name: 'Unit Converter', path: '/tools/converter/' },
+                            { name: 'Control Valve Cv', path: '/tools/control-valve-cv/' },
+                            { name: 'Heat Exchanger Rf', path: '/tools/heat-exchanger-fouling/' },
                           ].map((item) => (
                             <Link key={item.path} to={item.path} className="block px-2 py-1.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                               {item.name}
@@ -480,6 +490,13 @@ const Layout: React.FC = () => {
               <Link to="/tools/lcc/" className="hover:text-cyan-400 transition-colors font-medium">Life Cycle Cost Calculator</Link> <span className="text-slate-700 px-1">·</span>
               <Link to="/tools/" className="hover:text-cyan-400 transition-colors font-medium">Reliability Engineering Tools</Link> <span className="text-slate-700 px-1">·</span>
               <Link to="/tools/pm/" className="hover:text-cyan-400 transition-colors font-medium">Preventive Maintenance Calculator</Link> <span className="text-slate-700 px-1">·</span>
+              <Link to="/tools/jackknife-diagram/" className="hover:text-cyan-400 transition-colors font-medium">Jackknife Diagram</Link> <span className="text-slate-700 px-1">·</span>
+              <Link to="/tools/bearing-fault-frequencies/" className="hover:text-cyan-400 transition-colors font-medium">Bearing Fault Frequencies</Link> <span className="text-slate-700 px-1">·</span>
+              <Link to="/tools/api-510-remaining-life/" className="hover:text-cyan-400 transition-colors font-medium">API 510 Vessel Life</Link> <span className="text-slate-700 px-1">·</span>
+              <Link to="/tools/pump-affinity-laws/" className="hover:text-cyan-400 transition-colors font-medium">Pump Affinity Laws</Link> <span className="text-slate-700 px-1">·</span>
+              <Link to="/tools/iec-61508-hft-sff/" className="hover:text-cyan-400 transition-colors font-medium">IEC 61508 HFT &amp; SFF</Link> <span className="text-slate-700 px-1">·</span>
+              <Link to="/tools/control-valve-cv/" className="hover:text-cyan-400 transition-colors font-medium">Control Valve Cv</Link> <span className="text-slate-700 px-1">·</span>
+              <Link to="/tools/mcf-repairable-systems/" className="hover:text-cyan-400 transition-colors font-medium">MCF Fleet Recurrence</Link> <span className="text-slate-700 px-1">·</span>
               <Link to="/failure-museum/" className="hover:text-cyan-400 transition-colors font-medium">Failure Museum</Link> <span className="text-slate-700 px-1">·</span>
               <Link to="/benchmarks/" className="hover:text-cyan-400 transition-colors font-medium">Industry Benchmarks</Link> <span className="text-slate-700 px-1">·</span>
               <Link to="/events/" className="hover:text-cyan-400 transition-colors font-medium">Reliability Events</Link> <span className="text-slate-700 px-1">·</span>

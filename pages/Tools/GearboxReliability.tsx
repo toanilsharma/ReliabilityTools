@@ -9,6 +9,7 @@ import { BlockMath, InlineMath } from 'react-katex';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 
 
@@ -21,6 +22,8 @@ const GearboxReliability: React.FC = () => {
   const [allowStress, setAllowStress] = useState<string>('150000'); // Sac or Sat in psi
   const [cycles, setCycles] = useState<string>('10000000'); // N cycles
   const [stressType, setStressType] = useState<'contact' | 'bending'>('contact');
+  const [stressUnit, setStressUnit] = useState<'psi' | 'MPa'>('psi');
+  const [overloadFactor, setOverloadFactor] = useState<string>('1.0');
   
   // Modification Factors
   const [tempFactor, setTempFactor] = useState<string>('1.0'); // Kt
@@ -56,6 +59,7 @@ const GearboxReliability: React.FC = () => {
     const sac = parseFloat(allowStress);
     const n = parseFloat(cycles);
     const kt = parseFloat(tempFactor);
+    const ko = Math.max(0.5, parseFloat(overloadFactor) || 1.0);
 
     if (isNaN(sc) || isNaN(sac) || isNaN(n) || isNaN(kt) || sc <= 0 || sac <= 0 || n <= 0) {
       setRequiredKr(null);
@@ -83,7 +87,7 @@ const GearboxReliability: React.FC = () => {
 
     // AGMA Fundamental Rating Formula rearranged for Kr:
     // Sc <= (Sac * Zn) / (Kt * Kr)  => Kr <= (Sac * Zn) / (Sc * Kt)
-    const kr = (sac * lf) / (sc * kt);
+    const kr = (sac * lf) / (sc * kt * ko);
     setRequiredKr(kr);
 
     // Determine Reliability Level based on Kr
@@ -97,7 +101,7 @@ const GearboxReliability: React.FC = () => {
 
   useEffect(() => {
     calculateAGMA();
-  }, [calcStress, allowStress, cycles, tempFactor, stressType]);
+  }, [calcStress, allowStress, cycles, tempFactor, overloadFactor, stressType]);
 
   const ToolComponent = (
     <div className="grid lg:grid-cols-2 gap-8" ref={toolRef}>
@@ -137,7 +141,10 @@ const GearboxReliability: React.FC = () => {
                   onChange={(e) => setCalcStress(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 pr-12 outline-none focus:ring-2 focus:ring-cyan-500 text-slate-900 dark:text-white font-mono"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-bold">psi</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[10px] font-bold">
+                  <button type="button" onClick={() => setStressUnit('psi')} className={`px-1.5 py-0.5 rounded ${stressUnit === 'psi' ? 'bg-cyan-600 text-white' : 'text-slate-400'}`}>psi</button>
+                  <button type="button" onClick={() => setStressUnit('MPa')} className={`px-1.5 py-0.5 rounded ${stressUnit === 'MPa' ? 'bg-cyan-600 text-white' : 'text-slate-400'}`}>MPa</button>
+                </span>
               </div>
             </div>
 
@@ -153,7 +160,7 @@ const GearboxReliability: React.FC = () => {
                   onChange={(e) => setAllowStress(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 pr-12 outline-none focus:ring-2 focus:ring-cyan-500 text-slate-900 dark:text-white font-mono"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-bold">psi</span>
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-bold">{stressUnit}</span>
               </div>
             </div>
 
@@ -178,6 +185,19 @@ const GearboxReliability: React.FC = () => {
                   value={tempFactor}
                   onChange={(e) => setTempFactor(e.target.value)}
                   step="0.1"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 outline-none focus:ring-2 focus:ring-cyan-500 text-slate-900 dark:text-white font-mono text-sm"
+                />
+              </div>
+              <div>
+                <label className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                  Overload Factor (Ko)
+                </label>
+                <input
+                  type="number"
+                  value={overloadFactor}
+                  onChange={(e) => setOverloadFactor(e.target.value)}
+                  step="0.05"
+                  min="0.5"
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 outline-none focus:ring-2 focus:ring-cyan-500 text-slate-900 dark:text-white font-mono text-sm"
                 />
               </div>
@@ -308,6 +328,25 @@ const GearboxReliability: React.FC = () => {
              ]}
            />
          </div>
+         <CalculationProofDrawer
+           title="AGMA Gear Reliability Factor (KR) Audit"
+           standard="ANSI/AGMA 2001-D04"
+           standardClause="Pitting & Bending Stress Rating"
+           steps={[
+             {
+               name: 'Life Modification Factor (ZN / YN)',
+               formula: stressType === 'contact' ? 'Z_N = f(N_{cycles})\\text{ (Pitting)}' : 'Y_N = f(N_{cycles})\\text{ (Bending)}',
+               substitution: `N = ${parseFloat(cycles || '0').toExponential(2)}\\text{ cycles}`,
+               result: `${lifeFactor.toFixed(3)}`
+             },
+             {
+               name: 'Allowable Reliability Factor (KR)',
+               formula: 'K_R = \\frac{S_{ac} \\cdot Z_N}{S_c \\cdot K_T}',
+               substitution: `K_R = \\frac{${parseFloat(allowStress || '0').toLocaleString()} \\cdot ${lifeFactor.toFixed(3)}}{${parseFloat(calcStress || '0').toLocaleString()} \\cdot ${parseFloat(tempFactor || '1').toFixed(2)}}`,
+               result: requiredKr !== null ? `K_R = ${requiredKr.toFixed(3)}\\; (${reliabilityLevel?.percent || ''})` : '\\text{Invalid inputs}'
+             }
+           ]}
+         />
        </div>
      </div>
 

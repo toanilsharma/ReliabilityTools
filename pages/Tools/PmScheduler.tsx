@@ -8,6 +8,10 @@ import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
 import { useRef } from 'react';
+import { calculateOptimalReplacementAge } from '../../services/reliabilityMath';
+import ReactECharts from 'echarts-for-react';
+import 'katex/dist/katex.min.css';
+import { BlockMath } from 'react-katex';
 
 
 const PmScheduler: React.FC = () => {
@@ -20,8 +24,17 @@ const PmScheduler: React.FC = () => {
   const [newTaskName, setNewTaskName] = useState('');
   const [newTaskInterval, setNewTaskInterval] = useState('');
   const [newTaskLastDate, setNewTaskLastDate] = useState('');
-  const [recMtbf, setRecMtbf] = useState(5000);
+  const initialQs = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const qsMtbf = initialQs?.get('mtbf');
+  const qsEta = initialQs?.get('eta');
+  const parsedMtbf = qsMtbf ? parseFloat(qsMtbf) : qsEta ? parseFloat(qsEta) : NaN;
+  const parsedBeta = initialQs?.get('beta') ? parseFloat(initialQs.get('beta')!) : NaN;
+  const [recMtbf, setRecMtbf] = useState(Number.isFinite(parsedMtbf) && parsedMtbf > 0 ? Math.round(parsedMtbf) : 5000);
   const [recCriticality, setRecCriticality] = useState(2);
+  const [weibullBeta, setWeibullBeta] = useState(Number.isFinite(parsedBeta) && parsedBeta > 0 ? parsedBeta : 2.5);
+  const [weibullEta, setWeibullEta] = useState(Number.isFinite(parsedMtbf) && parsedMtbf > 0 ? Math.round(parsedMtbf) : 5000);
+  const [pmCostCp, setPmCostCp] = useState(500);
+  const [failCostCf, setFailCostCf] = useState(4500);
   const toolRef = useRef<HTMLDivElement>(null);
   const shareUrl = window.location.href;
 
@@ -79,6 +92,37 @@ const PmScheduler: React.FC = () => {
     a.click();
   };
 
+  const handleExportIcs = () => {
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//ReliabilityTools//PM Scheduler//EN',
+      ...schedule.flatMap((e, idx) => {
+        const dt = e.date.toISOString().split('T')[0].replace(/-/g, '');
+        return [
+          'BEGIN:VEVENT',
+          `UID:pm-${idx}-${dt}@reliabilitytools.co.in`,
+          `DTSTART;VALUE=DATE:${dt}`,
+          `SUMMARY:PM: ${e.taskName}`,
+          'END:VEVENT'
+        ];
+      }),
+      'END:VCALENDAR'
+    ];
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'pm_schedule.ics';
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
+  const optimalWeibull = React.useMemo(() => {
+    if (weibullBeta <= 1 || weibullEta <= 0 || pmCostCp <= 0 || failCostCf <= 0) return null;
+    return calculateOptimalReplacementAge(pmCostCp, failCostCf, weibullBeta, weibullEta);
+  }, [pmCostCp, failCostCf, weibullBeta, weibullEta]);
+
   const getRecommendation = () => {
     const factor = recCriticality === 3 ? 8 : recCriticality === 2 ? 6 : 3;
     const intervalHours = recMtbf / factor;
@@ -120,26 +164,61 @@ const PmScheduler: React.FC = () => {
         {/* Recommender */}
         <div className="bg-gradient-to-br from-purple-50 to-white dark:from-slate-800 dark:to-slate-900 p-6 rounded-xl border border-purple-100 dark:border-slate-700">
           <h3 className="font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-purple-600" /> Optimal Interval Calculator
+            <Sliders className="w-4 h-4 text-purple-600" /> Weibull Age-Replacement Optimizer
           </h3>
           <div className="space-y-3">
-            <div>
-              <label className="text-xs text-slate-500 mb-1 block">Component MTBF (Hours)</label>
-              <input type="number" value={recMtbf} onChange={e => setRecMtbf(Number(e.target.value))} className="w-full border border-slate-200 dark:border-slate-700 rounded p-1.5 text-sm dark:bg-slate-800" />
-            </div>
-            <div>
-              <label className="text-xs text-slate-500 mb-1 block">Criticality</label>
-              <select value={recCriticality} onChange={e => setRecCriticality(Number(e.target.value))} className="w-full border border-slate-200 dark:border-slate-700 rounded p-1.5 text-sm dark:bg-slate-800">
-                <option value={1}>Low (Run to Failure)</option>
-                <option value={2}>Medium (Production Loss)</option>
-                <option value={3}>High (Safety/Env)</option>
-              </select>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[11px] text-slate-500 mb-1 block">Weibull β (Shape)</label>
+                <input type="number" step="0.1" min="0.2" value={weibullBeta} onChange={e => setWeibullBeta(Number(e.target.value))} className="w-full border border-slate-200 dark:border-slate-700 rounded p-1.5 text-sm dark:bg-slate-800 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500 mb-1 block">Scale η (Hours)</label>
+                <input type="number" step="100" min="10" value={weibullEta} onChange={e => setWeibullEta(Number(e.target.value))} className="w-full border border-slate-200 dark:border-slate-700 rounded p-1.5 text-sm dark:bg-slate-800 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500 mb-1 block">Planned PM Cost ($)</label>
+                <input type="number" min="1" value={pmCostCp} onChange={e => setPmCostCp(Number(e.target.value))} className="w-full border border-slate-200 dark:border-slate-700 rounded p-1.5 text-sm dark:bg-slate-800 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500 mb-1 block">Unplanned Fail ($)</label>
+                <input type="number" min="1" value={failCostCf} onChange={e => setFailCostCf(Number(e.target.value))} className="w-full border border-slate-200 dark:border-slate-700 rounded p-1.5 text-sm dark:bg-slate-800 font-mono" />
+              </div>
             </div>
             <div className="mt-3 bg-white dark:bg-slate-800 p-3 rounded-lg border border-purple-100 dark:border-slate-600 text-center">
-              <div className="text-xs text-slate-400 uppercase font-bold">Recommended Interval</div>
-              <div className="text-lg font-bold text-purple-600 dark:text-purple-400">{rec.days} Days</div>
-              <div className="text-xs text-slate-500">({rec.hours} operating hours)</div>
+              <div className="text-xs text-slate-400 uppercase font-bold">Cost-Optimal PM Age (t*)</div>
+              {optimalWeibull ? (
+                <>
+                  <div className="text-lg font-bold text-purple-600 dark:text-purple-400">
+                    {Math.round(optimalWeibull.optimalTime / 24)} Days ({Math.round(optimalWeibull.optimalTime).toLocaleString()} hrs)
+                  </div>
+                  <div className="text-[11px] text-slate-500">Min Cost Rate: ${optimalWeibull.minCostRate.toFixed(3)}/hr</div>
+                  <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-700 overflow-x-auto text-[11px]">
+                    <BlockMath math="C(t) = \frac{C_p R(t) + C_f (1 - R(t))}{\int_0^t R(x)\,dx}" />
+                  </div>
+                </>
+              ) : (
+                <div className="text-xs font-semibold text-amber-600 dark:text-amber-400 mt-1">
+                  β ≤ 1 (Random/Infant): Run-to-Failure or CBM is optimal over time-based PM.
+                </div>
+              )}
             </div>
+            {optimalWeibull && optimalWeibull.curve.length > 0 && (
+              <div className="h-40 pt-2">
+                <ReactECharts
+                  option={{
+                    animation: false,
+                    grid: { left: '16%', right: '5%', top: '10%', bottom: '22%' },
+                    tooltip: { trigger: 'axis', formatter: (p: any) => `Age: ${Math.round(p[0].value[0])}h<br/>Rate: $${Number(p[0].value[1]).toFixed(3)}/hr` },
+                    xAxis: { type: 'value', name: 'PM Age (h)', nameLocation: 'middle', nameGap: 20, axisLabel: { fontSize: 9, color: '#94a3b8' } },
+                    yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 9, color: '#94a3b8' } },
+                    series: [{ type: 'line', showSymbol: false, data: optimalWeibull.curve.map((d: any) => [d.time, d.costRate]), lineStyle: { width: 2, color: '#9333ea' } }]
+                  }}
+                  style={{ height: '100%', width: '100%' }}
+                  opts={{ renderer: 'svg' }}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -150,9 +229,14 @@ const PmScheduler: React.FC = () => {
           <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Calendar className="w-5 h-5 text-cyan-600" /> 3-Month Forecast
           </h3>
-          <button onClick={handleExport} className="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-cyan-600 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded transition-colors">
-            <Download className="w-3 h-3" /> Export CSV
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={handleExport} className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-cyan-600 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded transition-colors">
+              <Download className="w-3 h-3" /> CSV
+            </button>
+            <button onClick={handleExportIcs} className="flex items-center gap-1.5 text-xs font-bold text-cyan-600 hover:text-cyan-500 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded transition-colors">
+              <Calendar className="w-3 h-3" /> .ICS
+            </button>
+          </div>
         </div>
         <div className="flex-grow overflow-y-auto p-0 custom-scrollbar max-h-[500px]">
           {schedule.length > 0 ? (

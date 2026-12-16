@@ -18,11 +18,15 @@ interface DowntimeCostState {
 }
 
 const DowntimeCostCalculator: React.FC = () => {
-  const [state, setState] = useState<DowntimeCostState>({
-    duration: '8',
-    productionRate: '500',
-    profitPerUnit: '15.00',
-    laborCost: '250.00'
+  const [state, setState] = useState<DowntimeCostState>(() => {
+    const qs = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const dur = qs?.get('duration') || qs?.get('mttr');
+    return {
+      duration: dur && !isNaN(parseFloat(dur)) && parseFloat(dur) >= 0 ? dur : '8',
+      productionRate: '500',
+      profitPerUnit: '15.00',
+      laborCost: '250.00'
+    };
   });
 
   const [copiedSnippet, setCopiedSnippet] = useState(false);

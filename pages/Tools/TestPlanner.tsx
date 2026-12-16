@@ -10,8 +10,51 @@ import { BlockMath } from 'react-katex';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 
+function poissonCdf(c: number, mu: number): number {
+  let sum = 0;
+  let term = Math.exp(-mu);
+  for (let k = 0; k <= c; k++) {
+    sum += term;
+    term *= mu / (k + 1);
+  }
+  return sum;
+}
+
+function solveMtbfTestTime(targetMtbf: number, conf: number, c: number): number {
+  if (c === 0) return calculateTestTimeForMTBF(targetMtbf, conf);
+  const targetTail = 1 - conf;
+  let lo = 0.01;
+  let hi = 50 + c * 5;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (poissonCdf(c, mid) > targetTail) lo = mid;
+    else hi = mid;
+  }
+  return targetMtbf * ((lo + hi) / 2);
+}
+
+function binomialCdf(n: number, c: number, pFail: number): number {
+  let sum = 0;
+  let comb = 1;
+  for (let k = 0; k <= c; k++) {
+    if (k > 0) comb = (comb * (n - k + 1)) / k;
+    sum += comb * Math.pow(pFail, k) * Math.pow(1 - pFail, n - k);
+  }
+  return sum;
+}
+
+function solveBinomialSampleSize(rel: number, conf: number, c: number): number {
+  if (c === 0) return calculateSuccessRunSampleSize(rel, conf);
+  const pFail = 1 - rel;
+  const targetTail = 1 - conf;
+  for (let n = c + 1; n <= 5000; n++) {
+    if (binomialCdf(n, c, pFail) <= targetTail) return n;
+  }
+  return 5000;
+}
 
 const TestPlanner: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
@@ -22,6 +65,7 @@ const TestPlanner: React.FC = () => {
   // MTBF Inputs
   const [targetMtbf, setTargetMtbf] = useState<string>('5000');
   const [confidence, setConfidence] = useState<string>('90');
+  const [allowedFailures, setAllowedFailures] = useState<string>('0');
 
   // Reliability Inputs
   const [targetReliability, setTargetReliability] = useState<string>('90');
@@ -34,17 +78,18 @@ const TestPlanner: React.FC = () => {
   const handleCalculate = (e: React.FormEvent) => {
     e.preventDefault();
     const conf = parseFloat(confidence) / 100;
+    const cVal = Math.max(0, parseInt(allowedFailures, 10) || 0);
 
     if (mode === 'MTBF') {
       const mtbf = parseFloat(targetMtbf);
       if (!isNaN(mtbf) && !isNaN(conf)) {
-        setResultTime(calculateTestTimeForMTBF(mtbf, conf));
+        setResultTime(solveMtbfTestTime(mtbf, conf, cVal));
         setResultSamples(null);
       }
     } else {
       const rel = parseFloat(targetReliability) / 100;
       if (!isNaN(rel) && !isNaN(conf)) {
-        const samples = calculateSuccessRunSampleSize(rel, conf);
+        const samples = solveBinomialSampleSize(rel, conf, cVal);
         setResultSamples(samples);
         setResultTime(null);
       }
@@ -60,15 +105,27 @@ const TestPlanner: React.FC = () => {
   const generateTradeoffCurve = React.useMemo(() => {
     if (mode !== 'MTBF') return [];
     const mtbf = parseFloat(targetMtbf) || 5000;
+    const cVal = Math.max(0, parseInt(allowedFailures, 10) || 0);
     const data: [number, number][] = [];
     const confLevels = [50, 60, 70, 80, 85, 90, 92, 95, 97, 99];
     
     for (const cl of confLevels) {
-      const testTime = calculateTestTimeForMTBF(mtbf, cl / 100);
+      const testTime = solveMtbfTestTime(mtbf, cl / 100, cVal);
       data.push([cl, Math.ceil(testTime)]);
     }
     return data;
-  }, [targetMtbf, mode]);
+  }, [targetMtbf, mode, allowedFailures]);
+
+  const ocCurveData = React.useMemo(() => {
+    if (mode !== 'Reliability' || !resultSamples) return [];
+    const cVal = Math.max(0, parseInt(allowedFailures, 10) || 0);
+    const pts: Array<[number, number]> = [];
+    for (let r = 70; r <= 99; r += 1) {
+      const pa = binomialCdf(resultSamples, cVal, 1 - r / 100) * 100;
+      pts.push([r, Number(pa.toFixed(1))]);
+    }
+    return pts;
+  }, [mode, resultSamples, allowedFailures]);
 
   const ToolComponent = (
     <div className="grid lg:grid-cols-2 gap-8" ref={toolRef}>
@@ -127,6 +184,23 @@ const TestPlanner: React.FC = () => {
             </select>
           </div>
 
+          <div>
+            <label className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1 block">
+              Allowed Failures (c)
+              <HelpTooltip text="Number of failures permitted during qualification (c=0 is Success-Run; c>0 uses Chi-Square / Binomial cumulative bounds)." />
+            </label>
+            <select
+              value={allowedFailures}
+              onChange={e => setAllowedFailures(e.target.value)}
+              className="w-full p-2 border border-slate-200 dark:border-slate-700 rounded bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-cyan-500"
+            >
+              <option value="0">0 Failures (Zero-Failure / Bogey)</option>
+              <option value="1">1 Failure Allowed (c = 1)</option>
+              <option value="2">2 Failures Allowed (c = 2)</option>
+              <option value="3">3 Failures Allowed (c = 3)</option>
+            </select>
+          </div>
+
           {mode === 'MTBF' && (
             <div>
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1 block">
@@ -155,7 +229,9 @@ const TestPlanner: React.FC = () => {
               <br /><br />
               <span className="text-lg font-bold text-slate-900 dark:text-white">Run each unit for {Math.ceil(resultTime / parseFloat(numUnits)).toLocaleString()} hours</span>
               <br />
-              <span className="text-xs text-red-500 font-bold uppercase mt-2 block">With Zero Failures Allowed</span>
+              <span className="text-xs text-red-500 font-bold uppercase mt-2 block">
+                {parseInt(allowedFailures, 10) === 0 ? 'With Zero Failures Allowed' : `Up to ${allowedFailures} Failure(s) Allowed`}
+              </span>
             </div>
           </div>
         ) : mode === 'Reliability' && resultSamples !== null ? (
@@ -165,7 +241,9 @@ const TestPlanner: React.FC = () => {
             <div className="text-sm text-slate-600 dark:text-slate-400">
               Test <strong>{resultSamples} units</strong> for one full product lifetime.
               <br />
-              <span className="text-xs text-red-500 font-bold uppercase mt-2 block">Zero Failures Allowed</span>
+              <span className="text-xs text-red-500 font-bold uppercase mt-2 block">
+                {parseInt(allowedFailures, 10) === 0 ? 'Zero Failures Allowed' : `Up to ${allowedFailures} Failure(s) Allowed`}
+              </span>
             </div>
           </div>
         ) : (
@@ -205,6 +283,32 @@ const TestPlanner: React.FC = () => {
             />
           </div>
         )}
+        {mode === 'Reliability' && ocCurveData.length > 0 && (
+          <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 h-64 shadow-sm mt-6">
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-purple-600" /> Operating Characteristic (OC) Curve
+            </h4>
+            <ReactECharts
+              option={{
+                animation: false,
+                grid: { left: '15%', right: '5%', top: '10%', bottom: '20%' },
+                tooltip: { trigger: 'axis', formatter: (p: any) => `True Reliability: ${p[0].value[0]}%<br/>Pass Probability: ${p[0].value[1]}%`, backgroundColor: 'rgba(15, 23, 42, 0.9)', textStyle: { color: '#f8fafc' } },
+                xAxis: { type: 'value', name: 'True Reliability (%)', nameLocation: 'middle', nameGap: 25, min: 70, max: 100, splitLine: { show: false }, axisLabel: { color: chartColors.axis } },
+                yAxis: { type: 'value', name: 'Prob. of Pass (%)', nameLocation: 'middle', nameGap: 40, min: 0, max: 100, splitLine: { lineStyle: { color: chartColors.grid, type: 'dashed' } }, axisLabel: { color: chartColors.axis } },
+                series: [{
+                  type: 'line',
+                  data: ocCurveData,
+                  showSymbol: false,
+                  itemStyle: { color: '#9333ea' },
+                  lineStyle: { width: 3 },
+                  areaStyle: { color: 'rgba(147, 51, 234, 0.08)' }
+                }]
+              }}
+              style={{ height: 'calc(100% - 24px)', width: '100%' }}
+              opts={{ renderer: 'svg' }}
+            />
+          </div>
+        )}
         <div className="mt-4">
           <ShareAndExport 
             toolName="Reliability Test Planner"
@@ -225,6 +329,28 @@ const TestPlanner: React.FC = () => {
             ]}
           />
         </div>
+        {(resultTime !== null || resultSamples !== null) && (
+          <CalculationProofDrawer
+            title="Zero-Failure Test Plan Derivation"
+            standard="MIL-HDBK-781A / IEC 61124"
+            standardClause="Success-Run & Exponential Test Time"
+            steps={mode === 'MTBF' && resultTime !== null ? [
+              {
+                name: 'Chi-Square Zero-Failure Test Time',
+                formula: 'T_{total} = -\\text{MTBF}_{target} \\cdot \\ln(1 - C)',
+                substitution: `T_{total} = -${parseFloat(targetMtbf) || 0} \\cdot \\ln(1 - ${(parseFloat(confidence) / 100).toFixed(2)})`,
+                result: `${Math.ceil(resultTime).toLocaleString()}\\text{ test-hours}`
+              }
+            ] : resultSamples !== null ? [
+              {
+                name: 'Binomial Success-Run Sample Size (c = 0)',
+                formula: 'n = \\left\\lceil \\frac{\\ln(1 - C)}{\\ln(R_{target})} \\right\\rceil',
+                substitution: `n = \\left\\lceil \\frac{\\ln(1 - ${(parseFloat(confidence) / 100).toFixed(2)})}{\\ln(${(parseFloat(targetReliability) / 100).toFixed(3)})} \\right\\rceil`,
+                result: `${resultSamples}\\text{ units with 0 failures}`
+              }
+            ] : []}
+          />
+        )}
       </div>
     </div>
 

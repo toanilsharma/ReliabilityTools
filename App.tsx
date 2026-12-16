@@ -63,6 +63,16 @@ const PartsCountMtbf = lazy(() => import('./pages/Tools/PartsCountMtbf'));
 const EaforCalculator = lazy(() => import('./pages/Tools/EaforCalculator'));
 const PfOptimizer = lazy(() => import('./pages/Tools/PfOptimizer'));
 const CpmTurnaround = lazy(() => import('./pages/Tools/CpmTurnaround'));
+const JackknifeDiagram = lazy(() => import('./pages/Tools/JackknifeDiagram'));
+const BearingFaultFrequency = lazy(() => import('./pages/Tools/BearingFaultFrequency'));
+const Api510Calculator = lazy(() => import('./pages/Tools/Api510Calculator'));
+const McfRepairableSystems = lazy(() => import('./pages/Tools/McfRepairableSystems'));
+const PumpAffinityCalculator = lazy(() => import('./pages/Tools/PumpAffinityCalculator'));
+const HftSffChecker = lazy(() => import('./pages/Tools/HftSffChecker'));
+const ControlValveCv = lazy(() => import('./pages/Tools/ControlValveCv'));
+const HeatExchangerFouling = lazy(() => import('./pages/Tools/HeatExchangerFouling'));
+const MultiEchelonSpares = lazy(() => import('./pages/Tools/MultiEchelonSpares'));
+const WeibullBayesian = lazy(() => import('./pages/Tools/WeibullBayesian'));
 
 // Content & Legal
 const LearningCenter = lazy(() => import('./pages/LearningCenter'));
@@ -179,6 +189,16 @@ const App: React.FC = () => {
               <Route path="tools/eafor" element={<EaforCalculator />} />
               <Route path="tools/pf-interval-optimizer" element={<PfOptimizer />} />
               <Route path="tools/cpm-turnaround" element={<CpmTurnaround />} />
+              <Route path="tools/jackknife-diagram" element={<JackknifeDiagram />} />
+              <Route path="tools/bearing-fault-frequencies" element={<BearingFaultFrequency />} />
+              <Route path="tools/api-510-remaining-life" element={<Api510Calculator />} />
+              <Route path="tools/mcf-repairable-systems" element={<McfRepairableSystems />} />
+              <Route path="tools/pump-affinity-laws" element={<PumpAffinityCalculator />} />
+              <Route path="tools/iec-61508-hft-sff" element={<HftSffChecker />} />
+              <Route path="tools/control-valve-cv" element={<ControlValveCv />} />
+              <Route path="tools/heat-exchanger-fouling" element={<HeatExchangerFouling />} />
+              <Route path="tools/multi-echelon-spares" element={<MultiEchelonSpares />} />
+              <Route path="tools/weibull-bayesian" element={<WeibullBayesian />} />
 
               {/* Content & Articles */}
               <Route path="learning" element={<LearningCenter />} />

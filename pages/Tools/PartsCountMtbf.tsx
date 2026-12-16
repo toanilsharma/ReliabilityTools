@@ -13,6 +13,8 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
+import BulkPasteButton from '../../components/BulkPasteButton';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
@@ -203,12 +205,29 @@ const PartsCountMtbf: React.FC = () => {
           <h4 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Cpu className="w-5 h-5 text-cyan-500" /> Component Bill of Materials (BOM)
           </h4>
-          <button
-            onClick={addPart}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
-          >
-            <Plus className="w-4 h-4" /> Add Component Line
-          </button>
+          <div className="flex items-center gap-2">
+            <BulkPasteButton
+              hint="Paste 3 columns: Component Name, Base Rate (/10^6 hrs), Quantity."
+              placeholder={"IC Digital\t0.05\t12\nElectrolytic Cap\t0.12\t24"}
+              onImport={(rows) => {
+                const imported = rows
+                  .map((r, i) => ({
+                    id: String(Date.now() + i),
+                    category: r[0] || `Component ${i + 1}`,
+                    baseLambda: String(Math.max(0, parseFloat(r[1]) || 0.01)),
+                    quantity: String(Math.max(1, parseInt(r[2], 10) || 1)),
+                  }))
+                  .filter((p) => p.category.trim().length > 0);
+                if (imported.length > 0) setState({ ...state, parts: imported });
+              }}
+            />
+            <button
+              onClick={addPart}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
+            >
+              <Plus className="w-4 h-4" /> Add Component Line
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -341,6 +360,25 @@ const PartsCountMtbf: React.FC = () => {
           Quantity: p.quantity,
           TotalRate_FPMH: p.failureRate.toFixed(4)
         }))}
+      />
+      <CalculationProofDrawer
+        title="MIL-HDBK-217F Parts-Count MTBF Audit"
+        standard="MIL-HDBK-217F Notice 2"
+        standardClause="Section 5.2 Parts-Count Method"
+        steps={[
+          {
+            name: 'Total System Failure Rate',
+            formula: '\\lambda_{sys} = \\sum_{i=1}^{n} N_i \\cdot (\\lambda_{G,i} \\cdot \\pi_{Q,i}) \\cdot \\pi_E',
+            substitution: `\\text{BOM Lines} = ${parts.length},\\; \\pi_E = ${piE},\\; \\pi_Q = ${piQ}`,
+            result: `\\lambda_{sys} = ${totalFailureRateFpmh.toFixed(4)}\\; /10^6\\text{ hrs (${Math.round(fits)}\\text{ FITs})`
+          },
+          {
+            name: 'System MTBF & Mission Reliability',
+            formula: 'MTBF = \\frac{10^6}{\\lambda_{sys}}, \\quad R(t) = e^{-\\lambda_{sys} \\cdot t \\cdot 10^{-6}}',
+            substitution: `t = ${missionT}\\text{ hrs}`,
+            result: `MTBF = ${Math.round(mtbfHours).toLocaleString()}\\text{ hrs},\\; R(t) = ${missionReliability.toFixed(2)}\\%`
+          }
+        ]}
       />
     </div>
   );

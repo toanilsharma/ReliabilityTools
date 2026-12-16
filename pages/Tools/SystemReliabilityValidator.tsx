@@ -10,20 +10,48 @@ import ShareAndExport from '../../components/ShareAndExport';
 import { useRef } from 'react';
 
 
+const AUDIT_TEMPLATES: Record<string, Array<{ id: number; category: string; text: string; checked: boolean; note?: string }>> = {
+    'Design Review Gate': [
+        { id: 1, category: 'Requirements', text: 'Are Reliability & Availability targets quantitatively defined (e.g., 99.9% Up-time)?', checked: false, note: '' },
+        { id: 2, category: 'Requirements', text: 'Is the environmental profile (Temp, Vibration, Humidity) defined for all mission phases?', checked: false, note: '' },
+        { id: 3, category: 'Design', text: 'Have Single Points of Failure (SPOF) been eliminated or mitigated?', checked: false, note: '' },
+        { id: 4, category: 'Design', text: 'Has de-rating been applied to electronic/mechanical components (e.g., 50-70% rated load)?', checked: false, note: '' },
+        { id: 5, category: 'Analysis', text: 'Is a Failure Modes Effects Analysis (FMEA) complete for key subsystems?', checked: false, note: '' },
+        { id: 6, category: 'Analysis', text: 'Has spare parts accessibility & MTTR maintainability been verified?', checked: false, note: '' },
+        { id: 7, category: 'Testing', text: 'Is there a HALT/HASS or qualification test plan to precipitate early failures?', checked: false, note: '' },
+        { id: 8, category: 'Software', text: 'Are software & PLC failure modes (watchdogs, deadlocks) included in the safety case?', checked: false, note: '' }
+    ],
+    'ISO 55000 Readiness': [
+        { id: 1, category: 'Asset Register', text: 'Are all critical assets tagged with hierarchy & criticality ranking in CMMS?', checked: false, note: '' },
+        { id: 2, category: 'Risk & RCM', text: 'Do Top-20% critical assets have documented RCM/FMEA maintenance strategies?', checked: false, note: '' },
+        { id: 3, category: 'Spares', text: 'Are Min/Max & Poisson safety stock levels defined for long-lead insurance spares?', checked: false, note: '' },
+        { id: 4, category: 'KPIs', text: 'Are MTBF, MTTR, and OEE tracked automatically with bad-actor Pareto reviews?', checked: false, note: '' },
+        { id: 5, category: 'Competency', text: 'Are technicians & reliability engineers certified for CBM (vibration, thermography, DGA)?', checked: false, note: '' },
+        { id: 6, category: 'Governance', text: 'Is Management of Change (MOC) enforced for PM interval or setpoint changes?', checked: false, note: '' }
+    ],
+    'Commissioning Gate': [
+        { id: 1, category: 'Mechanical', text: 'Laser shaft alignment & soft-foot checks signed off within ISO tolerance?', checked: false, note: '' },
+        { id: 2, category: 'Vibration', text: 'Baseline vibration spectrum recorded and verified within ISO 20816 Zone A?', checked: false, note: '' },
+        { id: 3, category: 'Safety (SIL)', text: 'SIF loop proof tests & trip setpoints witnessed and documented?', checked: false, note: '' },
+        { id: 4, category: 'Lubrication', text: 'Oil cleanliness verified against ISO 4406 target code before startup?', checked: false, note: '' },
+        { id: 5, category: 'Spares & Docs', text: 'As-built P&IDs, OEM manuals, and commissioning spares handed over to Maintenance?', checked: false, note: '' }
+    ]
+};
+
 const SystemReliabilityValidator: React.FC = () => {
     const toolRef = useRef<HTMLDivElement>(null);
     const shareUrl = window.location.href;
-    const [checklist, setChecklist] = useState([
+    const [activeTemplate, setActiveTemplate] = useState<string>('Design Review Gate');
+    const [checklist, setChecklist] = useState(AUDIT_TEMPLATES['Design Review Gate']);
 
-        { id: 1, category: 'Requirements', text: 'Are Reliability & Availability targets quantitatively defined (e.g., 99.9% Up-time)?', checked: false },
-        { id: 2, category: 'Requirements', text: 'Is the environmental profile (Temp, Vibration, Humidity) defined for all mission phases?', checked: false },
-        { id: 3, category: 'Design', text: 'Have Single Points of Failure (SPOF) been eliminated or mitigated?', checked: false },
-        { id: 4, category: 'Design', text: 'has de-rating been applied to electronic components (e.g., operating at 50% rated power)?', checked: false },
-        { id: 5, category: 'Analysis', text: 'Is a Failure Modes Effects Analysis (FMEA) complete for key subsystems?', checked: false },
-        { id: 6, category: 'Analysis', text: 'Has spare parts accessibility been considered (Maintainability)?', checked: false },
-        { id: 7, category: 'Testing', text: 'Is there a HALT/HASS test plan to precipitate early failures?', checked: false },
-        { id: 8, category: 'Software', text: 'Are software failure modes (deadlocks, race conditions) included in the analysis?', checked: false }
-    ]);
+    const switchTemplate = (tplName: string) => {
+        setActiveTemplate(tplName);
+        setChecklist(AUDIT_TEMPLATES[tplName].map(item => ({ ...item })));
+    };
+
+    const updateNote = (id: number, note: string) => {
+        setChecklist(prev => prev.map(item => item.id === id ? { ...item, note } : item));
+    };
 
     const toggleCheck = (id: number) => {
         setChecklist(prev => prev.map(item => item.id === id ? { ...item, checked: !item.checked } : item));
@@ -47,23 +75,40 @@ const SystemReliabilityValidator: React.FC = () => {
 
             <div className="lg:col-span-2 space-y-6">
                 <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg">
-                    <h3 className="font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
-                        <ClipboardCheck className="w-5 h-5 text-cyan-600" /> Design Validation Checklist
-                    </h3>
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <ClipboardCheck className="w-5 h-5 text-cyan-600" /> {activeTemplate} Checklist
+                        </h3>
+                        <div className="flex flex-wrap gap-1.5">
+                            {Object.keys(AUDIT_TEMPLATES).map(tpl => (
+                                <button key={tpl} type="button" onClick={() => switchTemplate(tpl)} className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition ${activeTemplate === tpl ? 'bg-cyan-600 text-white border-cyan-600' : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-cyan-400'}`}>
+                                    {tpl}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                     <div className="space-y-3">
                         {checklist.map(item => (
                             <div key={item.id}
-                                onClick={() => toggleCheck(item.id)}
-                                className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${item.checked ? 'bg-green-50/50 dark:bg-green-900/10 border-green-200 dark:border-green-900' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-cyan-300 dark:hover:border-cyan-700'}`}
+                                className={`flex items-start gap-4 p-4 rounded-xl border transition-all ${item.checked ? 'bg-green-50/50 dark:bg-green-900/10 border-green-200 dark:border-green-900' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-cyan-300 dark:hover:border-cyan-700'}`}
                             >
-                                <div className={`mt-1 w-5 h-5 rounded flex items-center justify-center border transition-colors ${item.checked ? 'bg-green-500 border-green-500 text-white' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600'}`}>
+                                <button type="button" onClick={() => toggleCheck(item.id)} className={`mt-1 w-5 h-5 rounded flex items-center justify-center border transition-colors shrink-0 ${item.checked ? 'bg-green-500 border-green-500 text-white' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600'}`}>
                                     {item.checked && <CheckSquare className="w-4 h-4" />}
-                                </div>
-                                <div>
-                                    <div className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-1">{item.category}</div>
-                                    <div className={`text-sm font-medium ${item.checked ? 'text-slate-800 dark:text-slate-200' : 'text-slate-600 dark:text-slate-400'}`}>
-                                        {item.text}
+                                </button>
+                                <div className="flex-1 min-w-0">
+                                    <div onClick={() => toggleCheck(item.id)} className="cursor-pointer">
+                                        <div className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-1">{item.category}</div>
+                                        <div className={`text-sm font-medium ${item.checked ? 'text-slate-800 dark:text-slate-200' : 'text-slate-600 dark:text-slate-400'}`}>
+                                            {item.text}
+                                        </div>
                                     </div>
+                                    <input
+                                        type="text"
+                                        value={item.note || ''}
+                                        onChange={e => updateNote(item.id, e.target.value)}
+                                        placeholder="Owner / Evidence link..."
+                                        className="mt-2 w-full px-2.5 py-1 text-xs bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 outline-none focus:ring-1 focus:ring-cyan-500"
+                                    />
                                 </div>
                             </div>
                         ))}

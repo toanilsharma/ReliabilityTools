@@ -13,10 +13,12 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
+import ReactECharts from 'echarts-for-react';
 
 interface Api570State {
   circuitId: string;
@@ -370,6 +372,46 @@ const Api570Calculator: React.FC = () => {
         </div>
       </div>
 
+      {/* Wall-Thickness Decay & Retirement Projection Chart */}
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-72">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          Wall-Thickness Decay &amp; Retirement Projection (mm)
+        </div>
+        <ReactECharts
+          option={{
+            animation: false,
+            grid: { left: '10%', right: '5%', top: '12%', bottom: '20%' },
+            tooltip: { trigger: 'axis', backgroundColor: 'rgba(15,23,42,0.92)', textStyle: { color: '#f8fafc' } },
+            xAxis: { type: 'value', name: 'Year', nameLocation: 'middle', nameGap: 24, min: Math.floor(yInit), max: Math.ceil(yCurr + Math.min(40, remainingLifeYears + 2)), axisLabel: { color: '#94a3b8' } },
+            yAxis: { type: 'value', name: 'Thickness (mm)', min: 0, axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+            series: [
+              {
+                name: 'Measured / Projected',
+                type: 'line',
+                data: [
+                  [yInit, Number(tInit.toFixed(2))],
+                  [yPrev, Number(tPrev.toFixed(2))],
+                  [yCurr, Number(tActual.toFixed(2))],
+                  [Number((yCurr + Math.min(40, remainingLifeYears)).toFixed(1)), Number(Math.max(0, tActual - governingRate * Math.min(40, remainingLifeYears)).toFixed(2))]
+                ],
+                lineStyle: { width: 3, color: '#06b6d4' },
+                itemStyle: { color: '#06b6d4' },
+                areaStyle: { color: 'rgba(6,182,212,0.1)' }
+              },
+              {
+                name: 't_min Retirement Limit',
+                type: 'line',
+                showSymbol: false,
+                data: [[yInit, tMin], [Math.ceil(yCurr + Math.min(40, remainingLifeYears + 2)), tMin]],
+                lineStyle: { width: 2, type: 'dashed', color: '#ef4444' }
+              }
+            ]
+          }}
+          style={{ height: 'calc(100% - 24px)', width: '100%' }}
+          opts={{ renderer: 'svg' }}
+        />
+      </div>
+
       <ShareAndExport
         toolName="API 570 UT Remaining Life Calculator"
         shareUrl="https://reliabilitytools.co.in/tools/api-570-remaining-life/"
@@ -397,6 +439,31 @@ const Api570Calculator: React.FC = () => {
           { Parameter: "Remaining Life (yr)", Value: remainingLifeYears.toFixed(2) },
           { Parameter: "Next Inspection Year", Value: nextInspectionYear },
           { Parameter: "Piping Class", Value: pipingClass }
+        ]}
+      />
+      <CalculationProofDrawer
+        title="API 570 Remaining Life & Half-Life Audit"
+        standard="API 570 Section 7"
+        standardClause="Corrosion Rate & Inspection Interval"
+        steps={[
+          {
+            name: 'Long-Term & Short-Term Corrosion Rates',
+            formula: 'CR_{LT} = \\frac{t_{init} - t_{act}}{Y_{curr} - Y_{init}}, \\quad CR_{ST} = \\frac{t_{prev} - t_{act}}{Y_{curr} - Y_{prev}}',
+            substitution: `CR_{LT} = \\frac{${tInit.toFixed(2)} - ${tActual.toFixed(2)}}{${ltYears.toFixed(1)}}, \\quad CR_{ST} = \\frac{${tPrev.toFixed(2)} - ${tActual.toFixed(2)}}{${stYears.toFixed(1)}}`,
+            result: `CR_{gov} = \\max(${ltRate.toFixed(3)}, ${stRate.toFixed(3)}) = ${governingRate.toFixed(3)}\\text{ mm/yr}`
+          },
+          {
+            name: 'Remaining Life (RL)',
+            formula: 'RL = \\frac{t_{actual} - t_{min}}{CR_{governing}}',
+            substitution: `RL = \\frac{${tActual.toFixed(2)} - ${tMin.toFixed(2)}}{${governingRate.toFixed(3)}}`,
+            result: `${remainingLifeYears.toFixed(2)}\\text{ years}`
+          },
+          {
+            name: 'Next Inspection Interval (Half-Life Rule)',
+            formula: 'I_{next} = \\min\\left(\\frac{RL}{2},\\ I_{max,\\text{class}}\\right)',
+            substitution: `I_{next} = \\min\\left(\\frac{${remainingLifeYears.toFixed(2)}}{2},\\ ${maxClassLimit}\\right)`,
+            result: `${nextInspectionInterval.toFixed(2)}\\text{ years (Due ${nextInspectionYear})}`
+          }
         ]}
       />
     </div>

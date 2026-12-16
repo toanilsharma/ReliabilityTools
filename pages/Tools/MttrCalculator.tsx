@@ -1138,6 +1138,7 @@ const MttrCalculator: React.FC = () => {
       title="Free MTTR Calculator Online - Mean Time To Repair"
       description="Calculate Mean Time To Repair (MTTR) and Mean Down Time (MDT) to analyze maintenance wrench efficiency and optimize asset uptime."
       toolComponent={ToolComponent}
+      pipelineParams={{ mttr: mttrResult !== null && Number.isFinite(mttrResult) ? Number(mttrResult.toFixed(2)) : undefined }}
       content={
         <>
           {Content}

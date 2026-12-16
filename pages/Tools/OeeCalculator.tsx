@@ -694,6 +694,9 @@ const OeeCalculator: React.FC = () => {
       title="Free OEE Calculator - Overall Equipment Effectiveness"
       description="Calculate Overall Equipment Effectiveness (OEE) to pinpoint production losses. Measure Availability, Performance, and Quality against the ISO 22400 standard."
       toolComponent={ToolComponent}
+      pipelineParams={{
+        duration: parseFloat(downtime) > 0 ? Number((parseFloat(downtime) / 60).toFixed(2)) : undefined,
+      }}
       content={
         <>
           {Content}

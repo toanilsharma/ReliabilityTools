@@ -9,6 +9,8 @@ import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
 import { useRef } from 'react';
 import { useToast } from '../../context/ToastContext';
+import 'katex/dist/katex.min.css';
+import { InlineMath } from 'react-katex';
 
 
 // Simple Gaussian Elimination to solve linear systems A * x = B
@@ -150,7 +152,7 @@ const MarkovChainTool: React.FC = () => {
     setStates(states.map(s => s.id === id ? { ...s, name } : s));
   };
 
-  const { QMatrix, steadyStates, availability } = useMemo(() => {
+  const { QMatrix, steadyStates, availability, transientCurve } = useMemo(() => {
     const n = states.length;
     const Q = Array(n).fill(0).map(() => Array(n).fill(0));
     
@@ -176,7 +178,32 @@ const MarkovChainTool: React.FC = () => {
       if (!states[idx].name.toLowerCase().includes('fail')) avail += p;
     });
 
-    return { QMatrix: Q, steadyStates: ss, availability: avail };
+    // Transient P(t) time-domain curve via Euler integration dP/dt = P(t)*Q
+    let pCurr = Array(n).fill(0);
+    if (n > 0) pCurr[0] = 1;
+    const transientCurve: Array<[number, number]> = [];
+    const dt = 0.5;
+    const totalHours = 300;
+    const steps = Math.round(totalHours / dt);
+    for (let step = 0; step <= steps; step++) {
+      if (step % 20 === 0) {
+        let aT = 0;
+        pCurr.forEach((pv, idx) => {
+          if (!states[idx].name.toLowerCase().includes('fail')) aT += pv;
+        });
+        transientCurve.push([Number((step * dt).toFixed(0)), Number((aT * 100).toFixed(3))]);
+      }
+      const nextP = [...pCurr];
+      for (let i = 0; i < n; i++) {
+        let dp = 0;
+        for (let k = 0; k < n; k++) dp += pCurr[k] * Q[k][i];
+        nextP[i] = Math.max(0, pCurr[i] + dp * dt);
+      }
+      const sumP = nextP.reduce((a, b) => a + b, 0) || 1;
+      pCurr = nextP.map(v => v / sumP);
+    }
+
+    return { QMatrix: Q, steadyStates: ss, availability: avail, transientCurve };
   }, [states, rates]);
 
   const { theme } = useTheme();
@@ -190,6 +217,28 @@ const MarkovChainTool: React.FC = () => {
 
       <div className="lg:col-span-1 space-y-6">
         <div className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            <button
+              type="button"
+              onClick={() => {
+                setStates([{ id: 'S1', name: 'Working (OK)' }, { id: 'S2', name: 'Degraded' }, { id: 'S3', name: 'Failed (Repair)' }]);
+                setRates({ S1: { S2: 0.005, S3: 0.001 }, S2: { S1: 0.01, S3: 0.008 }, S3: { S1: 0.05, S2: 0 } });
+              }}
+              className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500 text-slate-600 dark:text-slate-300"
+            >
+              3-State Pump
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStates([{ id: 'S1', name: '2/2 Working' }, { id: 'S2', name: '1/2 Degraded' }, { id: 'S3', name: '0/2 Failed' }]);
+                setRates({ S1: { S2: 0.002, S3: 0.0001 }, S2: { S1: 0.08, S3: 0.001 }, S3: { S1: 0.04, S2: 0.06 } });
+              }}
+              className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:border-cyan-500 text-slate-600 dark:text-slate-300"
+            >
+              1oo2 + CCF
+            </button>
+          </div>
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-4 flex justify-between items-center">
             System States
             <button onClick={addState} className="text-xs bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400 px-2 py-1 rounded hover:bg-cyan-200 flex items-center gap-1"><Plus className="w-3 h-3"/> Add</button>
@@ -286,6 +335,23 @@ const MarkovChainTool: React.FC = () => {
               opts={{ renderer: 'svg' }}
             />
           </div>
+          <div className="mt-6 h-56 border-t border-slate-200 dark:border-slate-800 pt-4">
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+              Transient Availability A(t) Over First 300 Hours
+            </h4>
+            <ReactECharts
+              option={{
+                animation: false,
+                grid: { left: '12%', right: '5%', top: '10%', bottom: '22%' },
+                tooltip: { trigger: 'axis', formatter: (p: any) => `Time: ${p[0].value[0]}h<br/>Availability: ${p[0].value[1]}%`, backgroundColor: 'rgba(15,23,42,0.9)', textStyle: { color: '#f8fafc' } },
+                xAxis: { type: 'value', name: 'Time (hrs)', nameLocation: 'middle', nameGap: 24, axisLabel: { color: chartColors.axis } },
+                yAxis: { type: 'value', name: 'A(t) %', scale: true, axisLabel: { color: chartColors.axis } },
+                series: [{ type: 'line', showSymbol: false, data: transientCurve, lineStyle: { width: 3, color: '#06b6d4' }, areaStyle: { color: 'rgba(6,182,212,0.1)' } }]
+              }}
+              style={{ height: 'calc(100% - 24px)', width: '100%' }}
+              opts={{ renderer: 'svg' }}
+            />
+          </div>
         </div>
         <div className="mt-4">
           <ShareAndExport 
@@ -320,7 +386,7 @@ const MarkovChainTool: React.FC = () => {
           delay={0.1}
         >
           <p>
-            Unlike static fault trees, Markov models capture the exact probability flux of leaping from one operational state to another, defining failure rates (\lambda) and repair rates (\mu) concurrently.
+            Unlike static fault trees, Markov models capture the exact probability flux of leaping from one operational state to another, defining failure rates (<InlineMath math="\lambda" />) and repair rates (<InlineMath math="\mu" />) concurrently.
           </p>
         </TheoryBlock>
 

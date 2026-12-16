@@ -7,6 +7,8 @@ import RelatedTools from '../../components/RelatedTools';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
+import BulkPasteButton from '../../components/BulkPasteButton';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
@@ -173,6 +175,25 @@ const FmeaCalculator: React.FC = () => {
               <button disabled={historyStep === 0} onClick={handleUndo} className="p-2 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-50 hover:bg-slate-100 dark:hover:bg-slate-700" title="Undo (Ctrl+Z)"><Undo className="w-4 h-4" /></button>
               <button disabled={historyStep === historyStack.length - 1} onClick={handleRedo} className="p-2 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-50 hover:bg-slate-100 dark:hover:bg-slate-700" title="Redo (Ctrl+Y)"><Redo className="w-4 h-4" /></button>
               <div className="w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
+              <BulkPasteButton
+                hint="Paste columns: Item, Failure Mode, Effect, S, Cause, O, Control, D (1-10 for S/O/D)."
+                placeholder={"Pump Seal\tLeakage\tFluid Loss\t8\tWorn Face\t4\tPressure Check\t3"}
+                onImport={(rows) => {
+                  const clamp = (v: string) => Math.min(10, Math.max(1, parseInt(v, 10) || 1));
+                  const imported: FmeaRow[] = rows.map((r) => ({
+                    id: generateId(),
+                    item: r[0] || 'Component',
+                    failureMode: r[1] || 'Failure Mode',
+                    effect: r[2] || '',
+                    s: clamp(r[3]),
+                    cause: r[4] || '',
+                    o: clamp(r[5]),
+                    control: r[6] || '',
+                    d: clamp(r[7]),
+                  }));
+                  if (imported.length > 0) pushHistory(imported);
+                }}
+              />
               <button onClick={addRow} className="px-3 py-1.5 bg-cyan-600 text-white text-xs font-bold rounded flex items-center gap-2 hover:bg-cyan-500"><Plus className="w-4 h-4" /> Add Row</button>
             </div>
           </div>
@@ -339,6 +360,25 @@ const FmeaCalculator: React.FC = () => {
           ]}
         />
       </div>
+      <CalculationProofDrawer
+        title="FMEA Risk Priority & Action Priority Audit"
+        standard="AIAG & VDA FMEA / IEC 60812"
+        standardClause="RPN & Action Priority Matrix"
+        steps={[
+          {
+            name: 'Risk Priority Number (RPN)',
+            formula: 'RPN = S \\times O \\times D',
+            substitution: `RPN = ${severity} \\times ${occurrence} \\times ${detection}`,
+            result: `RPN = ${rpn}`
+          },
+          {
+            name: 'Worksheet Aggregate Summary',
+            formula: '\\text{Max } RPN = \\max_{i}(S_i \\cdot O_i \\cdot D_i)',
+            substitution: `\\text{Rows} = ${currentRows.length}`,
+            result: `\\text{Max } RPN = ${currentRows.length > 0 ? Math.max(...currentRows.map(r => r.s * r.o * r.d)) : rpn}`
+          }
+        ]}
+      />
     </div>
   );
 

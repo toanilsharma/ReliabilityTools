@@ -73,6 +73,17 @@ All calculations execute 100% client-side in the browser with no signup or data 
 
 ---
 
+- [Jackknife Bad-Actor Diagram](https://reliabilitytools.co.in/tools/jackknife-diagram/): Log-log failure frequency vs. MTTR bad-actor classification with iso-availability contours (ISO 14224)
+- [Bearing Fault Frequency Calculator](https://reliabilitytools.co.in/tools/bearing-fault-frequencies/): Kinematic BPFO, BPFI, BSF, and FTF defect frequencies in Hz, CPM, and orders (ISO 13373)
+- [API 510 Pressure Vessel Remaining Life](https://reliabilitytools.co.in/tools/api-510-remaining-life/): ASME Section VIII Div. 1 shell t_min, MAWP, corrosion rate, and half-life inspection intervals (API 510)
+- [Mean Cumulative Function (MCF)](https://reliabilitytools.co.in/tools/mcf-repairable-systems/): Non-parametric Nelson-Aalen M(t) fleet recurrence analysis for repairable systems (IEC 60300-3-5)
+- [Pump Affinity Laws & BEP](https://reliabilitytools.co.in/tools/pump-affinity-laws/): Centrifugal pump VFD speed/impeller trim scaling and HI 9.6.3 BEP check (ISO 9906)
+- [IEC 61508 HFT & SFF Checker](https://reliabilitytools.co.in/tools/iec-61508-hft-sff/): Safe Failure Fraction (SFF) and Route 1H Hardware Fault Tolerance max SIL check (IEC 61508-2)
+- [Control Valve Cv Sizing](https://reliabilitytools.co.in/tools/control-valve-cv/): Liquid Cv/Kv sizing and choked flow cavitation screening (ANSI/ISA-75.01)
+- [Heat Exchanger Fouling (Rf)](https://reliabilitytools.co.in/tools/heat-exchanger-fouling/): TEMA fouling resistance Rf, LMTD, and thermal cleanliness tracking (TEMA / ASME PTC 12.5)
+- [Multi-Echelon Spares (METRIC)](https://reliabilitytools.co.in/tools/multi-echelon-spares/): Two-echelon repairable rotable pool sizing across Central Depot and Site Stores (Sherbrooke METRIC)
+- [Weibull-Bayesian Updating](https://reliabilitytools.co.in/tools/weibull-bayesian/): Conjugate Bayesian updating for zero-failure and small-sample reliability tests (IEC 61649)
+
 ## 6. Certification Assessment, API Docs & Author Authority
 - [Global Reliability Skill Test](https://reliabilitytools.co.in/skill-test/): Timed mock certification assessment covering ASQ CRE, SMRP CMRP, IEC 61508, and ISO 55000 with domain scorecard
 - [API Documentation](https://reliabilitytools.co.in/api/docs/): Programmatic endpoints and technical documentation for ReliabilityTools

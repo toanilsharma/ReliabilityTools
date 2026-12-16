@@ -9,6 +9,7 @@ import { BlockMath, InlineMath } from 'react-katex';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../../context/ThemeContext';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 import { ConfidenceIntervalVisual } from '../../components/TheoryVisuals';
 
@@ -16,9 +17,12 @@ import { ConfidenceIntervalVisual } from '../../components/TheoryVisuals';
 const ConfidenceInterval: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/confidence-interval/';
-  const [hours, setHours] = useState('10000');
+  const initialQs = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const qsHours = initialQs?.get('hours');
+  const qsFailures = initialQs?.get('failures');
+  const [hours, setHours] = useState(qsHours && !isNaN(parseFloat(qsHours)) && parseFloat(qsHours) > 0 ? qsHours : '10000');
 
-  const [failures, setFailures] = useState('5');
+  const [failures, setFailures] = useState(qsFailures && !isNaN(parseFloat(qsFailures)) && parseFloat(qsFailures) >= 0 ? qsFailures : '5');
   const [confidence, setConfidence] = useState('90');
 
   const result = calculateMTBFConfidence(
@@ -241,6 +245,32 @@ const ConfidenceInterval: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="Chi-Square MTBF Confidence Bounds"
+          standard="IEC 60605-4 / MIL-HDBK-338B"
+          standardClause="Two-Sided & Zero-Failure Bounds"
+          steps={parseFloat(failures) > 0 && result ? [
+            {
+              name: 'Point Estimate & Degrees of Freedom',
+              formula: '\\hat{\\theta} = \\frac{T}{r}, \\quad \\nu_{L} = 2r+2, \\quad \\nu_{U} = 2r',
+              substitution: `\\hat{\\theta} = \\frac{${parseFloat(hours) || 0}}{${parseFloat(failures) || 0}}`,
+              result: `${Math.round(result.mean).toLocaleString()}\\text{ hours}`
+            },
+            {
+              name: `${confidence}% Two-Sided Interval`,
+              formula: '\\left[\\frac{2T}{\\chi^2_{\\alpha/2,\\,2r+2}},\\; \\frac{2T}{\\chi^2_{1-\\alpha/2,\\,2r}}\\right]',
+              substitution: `T = ${parseFloat(hours) || 0},\\ r = ${parseFloat(failures) || 0},\\ C = ${confidence}\\%`,
+              result: `[${Math.round(result.lower).toLocaleString()},\\; ${Math.round(result.upper).toLocaleString()}]\\text{ hours}`
+            }
+          ] : [
+            {
+              name: 'Zero-Failure One-Sided Lower Bound',
+              formula: '\\theta_L = \\frac{2T}{\\chi^2_{\\alpha,\\,2}} = \\frac{-T}{\\ln(1 - C)}',
+              substitution: `\\theta_L = \\frac{-${parseFloat(hours) || 0}}{\\ln(1 - ${(parseFloat(confidence) / 100).toFixed(2)})}`,
+              result: `\\ge ${Math.round(calculateZeroFailureLowerMTBF(parseFloat(hours) || 0, parseFloat(confidence) || 90)).toLocaleString()}\\text{ hours}`
+            }
+          ]}
+        />
       </div>
     </div>
 

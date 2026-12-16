@@ -10,27 +10,44 @@ import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
+import ReactECharts from 'echarts-for-react';
 
 interface BearingLifeState {
   dynamicLoadC: string;
   equivalentLoadP: string;
   speedRpm: string;
   bearingType: 'ball' | 'roller';
+  reliabilityLevel: '90' | '95' | '96' | '98' | '99';
+  kappa: string;
+  contaminationEc: string;
+  fatigueLimitCu: string;
 }
+
+const A1_FACTORS: Record<BearingLifeState['reliabilityLevel'], { a1: number; label: string }> = {
+  '90': { a1: 1.0, label: '90% (L10)' },
+  '95': { a1: 0.64, label: '95% (L5)' },
+  '96': { a1: 0.55, label: '96% (L4)' },
+  '98': { a1: 0.37, label: '98% (L2)' },
+  '99': { a1: 0.25, label: '99% (L1)' },
+};
 
 const BearingLifeCalculator: React.FC = () => {
   const [state, setState] = useState<BearingLifeState>({
     dynamicLoadC: '28.1',
     equivalentLoadP: '4.2',
     speedRpm: '1750',
-    bearingType: 'ball'
+    bearingType: 'ball',
+    reliabilityLevel: '90',
+    kappa: '1.5',
+    contaminationEc: '0.6',
+    fatigueLimitCu: '1.2'
   });
 
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const toolRef = useRef<HTMLDivElement>(null);
 
-  const { dynamicLoadC, equivalentLoadP, speedRpm, bearingType } = state;
+  const { dynamicLoadC, equivalentLoadP, speedRpm, bearingType, reliabilityLevel, kappa, contaminationEc, fatigueLimitCu } = state;
 
   const validateInputs = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -71,7 +88,7 @@ const BearingLifeCalculator: React.FC = () => {
     const rpm = parseFloat(speedRpm) || 0;
 
     if (c <= 0 || p <= 0 || rpm <= 0) {
-      return { l10Revs: 0, l10Hours: 0, l10Years: 0, exponent: 3 };
+      return { l10Revs: 0, l10Hours: 0, l10Years: 0, exponent: 3, a1: 1, aIso: 1, lnmHours: 0, lnmYears: 0 };
     }
 
     const exponent = bearingType === 'ball' ? 3 : 10 / 3;
@@ -79,12 +96,43 @@ const BearingLifeCalculator: React.FC = () => {
     const l10Hours = (1e6 * l10Revs) / (60 * rpm);
     const l10Years = l10Hours / 8760;
 
+    const a1 = A1_FACTORS[reliabilityLevel].a1;
+    const kVal = Math.max(0.1, Math.min(4.0, parseFloat(kappa) || 1.5));
+    const ecVal = Math.max(0.05, Math.min(1.0, parseFloat(contaminationEc) || 0.6));
+    const cuVal = Math.max(0.05, parseFloat(fatigueLimitCu) || 1.2);
+    const stressRatio = (ecVal * cuVal) / p;
+    // ISO 281 curve approximation for a_ISO (bounded 0.1 .. 50)
+    const rawAIso = bearingType === 'ball'
+      ? 0.1 * Math.pow(Math.max(0.05, 1 - Math.pow(Math.max(0.01, 2.567 - 2.265 / Math.pow(kVal, 0.83)) * Math.pow(stressRatio, 1 / 3), -9.3)), -1)
+      : 0.1 * Math.pow(Math.max(0.05, 1 - Math.pow(Math.max(0.01, 1.586 - 1.402 / Math.pow(kVal, 0.83)) * Math.pow(stressRatio, 0.4), -9.185)), -1);
+    const aIso = Math.min(50, Math.max(0.1, Number.isFinite(rawAIso) ? rawAIso : 1.0));
+    const lnmHours = l10Hours * a1 * aIso;
+    const lnmYears = lnmHours / 8760;
+
     return {
       l10Revs,
       l10Hours,
       l10Years,
-      exponent
+      exponent,
+      a1,
+      aIso,
+      lnmHours,
+      lnmYears
     };
+  }, [dynamicLoadC, equivalentLoadP, speedRpm, bearingType, reliabilityLevel, kappa, contaminationEc, fatigueLimitCu]);
+
+  const loadLifeCurve = useMemo(() => {
+    const c = parseFloat(dynamicLoadC) || 28.1;
+    const p = parseFloat(equivalentLoadP) || 4.2;
+    const rpm = parseFloat(speedRpm) || 1750;
+    const exp = bearingType === 'ball' ? 3 : 10 / 3;
+    const pts: Array<[number, number]> = [];
+    for (let i = 0; i <= 16; i++) {
+      const load = p * (0.5 + i * 0.1);
+      const hrs = (1e6 * Math.pow(c / load, exp)) / (60 * rpm);
+      pts.push([Number(load.toFixed(2)), Math.round(hrs)]);
+    }
+    return pts;
   }, [dynamicLoadC, equivalentLoadP, speedRpm, bearingType]);
 
   const handleCopySnippet = () => {
@@ -275,11 +323,37 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/bearing-l
               {errors.speedRpm && <p className="text-rose-500 text-xs mt-1 font-semibold">{errors.speedRpm}</p>}
             </div>
 
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="text-[11px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">ISO 281 Modified Life (a1 &amp; aISO)</div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Reliability (a1)</label>
+                  <select value={reliabilityLevel} onChange={e => setState(s => ({ ...s, reliabilityLevel: e.target.value as any }))} className="w-full p-2 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg">
+                    {Object.entries(A1_FACTORS).map(([k, v]) => (
+                      <option key={k} value={k}>{v.label} · a1={v.a1}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Viscosity Ratio (κ)</label>
+                  <input type="number" step="0.1" min="0.1" max="4" value={kappa} onChange={e => setState(s => ({ ...s, kappa: e.target.value }))} className="w-full p-2 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Contam. Factor (eC)</label>
+                  <input type="number" step="0.05" min="0.05" max="1" value={contaminationEc} onChange={e => setState(s => ({ ...s, contaminationEc: e.target.value }))} className="w-full p-2 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Fatigue Limit Cu (kN)</label>
+                  <input type="number" step="0.1" min="0.05" value={fatigueLimitCu} onChange={e => setState(s => ({ ...s, fatigueLimitCu: e.target.value }))} className="w-full p-2 text-xs font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg" />
+                </div>
+              </div>
+            </div>
+
             <button
               type="submit"
               className="w-full py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold text-sm rounded-xl shadow-lg hover:shadow-cyan-500/25 transition-all transform hover:-translate-y-0.5"
             >
-              Calculate L10 Bearing Life
+              Calculate L10 &amp; Lnmh Life
             </button>
           </form>
         </AnimatedContainer>
@@ -353,13 +427,40 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/bearing-l
               </div>
 
               <div className="bg-white/5 border border-white/10 p-5 rounded-2xl">
-                <div className="text-xs font-bold text-slate-400 mb-1">Reliability Level</div>
+                <div className="text-xs font-bold text-slate-400 mb-1">Modified Life (Lnmh)</div>
                 <div className="text-xl font-black text-cyan-400">
-                  90% (R=0.90)
+                  {calculationResults.lnmHours.toLocaleString(undefined, { maximumFractionDigits: 0 })} hrs
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1 font-semibold">Standard ISO 281 baseline</div>
+                <div className="text-[10px] text-slate-400 mt-1 font-semibold">a1={calculationResults.a1.toFixed(2)} · aISO={calculationResults.aIso.toFixed(2)} ({calculationResults.lnmYears.toFixed(2)} yrs)</div>
               </div>
             </div>
+
+            {loadLifeCurve.length > 0 && (
+              <div className="bg-white/5 border border-white/10 p-4 rounded-2xl h-64">
+                <div className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                  Equivalent Load (P) vs. L10h Life Sensitivity Curve
+                </div>
+                <ReactECharts
+                  option={{
+                    animation: false,
+                    grid: { left: '12%', right: '5%', top: '12%', bottom: '22%' },
+                    tooltip: { trigger: 'axis', formatter: (p: any) => `Load P: ${p[0].value[0]} kN<br/>L10h: ${Number(p[0].value[1]).toLocaleString()} hrs`, backgroundColor: 'rgba(15,23,42,0.92)', textStyle: { color: '#f8fafc' } },
+                    xAxis: { type: 'value', name: 'Equivalent Load P (kN)', nameLocation: 'middle', nameGap: 24, axisLabel: { color: '#94a3b8' }, splitLine: { show: false } },
+                    yAxis: { type: 'value', name: 'L10h (hrs)', axisLabel: { color: '#94a3b8', formatter: (v: number) => v >= 1000 ? `${(v/1000).toFixed(0)}k` : String(v) }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+                    series: [{
+                      type: 'line',
+                      data: loadLifeCurve,
+                      showSymbol: false,
+                      itemStyle: { color: '#22d3ee' },
+                      lineStyle: { width: 3 },
+                      areaStyle: { color: 'rgba(34,211,238,0.12)' }
+                    }]
+                  }}
+                  style={{ height: 'calc(100% - 24px)', width: '100%' }}
+                  opts={{ renderer: 'svg' }}
+                />
+              </div>
+            )}
 
             <ShareAndExport
               toolName="L10 Bearing Life Calculator (ISO 281)"

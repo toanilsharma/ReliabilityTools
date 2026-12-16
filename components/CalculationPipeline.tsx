@@ -33,6 +33,8 @@ const PIPELINES: Pipeline[] = [
       { slug: 'availability', name: 'Availability Calculator', path: '/tools/availability/', description: 'Determine system availability from MTBF & MTTR' },
       { slug: 'lcc', name: 'Life Cycle Cost', path: '/tools/lcc/', description: 'Evaluate total cost of ownership' },
       { slug: 'spares', name: 'Spare Part Estimator', path: '/tools/spares/', description: 'Optimize spare parts inventory levels' },
+      { slug: 'multi-echelon-spares', name: 'Multi-Echelon Spares (METRIC)', path: '/tools/multi-echelon-spares/', description: 'Central depot & site rotable pool sizing' },
+      { slug: 'jackknife-diagram', name: 'Jackknife Bad-Actor Plot', path: '/tools/jackknife-diagram/', description: 'Classify chronic vs. acute plant bad actors' },
       { slug: 'pf-interval-optimizer', name: 'P-F Interval Optimizer', path: '/tools/pf-interval-optimizer/', description: 'Optimize condition monitoring frequency' },
       { slug: 'cpm-turnaround', name: 'CPM Turnaround Planner', path: '/tools/cpm-turnaround/', description: 'Critical Path Method shutdown optimization' }
     ]
@@ -45,10 +47,15 @@ const PIPELINES: Pipeline[] = [
     steps: [
       { slug: 'lopa', name: 'LOPA Risk Calculator', path: '/tools/lopa/', description: 'Quantify independent protection layers' },
       { slug: 'sil', name: 'SIL Verification', path: '/tools/sil/', description: 'Verify Safety Integrity Levels (IEC 61508)' },
+      { slug: 'iec-61508-hft-sff', name: 'IEC 61508 HFT & SFF', path: '/tools/iec-61508-hft-sff/', description: 'Verify Route 1H architectural constraints' },
       { slug: 'fta', name: 'Fault Tree Analysis', path: '/tools/fta/', description: 'Model top-down failure pathways' },
       { slug: 'api-570-remaining-life', name: 'API 570 Remaining Life', path: '/tools/api-570-remaining-life/', description: 'Piping wall thinning and half-life inspection' },
+      { slug: 'api-510-remaining-life', name: 'API 510 Vessel Life', path: '/tools/api-510-remaining-life/', description: 'ASME VIII-1 shell t_min and vessel remaining life' },
       { slug: 'duval-triangle', name: 'Duval Triangle DGA', path: '/tools/duval-triangle/', description: 'Transformer dissolved gas fault diagnosis' },
-      { slug: 'npsh-cavitation', name: 'NPSH & Cavitation', path: '/tools/npsh-cavitation/', description: 'Centrifugal pump cavitation margin analysis' }
+      { slug: 'npsh-cavitation', name: 'NPSH & Cavitation', path: '/tools/npsh-cavitation/', description: 'Centrifugal pump cavitation margin analysis' },
+      { slug: 'pump-affinity-laws', name: 'Pump Affinity Laws', path: '/tools/pump-affinity-laws/', description: 'Scale Q, H, P & check HI 9.6.3 BEP' },
+      { slug: 'control-valve-cv', name: 'Control Valve Cv', path: '/tools/control-valve-cv/', description: 'ISA-75.01 liquid Cv & choked cavitation check' },
+      { slug: 'heat-exchanger-fouling', name: 'Heat Exchanger Fouling', path: '/tools/heat-exchanger-fouling/', description: 'TEMA Rf fouling resistance & LMTD' }
     ]
   },
   {
@@ -58,6 +65,8 @@ const PIPELINES: Pipeline[] = [
     solutionName: 'Life Data & Weibull',
     steps: [
       { slug: 'weibull', name: 'Weibull Analysis', path: '/tools/weibull/', description: 'Determine failure distribution parameters' },
+      { slug: 'weibull-bayesian', name: 'Weibull-Bayesian', path: '/tools/weibull-bayesian/', description: 'Blend prior fleet data with zero-failure tests' },
+      { slug: 'mcf-repairable-systems', name: 'MCF Fleet Recurrence', path: '/tools/mcf-repairable-systems/', description: 'Nelson-Aalen M(t) for repairable fleets' },
       { slug: 'confidence-interval', name: 'MTBF Confidence Interval', path: '/tools/confidence-interval/', description: 'Chi-Square statistical confidence bounds' },
       { slug: 'hazard-rate', name: 'Hazard Rate Calculator', path: '/tools/hazard-rate/', description: 'Compute instantaneous failure rates' },
       { slug: 'optimal-replacement', name: 'Optimal Replacement', path: '/tools/optimal-replacement/', description: 'Find cost-optimal replacement intervals' },
@@ -110,6 +119,7 @@ const PIPELINES: Pipeline[] = [
     solutionName: 'Maintenance Optimization',
     steps: [
       { slug: 'vibration-severity', name: 'Vibration Severity', path: '/tools/vibration-severity/', description: 'Check vibration levels per ISO 10816' },
+      { slug: 'bearing-fault-frequencies', name: 'Bearing Fault Frequencies', path: '/tools/bearing-fault-frequencies/', description: 'Calculate BPFO, BPFI, BSF & FTF defect Hz' },
       { slug: 'bearing-life', name: 'Bearing Life Calculator', path: '/tools/bearing-life/', description: 'Estimate bearing L10 fatigue life' },
       { slug: 'gearbox', name: 'Gearbox Reliability', path: '/tools/gearbox/', description: 'Analyze gearbox failure probabilities' },
       { slug: 'lubricant-life', name: 'Lubricant Life Optimizer', path: '/tools/lubricant-life/', description: 'Optimize lubricant change intervals' },
@@ -168,6 +178,10 @@ const ACCEPTED_PARAMS_BY_SLUG: Record<string, string[]> = {
   pm: ['beta', 'eta', 'mtbf'],
   'hazard-rate': ['beta', 'eta'],
   'confidence-interval': ['hours', 'failures'],
+  'downtime-cost': ['duration', 'mttr'],
+  lcc: ['mtbf', 'mttr'],
+  fta: ['pfd', 'lambdaDU'],
+  'rcm-decision': ['rpn'],
 };
 
 function buildPipelineLink(

@@ -13,6 +13,7 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
@@ -374,6 +375,25 @@ const DuvalTriangle: React.FC = () => {
           { Parameter: "% C2H2", Value: pctC2H2.toFixed(2) },
           { Parameter: "Fault Code", Value: diagnosis.code },
           { Parameter: "Diagnosis", Value: diagnosis.name }
+        ]}
+      />
+      <CalculationProofDrawer
+        title="Duval Triangle 1 Gas Ratio Audit"
+        standard="IEC 60599 / IEEE C57.104"
+        standardClause="Dissolved Gas Analysis (DGA)"
+        steps={[
+          {
+            name: 'Total Fault Gas Sum',
+            formula: '\\Sigma_{gas} = \\text{CH}_4 + \\text{C}_2\\text{H}_4 + \\text{C}_2\\text{H}_2',
+            substitution: `\\Sigma_{gas} = ${ch4} + ${c2h4} + ${c2h2}`,
+            result: `${(parseFloat(ch4) + parseFloat(c2h4) + parseFloat(c2h2)).toFixed(1)}\\text{ ppm}`
+          },
+          {
+            name: 'Relative Gas Percentages',
+            formula: '\\%\\text{CH}_4 = \\frac{\\text{CH}_4}{\\Sigma} \\cdot 100,\\; \\%\\text{C}_2\\text{H}_4 = \\frac{\\text{C}_2\\text{H}_4}{\\Sigma} \\cdot 100,\\; \\%\\text{C}_2\\text{H}_2 = \\frac{\\text{C}_2\\text{H}_2}{\\Sigma} \\cdot 100',
+            substitution: `${pctCH4.toFixed(2)}\\%,\\; ${pctC2H4.toFixed(2)}\\%,\\; ${pctC2H2.toFixed(2)}\\%`,
+            result: `\\text{Zone } ${diagnosis.code}\\text{ (${diagnosis.name})}`
+          }
         ]}
       />
     </div>

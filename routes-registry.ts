@@ -893,6 +893,156 @@ export const ROUTES_REGISTRY: RouteRegistryEntry[] = [
       { name: 'CPM Turnaround Calculator', path: '/tools/cpm-turnaround/' }
     ]
   },
+  {
+    path: '/tools/jackknife-diagram/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'Jackknife Bad-Actor Scatter Plot (ISO 14224)',
+    descriptionTemplate: 'Classify chronic vs. acute plant bad actors on a log-log Jackknife diagram with iso-availability contours from pasted CMMS failure logs.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'Jackknife Diagram', path: '/tools/jackknife-diagram/' }
+    ]
+  },
+  {
+    path: '/tools/bearing-fault-frequencies/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'Bearing Fault Frequency (BPFO/BPFI/BSF/FTF)',
+    descriptionTemplate: 'Calculate rolling-element bearing defect frequencies in Hz, CPM, and orders with an interactive FFT harmonic spectrum per ISO 13373.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'Bearing Fault Frequencies', path: '/tools/bearing-fault-frequencies/' }
+    ]
+  },
+  {
+    path: '/tools/api-510-remaining-life/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'API 510 Pressure Vessel Remaining Life (ASME)',
+    descriptionTemplate: 'Calculate ASME Section VIII Div 1 minimum shell thickness t_min, MAWP, corrosion rate, remaining life, and API 510 half-life intervals.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'API 510 Remaining Life', path: '/tools/api-510-remaining-life/' }
+    ]
+  },
+  {
+    path: '/tools/mcf-repairable-systems/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'Mean Cumulative Function (MCF) Fleet Calculator',
+    descriptionTemplate: 'Non-parametric Nelson-Aalen Mean Cumulative Function M(t) for repairable fleets with staggered censoring and ECharts recurrence curves.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'Mean Cumulative Function (MCF)', path: '/tools/mcf-repairable-systems/' }
+    ]
+  },
+  {
+    path: '/tools/pump-affinity-laws/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'Centrifugal Pump Affinity Laws & BEP (HI 9.6.3)',
+    descriptionTemplate: 'Calculate centrifugal pump flow, head, and cubic power changes across VFD speed or impeller trims with HI 9.6.3 BEP check.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'Pump Affinity Laws', path: '/tools/pump-affinity-laws/' }
+    ]
+  },
+  {
+    path: '/tools/iec-61508-hft-sff/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'IEC 61508 HFT & SFF Architectural SIL Checker',
+    descriptionTemplate: 'Calculate Safe Failure Fraction (SFF) and verify maximum allowable SIL under IEC 61508-2 Route 1H Hardware Fault Tolerance tables.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'IEC 61508 HFT & SFF Checker', path: '/tools/iec-61508-hft-sff/' }
+    ]
+  },
+  {
+    path: '/tools/control-valve-cv/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'Control Valve Cv Sizing & Cavitation (ISA-75.01)',
+    descriptionTemplate: 'Calculate liquid control valve Cv and Kv flow coefficients with ISA-75.01 choked flow and cavitation index screening.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'Control Valve Cv Sizing', path: '/tools/control-valve-cv/' }
+    ]
+  },
+  {
+    path: '/tools/heat-exchanger-fouling/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'Heat Exchanger Fouling Factor & LMTD (TEMA)',
+    descriptionTemplate: 'Calculate TEMA fouling resistance Rf, LMTD, dirty U-value, and thermal cleanliness factor to optimize cleaning cycles.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'Heat Exchanger Fouling', path: '/tools/heat-exchanger-fouling/' }
+    ]
+  },
+  {
+    path: '/tools/multi-echelon-spares/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'Multi-Echelon Spare Parts (METRIC) Calculator',
+    descriptionTemplate: 'Optimize two-echelon repairable rotable spare pools across Central Depot and Site Stores using Sherbrooke METRIC and Palm Theorem.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'Multi-Echelon Spares (METRIC)', path: '/tools/multi-echelon-spares/' }
+    ]
+  },
+  {
+    path: '/tools/weibull-bayesian/',
+    type: 'tool',
+    indexable: true,
+    sitemapPriority: 0.8,
+    changefreq: 'monthly',
+    schemaTypes: ['WebApplication', 'SoftwareApplication', 'BreadcrumbList', 'FAQPage'],
+    titleTemplate: 'Weibull-Bayesian Reliability Updating Calculator',
+    descriptionTemplate: 'Combine prior fleet reliability data with zero-failure or small-sample field tests using Bayesian updating for posterior MTBF.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' },
+      { name: 'Weibull-Bayesian Updating', path: '/tools/weibull-bayesian/' }
+    ]
+  },
 
   // ==========================================
   // ==========================================

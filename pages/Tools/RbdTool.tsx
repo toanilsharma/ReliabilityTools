@@ -34,6 +34,7 @@ import HelpTooltip from '../../components/HelpTooltip';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useLocation } from 'react-router-dom';
 import { useShareableState } from '../../hooks/useShareableState';
@@ -105,6 +106,11 @@ const RBDAnchorNode = ({ data }: any) => {
 
 const RbdTool: React.FC = () => {
   const [mode, setMode] = useState<RBDBlockType>(RBDBlockType.SERIES);
+  const [topology, setTopology] = useState<'SERIES' | 'PARALLEL' | 'STANDBY' | 'K_OF_N'>('SERIES');
+  const [standbySwitchRel, setStandbySwitchRel] = useState<number>(0.99);
+  const [kRequired, setKRequired] = useState<number>(2);
+  const [repairableMode, setRepairableMode] = useState<boolean>(false);
+  const [blockRepairData, setBlockRepairData] = useState<Record<string, { mtbf: number; mttr: number }>>({});
   const [useMonteCarlo, setUseMonteCarlo] = useState(false);
   const [ccfBeta, setCcfBeta] = useState<number>(0);
   const [blocks, setBlocks] = useState<RBDBlock[]>([
@@ -144,6 +150,7 @@ const RbdTool: React.FC = () => {
 
   const loadPreset = (preset: typeof PRESETS[0]) => {
     setMode(preset.mode);
+    setTopology(preset.mode === RBDBlockType.SERIES ? 'SERIES' : 'PARALLEL');
     setCcfBeta(preset.ccfBeta);
     setUseMonteCarlo(preset.useMonteCarlo);
     setBlocks(preset.blocks.map(b => ({ ...b })));
@@ -218,19 +225,52 @@ const RbdTool: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const effectiveBlockMetric = (b: RBDBlock) => {
+    if (!repairableMode) return b.reliability;
+    const rd = blockRepairData[b.id] || { mtbf: 5000, mttr: 24 };
+    return rd.mtbf / (rd.mtbf + rd.mttr);
+  };
+
   const calculateAnalyticalRef = () => {
-    if (mode === RBDBlockType.SERIES) {
-      return calculateSeriesReliability(blocks.map(b => b.reliability));
+    const vals = blocks.map(effectiveBlockMetric);
+    if (vals.length === 0) return 1;
+    if (topology === 'SERIES') {
+      return calculateSeriesReliability(vals);
+    }
+    if (topology === 'STANDBY') {
+      const avgR = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const lt = -Math.log(Math.max(1e-6, Math.min(0.999999, avgR)));
+      let sum = 1;
+      let fact = 1;
+      for (let k = 1; k < vals.length; k++) {
+        fact *= k;
+        sum += standbySwitchRel * (Math.pow(lt, k) / fact);
+      }
+      return Math.min(1, Math.exp(-lt) * sum);
+    }
+    if (topology === 'K_OF_N') {
+      const kReq = Math.min(vals.length, Math.max(1, kRequired));
+      let dp = new Array(vals.length + 1).fill(0);
+      dp[0] = 1;
+      for (const r of vals) {
+        const next = new Array(vals.length + 1).fill(0);
+        for (let j = 0; j <= vals.length; j++) {
+          next[j] += dp[j] * (1 - r);
+          if (j + 1 <= vals.length) next[j + 1] += dp[j] * r;
+        }
+        dp = next;
+      }
+      return dp.slice(kReq).reduce((a, b) => a + b, 0);
     }
 
-    const indRel = calculateParallelReliability(blocks.map(b => b.reliability));
-    const avgUnrel = 1 - (blocks.reduce((acc, b) => acc + b.reliability, 0) / (blocks.length || 1));
+    const indRel = calculateParallelReliability(vals);
+    const avgUnrel = 1 - (vals.reduce((acc, r) => acc + r, 0) / (vals.length || 1));
     const qCcf = ccfBeta * avgUnrel;
     return indRel * (1 - qCcf);
   };
 
-  const systemReliability = useMonteCarlo
-    ? calculateMonteCarloRBD(blocks.map(b => b.reliability), mode, 10000, ccfBeta)
+  const systemReliability = useMonteCarlo && (topology === 'SERIES' || topology === 'PARALLEL')
+    ? calculateMonteCarloRBD(blocks.map(effectiveBlockMetric), mode, 10000, ccfBeta)
     : calculateAnalyticalRef();
 
   const getReliabilityColor = (val: number) => {
@@ -306,10 +346,27 @@ const RbdTool: React.FC = () => {
             <Settings className="w-4 h-4 text-cyan-600" /> RBD Configuration
           </h3>
 
-          <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-850">
-            <button onClick={() => setMode(RBDBlockType.SERIES)} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${mode === RBDBlockType.SERIES ? 'bg-white dark:bg-slate-800 shadow text-cyan-600 dark:text-cyan-400 border border-slate-200 dark:border-slate-700' : 'text-slate-500 hover:text-slate-700'}`}>SERIES</button>
-            <button onClick={() => setMode(RBDBlockType.PARALLEL)} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${mode === RBDBlockType.PARALLEL ? 'bg-white dark:bg-slate-800 shadow text-purple-600 dark:text-purple-400 border border-slate-200 dark:border-slate-700' : 'text-slate-500 hover:text-slate-700'}`}>PARALLEL</button>
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-850">
+            <button onClick={() => { setMode(RBDBlockType.SERIES); setTopology('SERIES'); }} className={`py-2 text-[11px] font-bold rounded-lg transition-all ${topology === 'SERIES' ? 'bg-white dark:bg-slate-800 shadow text-cyan-600 dark:text-cyan-400 border border-slate-200 dark:border-slate-700' : 'text-slate-500 hover:text-slate-700'}`}>SERIES</button>
+            <button onClick={() => { setMode(RBDBlockType.PARALLEL); setTopology('PARALLEL'); }} className={`py-2 text-[11px] font-bold rounded-lg transition-all ${topology === 'PARALLEL' ? 'bg-white dark:bg-slate-800 shadow text-purple-600 dark:text-purple-400 border border-slate-200 dark:border-slate-700' : 'text-slate-500 hover:text-slate-700'}`}>PARALLEL</button>
+            <button onClick={() => { setMode(RBDBlockType.PARALLEL); setTopology('STANDBY'); }} className={`py-2 text-[11px] font-bold rounded-lg transition-all ${topology === 'STANDBY' ? 'bg-white dark:bg-slate-800 shadow text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700' : 'text-slate-500 hover:text-slate-700'}`}>COLD STANDBY</button>
+            <button onClick={() => { setMode(RBDBlockType.PARALLEL); setTopology('K_OF_N'); }} className={`py-2 text-[11px] font-bold rounded-lg transition-all ${topology === 'K_OF_N' ? 'bg-white dark:bg-slate-800 shadow text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-slate-700' : 'text-slate-500 hover:text-slate-700'}`}>K-OUT-OF-N</button>
           </div>
+          {topology === 'STANDBY' && (
+            <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/20 rounded-xl border border-emerald-200 dark:border-emerald-800/50 space-y-1.5">
+              <div className="flex justify-between text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                <span>Switch Reliability (R_sw)</span>
+                <span className="font-mono">{standbySwitchRel.toFixed(3)}</span>
+              </div>
+              <input type="range" min="0.80" max="1" step="0.005" value={standbySwitchRel} onChange={e => setStandbySwitchRel(parseFloat(e.target.value))} className="w-full h-1 accent-emerald-600" />
+            </div>
+          )}
+          {topology === 'K_OF_N' && (
+            <div className="p-3 bg-amber-50/70 dark:bg-amber-950/20 rounded-xl border border-amber-200 dark:border-amber-800/50 flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">Required Units (K of {blocks.length})</span>
+              <input type="number" min="1" max={Math.max(1, blocks.length)} value={kRequired} onChange={e => setKRequired(Math.max(1, parseInt(e.target.value, 10) || 1))} className="w-16 p-1 text-xs font-mono font-bold text-center rounded border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900" />
+            </div>
+          )}
 
           <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
             {blocks.map((block) => (
@@ -345,6 +402,27 @@ const RbdTool: React.FC = () => {
               Advanced Modeling
               <HelpTooltip text="Toggle manual connector lines to link anchor ports directly on the canvas." />
             </h4>
+
+            <label className="flex items-center gap-2.5 text-xs text-slate-750 dark:text-slate-300 cursor-pointer font-bold">
+              <input type="checkbox" checked={repairableMode} onChange={(e) => setRepairableMode(e.target.checked)} className="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 bg-transparent" />
+              Repairable Availability (MTBF / MTTR)
+            </label>
+
+            {repairableMode && (
+              <div className="space-y-2 p-3 bg-cyan-50/50 dark:bg-cyan-950/20 rounded-xl border border-cyan-200 dark:border-cyan-800/50 text-xs">
+                <div className="text-[10px] font-bold uppercase text-cyan-700 dark:text-cyan-300">Block MTBF &amp; MTTR (hrs)</div>
+                {blocks.map(b => {
+                  const rd = blockRepairData[b.id] || { mtbf: 5000, mttr: 24 };
+                  return (
+                    <div key={b.id} className="grid grid-cols-3 gap-1.5 items-center">
+                      <span className="truncate font-semibold text-[11px]">{b.name}</span>
+                      <input type="number" min="1" value={rd.mtbf} onChange={e => setBlockRepairData(prev => ({ ...prev, [b.id]: { ...rd, mtbf: Math.max(1, parseFloat(e.target.value) || 1) } }))} className="p-1 text-[11px] font-mono rounded border bg-white dark:bg-slate-900" title="MTBF (hrs)" />
+                      <input type="number" min="0.1" step="0.5" value={rd.mttr} onChange={e => setBlockRepairData(prev => ({ ...prev, [b.id]: { ...rd, mttr: Math.max(0.1, parseFloat(e.target.value) || 0.1) } }))} className="p-1 text-[11px] font-mono rounded border bg-white dark:bg-slate-900" title="MTTR (hrs)" />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             <label className="flex items-center gap-2.5 text-xs text-slate-750 dark:text-slate-300 cursor-pointer font-bold">
               <input type="checkbox" checked={useMonteCarlo} onChange={(e) => setUseMonteCarlo(e.target.checked)} className="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 bg-transparent" />
@@ -408,8 +486,13 @@ const RbdTool: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className={`p-5 rounded-2xl border flex items-center justify-between shadow-sm transition ${getReliabilityColor(systemReliability)}`}>
             <div>
-              <div className="text-[10px] uppercase font-bold tracking-wider opacity-80">System Reliability</div>
+              <div className="text-[10px] uppercase font-bold tracking-wider opacity-80">{repairableMode ? 'System Availability (Asys)' : 'System Reliability'}</div>
               <div className="text-3xl font-black mt-1">{(systemReliability * 100).toFixed(4)}%</div>
+              {repairableMode && (
+                <div className="text-[11px] font-mono mt-1 opacity-80">
+                  Est. Downtime: {((1 - systemReliability) * 8760).toFixed(2)} hrs/yr
+                </div>
+              )}
             </div>
             <div className="p-3 bg-white dark:bg-slate-900 rounded-full shadow-inner flex items-center justify-center shrink-0">
               {systemReliability > 0.95 ? (
@@ -459,19 +542,24 @@ const RbdTool: React.FC = () => {
             chartRef={toolRef}
             resultSummary={`${(systemReliability * 100).toFixed(4)}%`}
             exportData={[
-              { Parameter: "RBD Mode", Value: mode },
-              { Parameter: "Simulation Mode", Value: useMonteCarlo ? "Monte Carlo" : "Analytical" },
-              { Parameter: "CCF Beta", Value: ccfBeta.toString() },
-              { Parameter: "Number of Blocks", Value: blocks.length.toString() },
-              {},
-              { Parameter: "--- BLOCKS ---", Value: "" },
-              ...blocks.map(b => ({ Parameter: b.name, Value: b.reliability.toFixed(4) })),
-              {},
-              { Parameter: "--- RESULTS ---", Value: "" },
-              { Parameter: "System Reliability", Value: (systemReliability * 100).toFixed(4) + "%" }
+              { Parameter: "Topology", Value: topology },
+              { Parameter: repairableMode ? "System Availability" : "System Reliability", Value: `${(systemReliability * 100).toFixed(4)}%` }
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="IEC 61078 Reliability Block Diagram Audit"
+          standard="IEC 61078 / IEEE 493"
+          standardClause={`${topology} ${repairableMode ? 'Repairable Availability' : 'Mission Reliability'}`}
+          steps={[
+            {
+              name: 'Topology Equation',
+              formula: topology === 'STANDBY' ? 'R_{sys} = e^{-\\lambda t} \\left(1 + R_{sw} \\sum_{k=1}^{n-1} \\frac{(\\lambda t)^k}{k!}\\right)' : topology === 'K_OF_N' ? 'R_{sys} = \\sum_{i=K}^{N} \\binom{N}{i} R^i (1-R)^{N-i}' : reliabilitySteps.formula,
+              substitution: `${blocks.length}\\text{ blocks (${topology})}`,
+              result: `${(systemReliability * 100).toFixed(4)}\\%`
+            }
+          ]}
+        />
 
       </div>
     </div>

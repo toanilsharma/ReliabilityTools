@@ -1,15 +1,15 @@
 # ReliabilityTools.co.in — Complete Machine-Readable Catalog (llms-full.txt)
 
 > Canonical Base URL: https://reliabilitytools.co.in
-> Total Indexable Resources: 120
-> Last Generated: 2026-12-15
+> Total Indexable Resources: 130
+> Last Generated: 2026-12-16
 > Author / Maintainer: Anil Sharma (Reliability & Asset Management Engineer)
 
 This file provides the complete, canonical URL directory for all calculators, engineering solution hubs, technical articles, industry guides, failure forensics dossiers, and interactive simulators on ReliabilityTools.co.in. All tool URLs end with a trailing slash `/` and are pre-rendered as static HTML.
 
 ---
 
-## Engineering Calculators & Interactive Tools (47)
+## Engineering Calculators & Interactive Tools (57)
 
 - **[All Reliability Engineering Calculators](https://reliabilitytools.co.in/tools/)**: Explore our complete library of free online reliability engineering tools, calculators, and risk assessment utilities.
 - **[MTBF & MTTF Calculator Online](https://reliabilitytools.co.in/tools/mtbf/)**: Free online MTBF / MTTF calculator. Calculate Mean Time Between Failures, failure rate (λ), and operational reliability over time.
@@ -58,6 +58,16 @@ This file provides the complete, canonical URL directory for all calculators, en
 - **[EAF EFOR Calculator – Free Online](https://reliabilitytools.co.in/tools/eafor/)**: Calculate Equivalent Availability Factor (EAF) and Equivalent Forced Outage Rate (EFOR) for power generation units per IEEE 762 and NERC GADS standards.
 - **[P-F Interval Optimizer (SAE JA1011 / ISO 13374)](https://reliabilitytools.co.in/tools/pf-interval-optimizer/)**: Determine optimal condition monitoring inspection frequencies along the P-F interval curve per SAE JA1011, SAE JA1012, and ISO 55000 asset management rules.
 - **[CPM Turnaround Calculator – Free Online](https://reliabilitytools.co.in/tools/cpm-turnaround/)**: Calculate the critical path, total float, and plant shutdown schedule duration for industrial maintenance turnarounds per ISO 21500 and PMI methodologies.
+- **[Jackknife Bad-Actor Scatter Plot (ISO 14224)](https://reliabilitytools.co.in/tools/jackknife-diagram/)**: Classify chronic vs. acute plant bad actors on a log-log Jackknife diagram with iso-availability contours from pasted CMMS failure logs.
+- **[Bearing Fault Frequency (BPFO/BPFI/BSF/FTF)](https://reliabilitytools.co.in/tools/bearing-fault-frequencies/)**: Calculate rolling-element bearing defect frequencies in Hz, CPM, and orders with an interactive FFT harmonic spectrum per ISO 13373.
+- **[API 510 Pressure Vessel Remaining Life (ASME)](https://reliabilitytools.co.in/tools/api-510-remaining-life/)**: Calculate ASME Section VIII Div 1 minimum shell thickness t_min, MAWP, corrosion rate, remaining life, and API 510 half-life intervals.
+- **[Mean Cumulative Function (MCF) Fleet Calculator](https://reliabilitytools.co.in/tools/mcf-repairable-systems/)**: Non-parametric Nelson-Aalen Mean Cumulative Function M(t) for repairable fleets with staggered censoring and ECharts recurrence curves.
+- **[Centrifugal Pump Affinity Laws & BEP (HI 9.6.3)](https://reliabilitytools.co.in/tools/pump-affinity-laws/)**: Calculate centrifugal pump flow, head, and cubic power changes across VFD speed or impeller trims with HI 9.6.3 BEP check.
+- **[IEC 61508 HFT & SFF Architectural SIL Checker](https://reliabilitytools.co.in/tools/iec-61508-hft-sff/)**: Calculate Safe Failure Fraction (SFF) and verify maximum allowable SIL under IEC 61508-2 Route 1H Hardware Fault Tolerance tables.
+- **[Control Valve Cv Sizing & Cavitation (ISA-75.01)](https://reliabilitytools.co.in/tools/control-valve-cv/)**: Calculate liquid control valve Cv and Kv flow coefficients with ISA-75.01 choked flow and cavitation index screening.
+- **[Heat Exchanger Fouling Factor & LMTD (TEMA)](https://reliabilitytools.co.in/tools/heat-exchanger-fouling/)**: Calculate TEMA fouling resistance Rf, LMTD, dirty U-value, and thermal cleanliness factor to optimize cleaning cycles.
+- **[Multi-Echelon Spare Parts (METRIC) Calculator](https://reliabilitytools.co.in/tools/multi-echelon-spares/)**: Optimize two-echelon repairable rotable spare pools across Central Depot and Site Stores using Sherbrooke METRIC and Palm Theorem.
+- **[Weibull-Bayesian Reliability Updating Calculator](https://reliabilitytools.co.in/tools/weibull-bayesian/)**: Combine prior fleet reliability data with zero-failure or small-sample field tests using Bayesian updating for posterior MTBF.
 
 ---
 

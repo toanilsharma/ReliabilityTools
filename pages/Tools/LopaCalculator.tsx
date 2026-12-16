@@ -12,6 +12,7 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
@@ -352,6 +353,25 @@ const LopaCalculator: React.FC = () => {
           { Parameter: "Mitigated Freq", Value: mitigatedFreq },
           { Parameter: "Target Freq", Value: targetFreq },
           { Parameter: "Target SIL", Value: silLevel }
+        ]}
+      />
+      <CalculationProofDrawer
+        title="LOPA Risk Reduction & Target SIL Audit"
+        standard="IEC 61511 / CCPS LOPA"
+        standardClause="Independent Protection Layer Assessment"
+        steps={[
+          {
+            name: 'Unmitigated Event Frequency',
+            formula: 'f_{unmit} = IEF \\times P_{ign} \\times P_{occ}',
+            substitution: `f_{unmit} = ${ief} \\times ${pIgnition} \\times ${pOccupancy}`,
+            result: `${unmitigatedFreq.toExponential(2)}\\text{ /yr}`
+          },
+          {
+            name: 'Mitigated Frequency & Required SIF RRF',
+            formula: 'f_{mit} = f_{unmit} \\times \\prod PFD_{IPL}, \\quad RRF_{req} = \\frac{f_{mit}}{f_{target}}',
+            substitution: `f_{mit} = ${unmitigatedFreq.toExponential(2)} \\times ${combinedIplPfd.toExponential(2)},\\; RRF_{req} = \\frac{${mitigatedFreq.toExponential(2)}}{${targetFreq}}`,
+            result: `${silLevel}\\; (\\text{RRF} = ${residualRiskGap > 1 ? Math.ceil(residualRiskGap) : 1})`
+          }
         ]}
       />
     </div>

@@ -1,11 +1,14 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { BarChart2, Plus, Trash2, Copy, Check, Share2, TrendingUp, Info } from 'lucide-react';
-import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from 'recharts';
+import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, ReferenceLine } from 'recharts';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import HelpTooltip from '../../components/HelpTooltip';
 import AnimatedContainer from '../../components/AnimatedContainer';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import BulkPasteButton from '../../components/BulkPasteButton';
+import 'katex/dist/katex.min.css';
+import { BlockMath } from 'react-katex';
 import { trackToolCalculation } from '../../utils/analytics';
 
 interface ParetoItem {
@@ -24,6 +27,7 @@ const DEFAULT_PARETO_ITEMS: ParetoItem[] = [
 
 const ParetoChartTool: React.FC = () => {
   const [items, setItems] = useState<ParetoItem[]>(DEFAULT_PARETO_ITEMS);
+  const [metricType, setMetricType] = useState<'count' | 'hours' | 'cost'>('count');
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [error, setError] = useState('');
   const toolRef = useRef<HTMLDivElement>(null);
@@ -136,13 +140,61 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/pareto/`;
               <h3 className="font-black text-slate-900 dark:text-white uppercase tracking-wider text-sm flex items-center gap-2">
                 <BarChart2 className="w-4 h-4 text-cyan-500" /> Failure Modes Table
               </h3>
+              <div className="flex items-center gap-2">
+                <BulkPasteButton
+                  label="Paste"
+                  hint="Paste 2 columns: Failure Mode, Impact/Count (from Excel or CSV)."
+                  placeholder={"Bearing Wear\t45\nSeal Leak\t28\nMotor Trip\t14"}
+                  onImport={(rows) => {
+                    const imported = rows
+                      .map((r, i) => ({
+                        id: String(Date.now() + i),
+                        name: r[0] || `Mode ${i + 1}`,
+                        count: Math.max(0, parseFloat(r[1]) || 0)
+                      }))
+                      .filter((item) => item.name.trim().length > 0 && item.count > 0);
+                    if (imported.length > 0) setItems(imported);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={handleAddItem}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 rounded-xl text-xs font-bold transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Mode
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
-                onClick={handleAddItem}
-                className="inline-flex items-center gap-1 px-2.5 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 rounded-xl text-xs font-bold transition-colors"
+                onClick={() => setItems(DEFAULT_PARETO_ITEMS)}
+                className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:border-cyan-500 text-slate-600 dark:text-slate-300"
               >
-                <Plus className="w-3.5 h-3.5" /> Add Mode
+                Pump Failures
               </button>
+              <button
+                type="button"
+                onClick={() => setItems([
+                  { id: '1', name: 'Spindle Drive Fault', count: 62 },
+                  { id: '2', name: 'Tool Changer Jam', count: 38 },
+                  { id: '3', name: 'Coolant Pressure Loss', count: 19 },
+                  { id: '4', name: 'ATC Sensor Drift', count: 11 },
+                  { id: '5', name: 'Chip Conveyor Overload', count: 7 },
+                ])}
+                className="px-2 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:border-cyan-500 text-slate-600 dark:text-slate-300"
+              >
+                CNC Line Losses
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-lg text-[10px] font-bold">
+              {([['count', 'Frequency'], ['hours', 'Downtime (h)'], ['cost', 'Cost ($)']] as const).map(([m, lbl]) => (
+                <button key={m} type="button" onClick={() => setMetricType(m)} className={`py-1 rounded transition ${metricType === m ? 'bg-white dark:bg-slate-700 text-cyan-600 dark:text-cyan-400 shadow-sm' : 'text-slate-500'}`}>
+                  {lbl}
+                </button>
+              ))}
             </div>
 
             <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
@@ -170,7 +222,9 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/pareto/`;
                   />
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Impact (Count / $):</span>
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                      {metricType === 'count' ? 'Failure Count:' : metricType === 'hours' ? 'Downtime (hrs):' : 'Impact Cost ($):'}
+                    </span>
                     <input
                       type="number"
                       min="0"
@@ -228,6 +282,7 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/pareto/`;
                   <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} tickLine={false} />
                   <YAxis yAxisId="left" stroke="#38bdf8" fontSize={11} />
                   <YAxis yAxisId="right" orientation="right" domain={[0, 100]} stroke="#f59e0b" fontSize={11} unit="%" />
+                  <ReferenceLine yAxisId="right" y={80} stroke="#10b981" strokeDasharray="4 4" label={{ value: '80% Cutoff', fill: '#10b981', fontSize: 10, position: 'insideTopRight' }} />
                   <RechartsTooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
                   <Bar yAxisId="left" dataKey="count" radius={[6, 6, 0, 0]}>
                     {paretoAnalysis.chartData.map((entry, index) => (
@@ -256,6 +311,9 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/pareto/`;
       <p>
         Named after Italian economist Vilfredo Pareto, Pareto analysis is a decision-making technique based on the 80/20 rule. In plant reliability, 80% of maintenance expenditure and outage hours are generated by approximately 20% of the root failure modes.
       </p>
+      <div className="my-4">
+        <BlockMath math="\text{Cumulative Impact } (\%)_k = \frac{\sum_{i=1}^{k} x_{(i)}}{\sum_{i=1}^{n} x_{(i)}} \times 100" />
+      </div>
 
       <h3>Constructing a Pareto Diagram</h3>
       <ul>
