@@ -12,6 +12,7 @@ import {
 import ToolContentLayout from '../../components/ToolContentLayout';
 import RelatedTools from '../../components/RelatedTools';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRecentTools } from '../../hooks/useRecentTools';
 import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
@@ -297,6 +298,19 @@ const ErrorBudgetCalculator: React.FC = () => {
           { Parameter: "Remaining Budget (min)", Value: remainingBudgetMinutes },
           { Parameter: "Burn Rate Factor", Value: burnRate.toFixed(2) },
           { Parameter: "Alert Status", Value: alertTitle }
+        ]}
+      />
+      <CalculationProofDrawer
+        title="SRE Error Budget & Burn Rate Audit"
+        standard="Google SRE / ISO 25010"
+        standardClause="SLO Downtime & Multi-Window Burn Rate"
+        steps={[
+          {
+            name: 'Error Budget & Burn Rate',
+            formula: 'B_{\\text{total}} = W \\cdot (1 - \\text{SLO}),\\quad \\text{Burn Rate} = \\frac{D_{\\text{obs}} / W_{\\text{obs}}}{1 - \\text{SLO}}',
+            substitution: `\\text{SLO} = ${sloTarget}\\%,\\; W = ${windowDays}\\text{ days}`,
+            result: `B_{\\text{rem}} = ${remainingBudgetMinutes.toFixed(1)}\\text{ mins},\\; \\text{Burn} = ${burnRate.toFixed(2)}\\times`
+          }
         ]}
       />
     </div>

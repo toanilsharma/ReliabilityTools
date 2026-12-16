@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { ShieldCheck, Zap } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
@@ -18,11 +19,15 @@ const HFT_PRESETS = [
 const HftSffChecker: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [deviceType, setDeviceType] = useState<'A' | 'B'>('B');
-  const [hft, setHft] = useState<number>(1);
-  const [lambdaS, setLambdaS] = useState('2.5e-6');
-  const [lambdaDD, setLambdaDD] = useState('1.8e-6');
-  const [lambdaDU, setLambdaDU] = useState('4.0e-7');
+  const [hftState, setHftState, shareUrl] = useShareableState({
+    deviceType: 'B' as 'A' | 'B', hft: 1, lambdaS: '2.5e-6', lambdaDD: '1.8e-6', lambdaDU: '4.0e-7'
+  });
+  const { deviceType, hft, lambdaS, lambdaDD, lambdaDU } = hftState;
+  const setDeviceType = (v: 'A' | 'B') => setHftState(s => ({ ...s, deviceType: v }));
+  const setHft = (v: number) => setHftState(s => ({ ...s, hft: v }));
+  const setLambdaS = (v: string) => setHftState(s => ({ ...s, lambdaS: v }));
+  const setLambdaDD = (v: string) => setHftState(s => ({ ...s, lambdaDD: v }));
+  const setLambdaDU = (v: string) => setHftState(s => ({ ...s, lambdaDU: v }));
 
   const res = useMemo(() => {
     const ls = Math.max(0, parseFloat(lambdaS) || 0);
@@ -128,7 +133,7 @@ const HftSffChecker: React.FC = () => {
 
         <ShareAndExport
           toolName="IEC 61508 HFT & SFF Architectural Checker"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/iec-61508-hft-sff/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`SFF=${res.sff.toFixed(1)}% | Max SIL ${res.maxSil}`}
           exportData={[

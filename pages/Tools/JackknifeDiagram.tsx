@@ -7,6 +7,7 @@ import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import BulkPasteButton from '../../components/BulkPasteButton';
 import RelatedTools from '../../components/RelatedTools';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -38,8 +39,15 @@ const PRESET_FLEETS: Record<string, AssetRow[]> = {
 const JackknifeDiagram: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [assets, setAssets] = useState<AssetRow[]>(PRESET_FLEETS['Refinery Pumps (CMMS)']);
-  const [availabilityTargetPct, setAvailabilityTargetPct] = useState<string>('98.5');
+  const [jkState, setJkState, shareUrl] = useShareableState<{ assets: AssetRow[]; availabilityTargetPct: string }>({
+    assets: PRESET_FLEETS['Refinery Pumps (CMMS)'],
+    availabilityTargetPct: '98.5',
+  });
+  const { assets, availabilityTargetPct } = jkState;
+  const setAssets = (updater: AssetRow[] | ((prev: AssetRow[]) => AssetRow[])) => {
+    setJkState(prev => ({ ...prev, assets: typeof updater === 'function' ? updater(prev.assets) : updater }));
+  };
+  const setAvailabilityTargetPct = (val: string) => setJkState(prev => ({ ...prev, availabilityTargetPct: val }));
 
   const evaluated = useMemo(() => {
     const valid = assets.filter(a => a.failures > 0 && a.downtimeHours > 0 && a.operatingHours > 0);
@@ -252,7 +260,7 @@ const JackknifeDiagram: React.FC = () => {
 
           <ShareAndExport
             toolName="Jackknife Bad-Actor Diagram"
-            shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/jackknife-diagram/'}
+            shareUrl={shareUrl}
             chartRef={toolRef}
             resultSummary={`${criticalCount} Critical Bad Actors across ${evaluated.items.length} assets`}
             exportData={evaluated.items.map(i => ({

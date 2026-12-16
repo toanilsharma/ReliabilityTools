@@ -6,6 +6,7 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import RelatedTools from '../../components/RelatedTools';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -18,11 +19,15 @@ const BEARING_PRESETS = [
 const BearingFaultFrequency: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [rpm, setRpm] = useState('1750');
-  const [numBalls, setNumBalls] = useState('9');
-  const [ballDiam, setBallDiam] = useState('7.938');
-  const [pitchDiam, setPitchDiam] = useState('38.5');
-  const [contactAngle, setContactAngle] = useState('0');
+  const [bfState, setBfState, shareUrl] = useShareableState({
+    rpm: '1750', numBalls: '9', ballDiam: '7.938', pitchDiam: '38.5', contactAngle: '0'
+  });
+  const { rpm, numBalls, ballDiam, pitchDiam, contactAngle } = bfState;
+  const setRpm = (v: string) => setBfState(s => ({ ...s, rpm: v }));
+  const setNumBalls = (v: string) => setBfState(s => ({ ...s, numBalls: v }));
+  const setBallDiam = (v: string) => setBfState(s => ({ ...s, ballDiam: v }));
+  const setPitchDiam = (v: string) => setBfState(s => ({ ...s, pitchDiam: v }));
+  const setContactAngle = (v: string) => setBfState(s => ({ ...s, contactAngle: v }));
 
   const res = useMemo(() => {
     const nRpm = Math.max(1, parseFloat(rpm) || 1750);
@@ -143,7 +148,7 @@ const BearingFaultFrequency: React.FC = () => {
 
         <ShareAndExport
           toolName="Bearing Fault Frequency Calculator"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/bearing-fault-frequencies/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`BPFO ${res.bpfoHz.toFixed(1)} Hz | BPFI ${res.bpfiHz.toFixed(1)} Hz`}
           exportData={[

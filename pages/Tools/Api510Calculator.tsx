@@ -6,6 +6,7 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import RelatedTools from '../../components/RelatedTools';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -17,18 +18,24 @@ const VESSEL_PRESETS = [
 const Api510Calculator: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [vesselTag, setVesselTag] = useState('V-101 Separator');
-  const [geometry, setGeometry] = useState<'cylindrical' | 'hemispherical'>('cylindrical');
-  const [designPressureMpa, setDesignPressureMpa] = useState('1.8');
-  const [insideRadiusMm, setInsideRadiusMm] = useState('900');
-  const [allowStressMpa, setAllowStressMpa] = useState('138');
-  const [jointEff, setJointEff] = useState('0.85');
-  const [tInitial, setTInitial] = useState('18.0');
-  const [tPrev, setTPrev] = useState('16.5');
-  const [tActual, setTActual] = useState('15.2');
-  const [yInit, setYInit] = useState('2012');
-  const [yPrev, setYPrev] = useState('2019');
-  const [yCurr, setYCurr] = useState('2025');
+  const [vState, setVState, shareUrl] = useShareableState({
+    vesselTag: 'V-101 Separator', geometry: 'cylindrical' as 'cylindrical' | 'hemispherical',
+    designPressureMpa: '1.8', insideRadiusMm: '900', allowStressMpa: '138', jointEff: '0.85',
+    tInitial: '18.0', tPrev: '16.5', tActual: '15.2', yInit: '2012', yPrev: '2019', yCurr: '2025'
+  });
+  const { vesselTag, geometry, designPressureMpa, insideRadiusMm, allowStressMpa, jointEff, tInitial, tPrev, tActual, yInit, yPrev, yCurr } = vState;
+  const setVesselTag = (v: string) => setVState(s => ({ ...s, vesselTag: v }));
+  const setGeometry = (v: 'cylindrical' | 'hemispherical') => setVState(s => ({ ...s, geometry: v }));
+  const setDesignPressureMpa = (v: string) => setVState(s => ({ ...s, designPressureMpa: v }));
+  const setInsideRadiusMm = (v: string) => setVState(s => ({ ...s, insideRadiusMm: v }));
+  const setAllowStressMpa = (v: string) => setVState(s => ({ ...s, allowStressMpa: v }));
+  const setJointEff = (v: string) => setVState(s => ({ ...s, jointEff: v }));
+  const setTInitial = (v: string) => setVState(s => ({ ...s, tInitial: v }));
+  const setTPrev = (v: string) => setVState(s => ({ ...s, tPrev: v }));
+  const setTActual = (v: string) => setVState(s => ({ ...s, tActual: v }));
+  const setYInit = (v: string) => setVState(s => ({ ...s, yInit: v }));
+  const setYPrev = (v: string) => setVState(s => ({ ...s, yPrev: v }));
+  const setYCurr = (v: string) => setVState(s => ({ ...s, yCurr: v }));
 
   const calc = useMemo(() => {
     const P = Math.max(0.01, parseFloat(designPressureMpa) || 1.8);
@@ -169,7 +176,7 @@ const Api510Calculator: React.FC = () => {
 
         <ShareAndExport
           toolName="API 510 Pressure Vessel Remaining Life"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/api-510-remaining-life/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`t_min=${calc.tMin.toFixed(2)}mm | RL=${calc.remLife.toFixed(1)} yrs`}
           exportData={[

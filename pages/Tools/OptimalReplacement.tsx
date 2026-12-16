@@ -9,6 +9,7 @@ import TheoryBlock from '../../components/TheoryBlock';
 import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 
 
@@ -209,6 +210,21 @@ const OptimalReplacement: React.FC = () => {
             ]}
           />
         </div>
+        {result && (
+          <CalculationProofDrawer
+            title="Weibull Age-Replacement Cost Optimization Audit"
+            standard="Barlow & Hunter (1960) / IEC 60300"
+            standardClause="Renewal Reward Optimal Interval"
+            steps={[
+              {
+                name: 'Expected Cost Rate Objective C(t)',
+                formula: 'C(t) = \\frac{C_p R(t) + C_f (1 - R(t))}{\\int_0^t R(x)\\,dx}',
+                substitution: `C_p = \\$${costPreventive},\\; C_f = \\$${costFailure},\\; \\beta = ${beta},\\; \\eta = ${eta}`,
+                result: `t^* = ${Math.round(result.optimalTime).toLocaleString()}\\text{ hrs},\\; C(t^*) = \\$${result.minCostRate.toFixed(3)}/\\text{hr}`
+              }
+            ]}
+          />
+        )}
       </div>
     </div>
 

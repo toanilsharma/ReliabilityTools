@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { AlertTriangle, CheckCircle2, Zap } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
@@ -18,13 +19,17 @@ const VALVE_PRESETS = [
 const ControlValveCv: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [flowM3h, setFlowM3h] = useState('45');
-  const [sg, setSg] = useState('0.85');
-  const [p1Bar, setP1Bar] = useState('12');
-  const [p2Bar, setP2Bar] = useState('6');
-  const [pvBar, setPvBar] = useState('0.5');
-  const [pcBar, setPcBar] = useState('45');
-  const [fl, setFl] = useState('0.90');
+  const [cvState, setCvState, shareUrl] = useShareableState({
+    flowM3h: '45', sg: '0.85', p1Bar: '12', p2Bar: '6', pvBar: '0.5', pcBar: '45', fl: '0.90'
+  });
+  const { flowM3h, sg, p1Bar, p2Bar, pvBar, pcBar, fl } = cvState;
+  const setFlowM3h = (v: string) => setCvState(s => ({ ...s, flowM3h: v }));
+  const setSg = (v: string) => setCvState(s => ({ ...s, sg: v }));
+  const setP1Bar = (v: string) => setCvState(s => ({ ...s, p1Bar: v }));
+  const setP2Bar = (v: string) => setCvState(s => ({ ...s, p2Bar: v }));
+  const setPvBar = (v: string) => setCvState(s => ({ ...s, pvBar: v }));
+  const setPcBar = (v: string) => setCvState(s => ({ ...s, pcBar: v }));
+  const setFl = (v: string) => setCvState(s => ({ ...s, fl: v }));
 
   const res = useMemo(() => {
     const qGpm = Math.max(0.1, parseFloat(flowM3h) || 45) * 4.40287;
@@ -121,7 +126,7 @@ const ControlValveCv: React.FC = () => {
 
         <ShareAndExport
           toolName="Control Valve Cv Sizing Calculator"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/control-valve-cv/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`Cv=${res.cv.toFixed(1)} | Kv=${res.kv.toFixed(1)}`}
           exportData={[

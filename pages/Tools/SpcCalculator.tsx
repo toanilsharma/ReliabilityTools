@@ -6,6 +6,7 @@ import HelpTooltip from '../../components/HelpTooltip';
 import AnimatedContainer from '../../components/AnimatedContainer';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { InlineMath } from 'react-katex';
@@ -299,6 +300,19 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/spc/`;
                 toolName="SPC & Process Capability Calculator"
                 shareUrl="https://reliabilitytools.co.in/tools/spc/"
                 resultSummary={`Cpk: ${spcResults.Cpk.toFixed(2)} - ${spcResults.statusTitle}`}
+              />
+              <CalculationProofDrawer
+                title="SPC Control Limits & Process Capability Audit"
+                standard="ISO 22514-2 / AIAG SPC"
+                standardClause="X-bar R & Cpk Indices"
+                steps={[
+                  {
+                    name: 'Process Capability (Cp & Cpk)',
+                    formula: 'C_p = \\frac{\\text{USL} - \\text{LSL}}{6\\hat{\\sigma}},\\quad C_{pk} = \\min\\left(\\frac{\\text{USL} - \\bar{\\bar{X}}}{3\\hat{\\sigma}},\\; \\frac{\\bar{\\bar{X}} - \\text{LSL}}{3\\hat{\\sigma}}\\right)',
+                    substitution: `C_p = ${spcResults.Cp.toFixed(2)},\\; C_{pk} = ${spcResults.Cpk.toFixed(2)}`,
+                    result: `${spcResults.statusTitle}`
+                  }
+                ]}
               />
             </div>
           )}

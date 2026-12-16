@@ -241,7 +241,7 @@ const CARDS = [
     badge: 'INDUSTRIAL RELIABILITY CALCULATOR',
     badgeColor: '#06b6d4',
     title: 'Reliability Engineering Calculator Suite',
-    subtitle: 'Free ISO / IEEE / API Certified Calculators for Plant Engineers',
+    subtitle: 'Free Reliability Calculators Referencing ISO, IEEE & API Methods',
     pills: ['MTBF & Availability', 'Weibull Analysis', 'FMEA & LOPA', 'Interactive Diagnostics'],
     url: 'reliabilitytools.co.in/tools/',
     accentGrad: 'linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%)',

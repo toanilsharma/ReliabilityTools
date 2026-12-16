@@ -6,19 +6,24 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import RelatedTools from '../../components/RelatedTools';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
 
 const HeatExchangerFouling: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [uClean, setUClean] = useState('850'); // W/m2K
-  const [areaM2, setAreaM2] = useState('120');
-  const [tHotIn, setTHotIn] = useState('140');
-  const [tHotOut, setTHotOut] = useState('90');
-  const [tColdIn, setTColdIn] = useState('30');
-  const [tColdOut, setTColdOut] = useState('72');
-  const [actualDutyKw, setActualDutyKw] = useState('3200');
+  const [hxState, setHxState, shareUrl] = useShareableState({
+    uClean: '850', areaM2: '120', tHotIn: '140', tHotOut: '90', tColdIn: '30', tColdOut: '72', actualDutyKw: '3200'
+  });
+  const { uClean, areaM2, tHotIn, tHotOut, tColdIn, tColdOut, actualDutyKw } = hxState;
+  const setUClean = (v: string) => setHxState(s => ({ ...s, uClean: v }));
+  const setAreaM2 = (v: string) => setHxState(s => ({ ...s, areaM2: v }));
+  const setTHotIn = (v: string) => setHxState(s => ({ ...s, tHotIn: v }));
+  const setTHotOut = (v: string) => setHxState(s => ({ ...s, tHotOut: v }));
+  const setTColdIn = (v: string) => setHxState(s => ({ ...s, tColdIn: v }));
+  const setTColdOut = (v: string) => setHxState(s => ({ ...s, tColdOut: v }));
+  const setActualDutyKw = (v: string) => setHxState(s => ({ ...s, actualDutyKw: v }));
 
   const res = useMemo(() => {
     const uc = Math.max(10, parseFloat(uClean) || 850);
@@ -108,7 +113,7 @@ const HeatExchangerFouling: React.FC = () => {
 
         <ShareAndExport
           toolName="Heat Exchanger Fouling Calculator"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/heat-exchanger-fouling/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`U_dirty=${res.uDirty.toFixed(0)} W/m2K | Rf=${res.rf.toExponential(2)}`}
           exportData={[

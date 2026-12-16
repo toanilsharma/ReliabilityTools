@@ -5,6 +5,7 @@ import HelpTooltip from '../../components/HelpTooltip';
 import AnimatedContainer from '../../components/AnimatedContainer';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { trackToolCalculation } from '../../utils/analytics';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
@@ -402,6 +403,19 @@ Calculated via Reliability Tools: https://reliabilitytools.co.in/tools/reliabili
               toolName="Reliability Allocation Calculator"
               shareUrl="https://reliabilitytools.co.in/tools/reliability-allocation/"
               resultSummary={`System Target: ${(calculationResults.Rs * 100).toFixed(2)}% over ${missionTime} hrs`}
+            />
+            <CalculationProofDrawer
+              title="System Reliability Allocation Audit"
+              standard="MIL-HDBK-338B / AGREE & ARINC"
+              standardClause="Top-Down Failure Rate Apportionment"
+              steps={[
+                {
+                  name: 'System Target Failure Rate Budget',
+                  formula: '\\lambda_s = \\frac{-\\ln(R_s)}{t_{\\text{mission}}}',
+                  substitution: `R_s = ${calculationResults.Rs.toFixed(4)},\\; t = ${missionTime}\\text{ hrs}`,
+                  result: `\\lambda_s = ${(calculationResults.lambdaSystem * 1e6).toFixed(3)}\\; /10^6\\text{ hrs}`
+                }
+              ]}
             />
           </div>
         </AnimatedContainer>

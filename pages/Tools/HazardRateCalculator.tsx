@@ -6,6 +6,7 @@ import HelpTooltip from '../../components/HelpTooltip';
 import ToolContentLayout from '../../components/ToolContentLayout';
 import TheoryBlock from '../../components/TheoryBlock';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 
 
@@ -123,6 +124,19 @@ const HazardRateCalculator: React.FC = () => {
             ]}
           />
         </div>
+        <CalculationProofDrawer
+          title="Weibull Instantaneous Hazard Rate h(t) Audit"
+          standard="IEC 61649"
+          standardClause="Failure Rate Function"
+          steps={[
+            {
+              name: 'Weibull Hazard Function',
+              formula: 'h(t) = \\frac{\\beta}{\\eta} \\left(\\frac{t}{\\eta}\\right)^{\\beta - 1}',
+              substitution: `\\beta = ${beta},\\; \\eta = ${eta},\\; t_{\\max} = ${timeHorizon}`,
+              result: `h(${timeHorizon}) = ${(((parseFloat(beta) || 1.5) / (parseFloat(eta) || 1000)) * Math.pow((parseFloat(timeHorizon) || 2000) / (parseFloat(eta) || 1000), (parseFloat(beta) || 1.5) - 1)).toExponential(3)}\\text{ /hr}`
+            }
+          ]}
+        />
       </div>
     </div>
 

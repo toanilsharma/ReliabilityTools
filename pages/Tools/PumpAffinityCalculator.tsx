@@ -6,6 +6,7 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import RelatedTools from '../../components/RelatedTools';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -17,14 +18,18 @@ const PUMP_PRESETS = [
 const PumpAffinityCalculator: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [q1, setQ1] = useState('120');
-  const [h1, setH1] = useState('65');
-  const [p1, setP1] = useState('32');
-  const [n1, setN1] = useState('1750');
-  const [n2, setN2] = useState('1450');
-  const [d1, setD1] = useState('250');
-  const [d2, setD2] = useState('250');
-  const [bepQ, setBepQ] = useState('125');
+  const [paState, setPaState, shareUrl] = useShareableState({
+    q1: '120', h1: '65', p1: '32', n1: '1750', n2: '1450', d1: '250', d2: '250', bepQ: '125'
+  });
+  const { q1, h1, p1, n1, n2, d1, d2, bepQ } = paState;
+  const setQ1 = (v: string) => setPaState(s => ({ ...s, q1: v }));
+  const setH1 = (v: string) => setPaState(s => ({ ...s, h1: v }));
+  const setP1 = (v: string) => setPaState(s => ({ ...s, p1: v }));
+  const setN1 = (v: string) => setPaState(s => ({ ...s, n1: v }));
+  const setN2 = (v: string) => setPaState(s => ({ ...s, n2: v }));
+  const setD1 = (v: string) => setPaState(s => ({ ...s, d1: v }));
+  const setD2 = (v: string) => setPaState(s => ({ ...s, d2: v }));
+  const setBepQ = (v: string) => setPaState(s => ({ ...s, bepQ: v }));
 
   const res = useMemo(() => {
     const q = Math.max(0.1, parseFloat(q1) || 120);
@@ -131,7 +136,7 @@ const PumpAffinityCalculator: React.FC = () => {
 
         <ShareAndExport
           toolName="Pump Affinity Laws & BEP Calculator"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/pump-affinity-laws/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`Q2=${res.q2.toFixed(1)} m3/h | H2=${res.h2.toFixed(1)} m | P2=${res.p2.toFixed(1)} kW`}
           exportData={[

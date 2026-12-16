@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Target, TrendingDown, DollarSign, Activity } from 'lucide-react';
 import ShareAndExport from '../../components/ShareAndExport';
+import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import { useRef } from 'react';
 
 import ReactECharts from 'echarts-for-react';
@@ -166,6 +167,21 @@ const CostRiskOptimization: React.FC = () => {
             ]}
           />
         </div>
+        {optimalTime !== null && minCost !== null && (
+          <CalculationProofDrawer
+            title="Cost-Risk PM Interval Optimization Audit"
+            standard="SAE JA1011 / Weibull Cost Model"
+            standardClause="Preventive vs. Corrective Cost Trade-off"
+            steps={[
+              {
+                name: 'Minimum Total Expected Cost Rate',
+                formula: 'C(t) = \\frac{C_{PM} R(t) + C_{CM} (1 - R(t))}{\\int_0^t R(x)\\,dx}',
+                substitution: `\\beta=${beta},\\; \\eta=${eta},\\; C_{PM}=\\$${cPM},\\; C_{CM}=\\$${cCM}`,
+                result: `t^* = ${optimalTime.toFixed(1)}\\text{ hrs},\\; C_{min} = \\$${minCost.toFixed(3)}/\\text{hr}`
+              }
+            ]}
+          />
+        )}
       </div>
     </div>
 

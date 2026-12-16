@@ -7,6 +7,7 @@ import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import BulkPasteButton from '../../components/BulkPasteButton';
 import RelatedTools from '../../components/RelatedTools';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
 
@@ -26,7 +27,9 @@ interface McfPoint {
 const McfRepairableSystems: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [rawInput, setRawInput] = useState(FLEET_PRESETS['3-Truck Fleet (Wear-Out)']);
+  const [mcfState, setMcfState, shareUrl] = useShareableState({ rawInput: FLEET_PRESETS['3-Truck Fleet (Wear-Out)'] });
+  const { rawInput } = mcfState;
+  const setRawInput = (v: string) => setMcfState({ rawInput: v });
 
   const mcfResult = useMemo(() => {
     const lines = rawInput.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -156,7 +159,7 @@ const McfRepairableSystems: React.FC = () => {
 
         <ShareAndExport
           toolName="Mean Cumulative Function (MCF) Calculator"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/mcf-repairable-systems/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`${mcfResult.totalUnits} units | Final MCF = ${mcfResult.finalMcf.toFixed(3)}`}
           exportData={mcfResult.points.map(pt => ({

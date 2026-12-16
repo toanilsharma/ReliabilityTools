@@ -21,7 +21,7 @@ const Methodology: React.FC = () => {
           Reliability Engineering Methodology
         </h1>
         <p className="text-xl text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl mx-auto">
-          Every calculation on this platform strictly complies with approved international consensus standards from ISO, IEC, IEEE, SAE, and MIL-HDBK.
+          Every calculation on this platform implements published mathematical methodologies referenced in international engineering literature (such as ISO, IEC, IEEE, SAE, and MIL-HDBK). ReliabilityTools.co.in is an independent resource and is not affiliated with, endorsed by, or certified by any standards organization.
         </p>
       </div>
 

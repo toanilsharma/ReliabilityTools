@@ -6,18 +6,23 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import RelatedTools from '../../components/RelatedTools';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
 
 const WeibullBayesian: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [priorMtbf, setPriorMtbf] = useState('10000');
-  const [priorPseudoFailures, setPriorPseudoFailures] = useState('3');
-  const [testHours, setTestHours] = useState('15000');
-  const [observedFailures, setObservedFailures] = useState('0');
-  const [betaShape, setBetaShape] = useState('1.5');
-  const [missionHours, setMissionHours] = useState('2000');
+  const [wbState, setWbState, shareUrl] = useShareableState({
+    priorMtbf: '10000', priorPseudoFailures: '3', testHours: '15000', observedFailures: '0', betaShape: '1.5', missionHours: '2000'
+  });
+  const { priorMtbf, priorPseudoFailures, testHours, observedFailures, betaShape, missionHours } = wbState;
+  const setPriorMtbf = (v: string) => setWbState(s => ({ ...s, priorMtbf: v }));
+  const setPriorPseudoFailures = (v: string) => setWbState(s => ({ ...s, priorPseudoFailures: v }));
+  const setTestHours = (v: string) => setWbState(s => ({ ...s, testHours: v }));
+  const setObservedFailures = (v: string) => setWbState(s => ({ ...s, observedFailures: v }));
+  const setBetaShape = (v: string) => setWbState(s => ({ ...s, betaShape: v }));
+  const setMissionHours = (v: string) => setWbState(s => ({ ...s, missionHours: v }));
 
   const res = useMemo(() => {
     const theta0 = Math.max(10, parseFloat(priorMtbf) || 10000);
@@ -112,7 +117,7 @@ const WeibullBayesian: React.FC = () => {
 
         <ShareAndExport
           toolName="Weibull-Bayesian Updating Calculator"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/weibull-bayesian/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`Posterior MTBF=${Math.round(res.postMeanMtbf)}h`}
           exportData={[

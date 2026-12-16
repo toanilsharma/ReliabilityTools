@@ -6,6 +6,7 @@ import ShareAndExport from '../../components/ShareAndExport';
 import CalculationProofDrawer from '../../components/CalculationProofDrawer';
 import RelatedTools from '../../components/RelatedTools';
 import { useTheme } from '../../context/ThemeContext';
+import { useShareableState } from '../../hooks/useShareableState';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
 
@@ -27,12 +28,16 @@ function poissonTail(mu: number, s: number): { fillRate: number; ebo: number } {
 const MultiEchelonSpares: React.FC = () => {
   const toolRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const [fleetSize, setFleetSize] = useState('12');
-  const [mtbfHours, setMtbfHours] = useState('15000');
-  const [repairTurnaroundDays, setRepairTurnaroundDays] = useState('30');
-  const [siteTransitDays, setSiteTransitDays] = useState('4');
-  const [depotStock, setDepotStock] = useState('2');
-  const [siteStock, setSiteStock] = useState('1');
+  const [meState, setMeState, shareUrl] = useShareableState({
+    fleetSize: '12', mtbfHours: '15000', repairTurnaroundDays: '30', siteTransitDays: '4', depotStock: '2', siteStock: '1'
+  });
+  const { fleetSize, mtbfHours, repairTurnaroundDays, siteTransitDays, depotStock, siteStock } = meState;
+  const setFleetSize = (v: string) => setMeState(s => ({ ...s, fleetSize: v }));
+  const setMtbfHours = (v: string) => setMeState(s => ({ ...s, mtbfHours: v }));
+  const setRepairTurnaroundDays = (v: string) => setMeState(s => ({ ...s, repairTurnaroundDays: v }));
+  const setSiteTransitDays = (v: string) => setMeState(s => ({ ...s, siteTransitDays: v }));
+  const setDepotStock = (v: string) => setMeState(s => ({ ...s, depotStock: v }));
+  const setSiteStock = (v: string) => setMeState(s => ({ ...s, siteStock: v }));
 
   const res = useMemo(() => {
     const m = Math.max(1, parseFloat(fleetSize) || 12);
@@ -111,7 +116,7 @@ const MultiEchelonSpares: React.FC = () => {
 
         <ShareAndExport
           toolName="Multi-Echelon METRIC Spare Parts Calculator"
-          shareUrl={typeof window !== 'undefined' ? window.location.href : 'https://reliabilitytools.co.in/tools/multi-echelon-spares/'}
+          shareUrl={shareUrl}
           chartRef={toolRef}
           resultSummary={`Site Fill=${res.siteFill.toFixed(1)}% | EBO=${res.siteEbo.toFixed(3)}`}
           exportData={[

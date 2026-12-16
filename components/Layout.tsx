@@ -509,7 +509,10 @@ const Layout: React.FC = () => {
                 <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5 hidden sm:block" />
                 <p className="text-sm text-slate-300 leading-relaxed">
                   <span className="font-bold text-amber-500 uppercase tracking-wide mr-2">Disclaimer:</span>
-                  These tools are for estimation and educational purposes. <strong className="text-white">Do not use for safety-critical life-support system validation without independent verification by a certified Professional Engineer.</strong>
+                  These tools are for estimation and educational purposes. <strong className="text-white">Do not use for safety-critical life-support system validation without independent verification by a certified Professional Engineer.</strong>{' '}
+                  <span className="text-slate-400">
+                    ReliabilityTools.co.in is an independent platform and is not affiliated with, sponsored by, endorsed by, or certified by IEC, IEEE, ISO, API, ASME, SAE, AIAG, VDA, ASQ, SMRP, or any other standards organization; standard designations are referenced solely to identify published engineering methodologies.
+                  </span>
                 </p>
               </div>
             </div>
